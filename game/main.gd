@@ -105,6 +105,9 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
 		options[key] = argument.substr(key.length() + 1)
+	if options.has("--close"):
+		# O `--quit-after` da Godot corta a música no meio e acusa recurso preso.
+		get_tree().create_timer(options["--close"].to_float()).timeout.connect(quit)
 	if options.has("--who"):
 		who = clampi(options["--who"].to_int(), 0, 3) as Balance.Who
 	if options.has("--difficulty"):
