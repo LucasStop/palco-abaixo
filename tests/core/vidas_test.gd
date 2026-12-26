@@ -95,8 +95,7 @@ func test_who_left_the_room_is_not_waited_for() -> void:
 
 
 func _open(people: int, difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM) -> void:
-	stage = Stage.new(LEVEL, BALANCE)
-	stage.difficulty = difficulty
+	stage = Stage.new(LEVEL, BALANCE, difficulty)
 	for order: int in people:
 		stage.add_walker(Walker.new(order + 1, order))
 

@@ -50,9 +50,10 @@ func think() -> void:
 	if _reached == stage.level.path.size() - 1:
 		if not stage.is_home(walker):
 			move = _toward(at, stage.level.goal)
+			jump = _wall_ahead(at)
 		return
 	move = _toward(at, _next_top())
-	jump = at.x > _edge() - 0.35
+	jump = at.x > _edge() - 0.35 or _wall_ahead(at)
 
 
 func _loose_near(at: Vector3) -> Prop:
@@ -67,6 +68,17 @@ func _loose_near(at: Vector3) -> Prop:
 func _next_top() -> Vector3:
 	var next: int = mini(_reached + 1, stage.level.path.size() - 1)
 	return stage.level.solid(stage.level.path[next]).top
+
+
+## Obstáculo baixo logo à frente, que se passa pulando.
+func _wall_ahead(at: Vector3) -> bool:
+	return stage.pieces.any(
+		func(piece: Piece) -> bool:
+			var off: float = piece.data.top.x - piece.data.size.x / 2.0 - at.x
+			var rise: float = piece.data.top.y - at.y
+			var is_low: bool = rise > stage.balance.step_up and rise <= 1.2
+			return piece.data.kind == SolidData.Kind.FIXED and is_low and off > 0.0 and off < 1.0
+	)
 
 
 ## Ponta da peça de agora, no mundo.

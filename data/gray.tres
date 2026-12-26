@@ -99,6 +99,38 @@ kind = 0
 top = Vector3(71, -0.6, 0)
 size = Vector3(8, 1, 6)
 
+[sub_resource type="Resource" id="wall_finish"]
+script = ExtResource("2")
+id = &"wall_finish"
+kind = 0
+top = Vector3(69.5, 0.2, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 0
+
+[sub_resource type="Resource" id="wall_step"]
+script = ExtResource("2")
+id = &"wall_step"
+kind = 0
+top = Vector3(19, 2.0, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_jump"]
+script = ExtResource("2")
+id = &"wall_jump"
+kind = 0
+top = Vector3(14, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
+[sub_resource type="Resource" id="wall_ledge"]
+script = ExtResource("2")
+id = &"wall_ledge"
+kind = 0
+top = Vector3(57.25, 1.0, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
 [sub_resource type="Resource" id="pass_buoy_1"]
 script = ExtResource("3")
 piece = &"buoy_1"
@@ -142,6 +174,6 @@ goal_radius = 1.5
 fall_line = -6.0
 flags = PackedVector3Array(34, 1.2, 0, 56, 0.2, 0)
 things = Array[Vector4]([Vector4(36, 1.2, 2, 0), Vector4(43.5, 1.2, 2, 0), Vector4(4, 0, 2, 1), Vector4(58, 0.2, 2, 2)])
-solids = Array[ExtResource("2")]([SubResource("start"), SubResource("long_jump"), SubResource("high_step"), SubResource("buoy_1"), SubResource("buoy_2"), SubResource("yard"), SubResource("latch"), SubResource("gate"), SubResource("seesaw"), SubResource("ledge"), SubResource("lift_near"), SubResource("lift_far"), SubResource("finish")])
+solids = Array[ExtResource("2")]([SubResource("start"), SubResource("long_jump"), SubResource("high_step"), SubResource("buoy_1"), SubResource("buoy_2"), SubResource("yard"), SubResource("latch"), SubResource("gate"), SubResource("seesaw"), SubResource("ledge"), SubResource("lift_near"), SubResource("lift_far"), SubResource("finish"), SubResource("wall_finish"), SubResource("wall_step"), SubResource("wall_jump"), SubResource("wall_ledge")])
 path = Array[StringName]([&"start", &"long_jump", &"high_step", &"buoy_1", &"buoy_2", &"yard", &"seesaw", &"ledge", &"lift_near", &"finish"])
 passages = Array[ExtResource("3")]([SubResource("pass_buoy_1"), SubResource("pass_buoy_2"), SubResource("pass_gate"), SubResource("pass_seesaw"), SubResource("pass_lift_near")])

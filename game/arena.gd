@@ -69,8 +69,7 @@ var _noted_tick: int = 0
 ## `crew` é o personagem de cada pessoa, pelo id dela na rede.
 func _init(level: LevelData, difficulty: Balance.Difficulty, crew: Dictionary[int, int]) -> void:
 	name = "Arena"
-	stage = Stage.new(level, load("res://data/balance.tres"))
-	stage.difficulty = difficulty
+	stage = Stage.new(level, load("res://data/balance.tres"), difficulty)
 	for piece: Piece in stage.pieces:
 		_add_block(piece)
 	_add_goal()

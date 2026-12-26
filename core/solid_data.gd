@@ -14,3 +14,5 @@ enum Kind { FIXED, BUOY, LIFT, SEESAW, PLATE, GATE }
 @export var link: StringName
 ## Trava: peso que a abre.
 @export var need: int
+## Obstáculo: dificuldade a partir da qual ele existe. O caminho em si é `EASY`.
+@export var since: Balance.Difficulty
