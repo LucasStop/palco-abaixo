@@ -81,7 +81,7 @@ Critério completo no [PRD](PRD.md). Os arquivos de teste são planejados e aind
 ## 6. Comandos
 
 ```bash
-godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests    # unitário + componente + integração
+tests/run.sh                # unitário + componente + integração
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 tests/e2e/two_players.sh    # E2E, a criar na issue rede-local
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte

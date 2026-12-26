@@ -44,3 +44,5 @@ Status: aprovado em 2026-12-25 (Lucas).
 |---|---|---|---|---|
 | `design/brand/logo-*`, `design/brand/icone*` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/brand/fonte/BowlbyOne-Regular.ttf` | Bowlby One, Google Fonts | SIL OFL 1.1 | não | nenhuma |
+| `addons/netfox`, `addons/netfox.internals` | Gálffy Tamás e colaboradores | MIT, no `LICENSE` de cada pasta | não | nenhuma |
+| `addons/gdUnit4` | Mike Schulze | MIT, no `LICENSE` da pasta; fora dos builds | não | nenhuma |
