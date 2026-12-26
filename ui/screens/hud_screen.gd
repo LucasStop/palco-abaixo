@@ -264,7 +264,9 @@ func _place_signs(arena: Arena) -> void:
 			var need: int = arena.stage.boss.weight()
 			_write_sign(signs[index], on, need, on >= need, "SIGN_HOLD")
 		else:
-			_write_sign(signs[index], on, data.need, piece.value > 0.0, "SIGN_OPEN")
+			# O peso chega à tela um passo antes de a trava abrir.
+			var is_open: bool = piece.value > 0.0 or on >= data.need
+			_write_sign(signs[index], on, data.need, is_open, "SIGN_OPEN")
 		var spot: Vector2 = ui.main.view.on_screen(data.top + Vector3.UP * SIGN_LIFT)
 		var box: Vector2 = signs[index].get_combined_minimum_size()
 		signs[index].size = box

@@ -101,7 +101,7 @@ Física do personagem e das peças é conta de `core/`, não corpo rígido da en
 | Exportar e apagar | [Sim, à mão](https://tally.so/help/gdpr); apagar sozinho por prazo só no plano pago | não conferido |
 | Onde ficam os dados | Europa, criptografados | não conferido |
 
-**Endereço:** `https://tally.so/r/OQ0x98?game=stage-down&version=<versão>`. Os campos ocultos são `game` (sempre `stage-down`) e `version` (a versão do jogo, por exemplo `0.1.0`).
+**Endereço:** `https://tally.so/r/OQ0x98?game=stage-down&version=<versão>`. Os campos ocultos são `game` (sempre `stage-down`) e `version` (a versão do jogo, por exemplo `1.0.0`).
 
 O formulário está na conta do Lucas. O endereço fica em um único lugar do código, para trocar de ferramenta sem mexer no resto.
 
