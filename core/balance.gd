@@ -6,7 +6,8 @@ extends Resource
 
 enum Difficulty { EASY, MEDIUM, HARD }
 enum Who { SEAMSTRESS, ACCORDIONIST, VENDOR, MASON }
-enum Thing { SACK, BOX, BARREL }
+## Balão e milho são poderes: vestem quem encosta e não ocupam as mãos.
+enum Thing { SACK, BOX, BARREL, BALLOON, CORN }
 
 @export_group("Peso")
 ## Por personagem, na ordem de `Who`.
@@ -57,6 +58,14 @@ enum Thing { SACK, BOX, BARREL }
 @export var push_every: float
 ## Quanto quem voltou de uma queda fica sem poder ser empurrado.
 @export var push_grace: float
+
+@export_group("Poderes")
+## Peso de quem está com o balão, e quanto o milho soma.
+@export var balloon_weight: int
+@export var corn_weight: int
+## Conta desde que alguém pega, e não recomeça ao passar adiante.
+@export var power_seconds: float
+@export var power_reach: float
 
 @export_group("Pedaços")
 @export var shard_reach: float

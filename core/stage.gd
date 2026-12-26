@@ -102,11 +102,18 @@ func walker_with(id: int) -> Walker:
 	return null
 
 
-## O que a pessoa carrega, ou nulo.
+## O que a pessoa carrega, ou nulo. Poder não ocupa as mãos.
 func load_of(id: int) -> Body:
 	for body: Body in all_bodies():
-		if body.held_by == id:
+		if body.held_by == id and not _is_power(body):
 			return body
+	return null
+
+
+func power_of(id: int) -> Prop:
+	for prop: Prop in props:
+		if prop.held_by == id and prop.is_power():
+			return prop
 	return null
 
 
@@ -119,13 +126,18 @@ func carried_by(id: int) -> int:
 func weight_alone(body: Body) -> int:
 	if body is Prop:
 		return balance.thing_weight[(body as Prop).kind]
-	return balance.who_weight[(body as Walker).who]
+	var own: int = balance.who_weight[(body as Walker).who]
+	var power: Prop = power_of((body as Walker).id)
+	if power == null:
+		return own
+	var is_light: bool = power.kind == Balance.Thing.BALLOON
+	return balance.balloon_weight if is_light else own + balance.corn_weight
 
 
 ## Peso que a pessoa põe no chão, com o que carrega e a pancada.
 func weight_of(walker: Walker) -> int:
 	var slam: int = balance.slam_weight if walker.slam_for > 0.0 else 0
-	return balance.who_weight[walker.who] + carried_by(walker.id) + slam
+	return weight_alone(walker) + carried_by(walker.id) + slam
 
 
 func world_of(body: Body) -> Vector3:
@@ -340,7 +352,7 @@ func launch(body: Body, rise: float, drift: Vector2) -> void:
 ## Quem carrega larga tudo ao cair da fase, ao ser agarrado ou ao sair do jogo.
 func _drop_lost() -> void:
 	for body: Body in all_bodies():
-		if body.held_by == 0:
+		if body.held_by == 0 or _is_power(body):
 			continue
 		var carrier: Walker = walker_with(body.held_by)
 		if _busy.has((body as Walker).id if body is Walker else 0):
@@ -349,7 +361,8 @@ func _drop_lost() -> void:
 			_release(body, Vector3.ZERO)
 
 
-## Um toque agarra o que estiver mais perto; o seguinte arremessa.
+## Um toque agarra o que estiver mais perto; o seguinte arremessa. Sem nada à mão
+## nem por perto, arremessa o poder.
 func _act(walker: Walker) -> void:
 	if walker == null or walker.is_out() or walker.held_by != 0 or _busy.has(walker.id):
 		return
@@ -361,7 +374,11 @@ func _act(walker: Walker) -> void:
 			found.on = Body.AIR
 		elif found is Walker:
 			_send(found as Walker, [Order.HOLD, walker.id], walker.id)
-		return
+		var power: Prop = power_of(walker.id)
+		if found != null or power == null:
+			return
+		power.thrown_by = walker.id
+		held = power
 	var rise: float = balance.rise_for(balance.throw_height)
 	# Tempo da mão até o chão de quem arremessa: assim cai na distância da tabela.
 	var fall: float = sqrt(2.0 * balance.gravity * (balance.throw_height + CARRY))
@@ -397,7 +414,7 @@ func _nearest_to(walker: Walker) -> Body:
 	var best: Body = null
 	var distance: float = balance.grab_reach
 	for body: Body in all_bodies():
-		if body == walker or body.held_by != 0 or body.is_out():
+		if body == walker or _is_power(body) or body.held_by != 0 or body.is_out():
 			continue
 		if body is Walker and _busy.has((body as Walker).id):
 			continue
@@ -415,7 +432,55 @@ func all_bodies() -> Array[Body]:
 	return bodies
 
 
+func _is_power(body: Body) -> bool:
+	return body is Prop and (body as Prop).is_power()
+
+
+## Poder gasto, ou de quem caiu ou saiu, some e volta ao lugar como um objeto caído.
+func _step_power(power: Prop, delta: float) -> void:
+	if power.is_out():
+		power.left = 0.0
+		power.thrown_by = 0
+		return
+	if power.on != Body.AIR:
+		power.thrown_by = 0
+	var owner: Walker = walker_with(power.held_by)
+	var is_lost: bool = power.held_by != 0 and (owner == null or owner.is_out())
+	if power.left > 0.0:
+		power.left -= delta
+		is_lost = is_lost or power.left <= 0.0
+	if is_lost:
+		power.held_by = 0
+		power.left = 0.0
+		power.out_for = delta
+	elif power.held_by == 0:
+		_catch(power)
+
+
+## Veste a pessoa mais perto que ainda não tem um. Em voo, passa por cima de quem o
+## arremessou e serve a qualquer altura até a que o arremesso alcança.
+func _catch(power: Prop) -> void:
+	var best: Walker = null
+	var distance: float = balance.power_reach
+	for walker: Walker in walkers:
+		if walker.is_out() or walker.id == power.thrown_by or power_of(walker.id) != null:
+			continue
+		var off: Vector3 = world_of(power) - world_of(walker)
+		var away: float = Vector2(off.x, off.z).length()
+		if away <= distance and off.y > -1.0 and off.y <= CARRY + balance.throw_height:
+			best = walker
+			distance = away
+	if best != null:
+		power.held_by = best.id
+		power.on = Body.AIR
+		power.drift = Vector2.ZERO
+		if power.left == 0.0:
+			power.left = balance.power_seconds
+
+
 func _step_prop(prop: Prop, delta: float) -> void:
+	if prop.is_power():
+		_step_power(prop, delta)
 	if prop.held_by != 0:
 		# Se quem carrega sair do jogo, o objeto cai daqui.
 		prop.pos = world_of(prop)

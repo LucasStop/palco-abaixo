@@ -60,7 +60,12 @@ func think() -> void:
 func _loose_near(at: Vector3) -> Prop:
 	var best: Prop = null
 	for prop: Prop in stage.props:
-		if prop.held_by == 0 and prop.pos.x < at.x + 3.0 and prop.on != Body.AIR:
+		if (
+			not prop.is_power()
+			and prop.held_by == 0
+			and prop.pos.x < at.x + 3.0
+			and prop.on != Body.AIR
+		):
 			if best == null or prop.pos.distance_to(at) < best.pos.distance_to(at):
 				best = prop
 	return best
