@@ -31,8 +31,12 @@ done
 unzip -q build/palco-abaixo-macos.zip -d build/mac
 # A Godot reassina o framework da Epic e deixa o selo inválido.
 app="build/mac/Palco Abaixo.app"
-codesign --force --options runtime --sign - "$app/Contents/Frameworks/libeosg.macos.template_release.framework" 2>/dev/null
-codesign --force --preserve-metadata=entitlements,flags --sign - "$app" 2>/dev/null
+# Com o certificado de desenvolvimento, as Chaves do Mac pedem permissão uma vez só;
+# com assinatura avulsa ("-"), pedem a cada pacote novo.
+who="$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')"
+who="${who:--}"
+codesign --force --options runtime --sign "$who" "$app/Contents/Frameworks/libeosg.macos.template_release.framework" 2>/dev/null
+codesign --force --preserve-metadata=entitlements,flags --sign "$who" "$app" 2>/dev/null
 codesign --verify --deep --strict "$app"
 rm -rf "$root/build/online"
 mkdir -p "$root/build/online"
