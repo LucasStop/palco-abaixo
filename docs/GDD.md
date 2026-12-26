@@ -121,7 +121,7 @@ Escolhida ao entrar na fase, por quem abriu a sala (proposta). Muda só vidas e 
 - **Todos voltando ao mesmo tempo:** normal, enquanto houver vida.
 
 ## 4. Números de balanceamento
-Todos são proposta e moram em um arquivo de dados.
+Todos são proposta e moram em `data/balance.tres`.
 
 | Número | Valor inicial |
 |---|---|
@@ -135,6 +135,16 @@ Todos são proposta e moram em um arquivo de dados.
 | Boia | afunda 0,25 m por unidade de peso |
 | Gangorra | meia barra de 3 m; escorrega acima de 20 graus; inclina no máximo 35 |
 | Rigidez da gangorra | fácil 1,25; médio 1,5; difícil 2 graus por unidade de peso e metro |
+
+Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirmar)**: o Lucas ainda não viu.
+
+| Número | Valor inicial |
+|---|---|
+| Boia | desce e sobe a 1 m/s; afunda no máximo 2,5 m |
+| Elevador | cada lado anda 1,2 m para cima ou para baixo do meio, a 1 m/s; pesos iguais voltam ao meio |
+| Gangorra | gira a 30 graus por segundo |
+| Escorregar | 1 m/s ao passar de 20 graus, mais 0,5 m/s por grau, até 8 m/s |
+| Passagem da trava | desce a 2 m/s |
 
 ### Conta da gangorra
 Uma pessoa parada na ponta, a 3 m do centro:

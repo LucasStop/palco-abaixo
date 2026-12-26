@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Balance" format=3]
+
+[ext_resource type="Script" path="res://core/balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+who_weight = PackedInt32Array(1, 2, 3, 4)
+thing_weight = PackedInt32Array(1, 2, 3)
+buoy_sink = 0.25
+buoy_max = 2.5
+buoy_speed = 1.0
+lift_travel = 1.2
+lift_speed = 1.0
+seesaw_stiffness = PackedFloat32Array(1.25, 1.5, 2)
+seesaw_speed = 30.0
+seesaw_max = 35.0
+slip_angle = 20.0
+slide_base = 1.0
+slide_per_degree = 0.5
+slide_max = 8.0
+gate_speed = 2.0
