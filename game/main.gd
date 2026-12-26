@@ -3,7 +3,12 @@ extends Node
 
 ## Cena principal. No protótipo a fase abre direto, sem menu: 1 a 4 trocam o
 ## personagem e F1 a F3 a dificuldade, recomeçando a fase.
+##
+## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
+## `-- --join=ENDEREÇO` nos outros. `--who=0..3` e `--port=N` são opcionais.
 
+## Quanto a chegada fica na tela antes de recomeçar.
+const HOME_SECONDS: float = 1.5
 const LEVEL: String = "res://data/gray.tres"
 const WHO_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
 const DIFFICULTY_KEYS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3]
@@ -11,15 +16,30 @@ const DIFFICULTY_KEYS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3]
 var arena: Arena
 var who: Balance.Who = Balance.Who.SEAMSTRESS
 var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
+var session: Session
+## Quantas vezes a fase começou.
+var rounds: int = 0
 
 var _camera: Camera3D = Camera3D.new()
+var _players: int = 2
+var _home_for: float = 0.0
 
 
 func _ready() -> void:
 	print("%s %s" % [_setting("name"), _setting("version")])
 	_add_view()
-	NetworkTime.start()
-	play_alone()
+	ClockGuard.install()
+	var options: Dictionary[String, String] = {}
+	for argument: String in OS.get_cmdline_user_args():
+		var key: String = argument.get_slice("=", 0)
+		options[key] = argument.substr(key.length() + 1)
+	if options.has("--who"):
+		who = clampi(options["--who"].to_int(), 0, 3) as Balance.Who
+	if options.has("--host") or options.has("--join"):
+		_open_room(options)
+	else:
+		NetworkTime.start()
+		play_alone()
 
 
 func _exit_tree() -> void:
@@ -28,7 +48,7 @@ func _exit_tree() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+	if session != null or key == null or not key.pressed or key.echo:
 		return
 	if key.keycode in WHO_KEYS:
 		who = WHO_KEYS.find(key.keycode) as Balance.Who
@@ -40,20 +60,101 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func play_alone() -> void:
+	_begin({1: who}, difficulty, rounds + 1)
+
+
+## O nome da arena muda a cada vez, para a rede não confundir a nova com a velha.
+@rpc("authority", "call_local", "reliable")
+func _begin(crew: Dictionary[int, int], how_hard: Balance.Difficulty, number: int) -> void:
 	if arena != null:
+		# Não usar `queue_free`: o netfox registra por chamada adiada e acusaria nó
+		# fora da árvore.
 		arena.free()
-	arena = Arena.new(load(LEVEL), difficulty, {1: who})
+	rounds = number
+	_home_for = 0.0
+	arena = Arena.new(load(LEVEL), how_hard, crew)
+	arena.name = "Arena%d" % number
 	add_child(arena)
 
 
+func _open_room(options: Dictionary[String, String]) -> void:
+	session = Session.new()
+	add_child(session)
+	session.ended.connect(_on_ended)
+	session.peer_left.connect(_on_left)
+	var port: int = options.get("--port", str(Session.PORT)).to_int()
+	if options.has("--join"):
+		session.join(options["--join"], port)
+		return
+	_players = clampi(options.get("--players", "2").to_int(), 2, Session.MAX_PLAYERS)
+	session.capacity = _players
+	NetworkTime.after_client_sync.connect(func(_id: int) -> void: _gather())
+	if session.host(port) != OK:
+		push_error("porta %d ocupada" % port)
+		get_tree().quit(1)
+
+
+## Quem hospeda começa quando a sala enche e todos acertaram o relógio.
+func _gather() -> void:
+	var guests: Array = Array(multiplayer.get_peers()).filter(NetworkTime.is_client_synced)
+	if arena != null or guests.size() < _players - 1:
+		return
+	session.locked = true
+	var free: Array = Balance.Who.values()
+	free.erase(who)
+	var crew: Dictionary[int, int] = {1: who}
+	for guest: int in guests:
+		crew[guest] = free.pop_front()
+	_begin.rpc(crew, difficulty, 1)
+
+
+func _on_left(id: int) -> void:
+	if arena != null:
+		arena.remove_player(id)
+
+
+## Sem quem hospeda, cada um segue sozinho.
+func _on_ended(reason: Session.Reason) -> void:
+	# Fechar o jogo também encerra a sala, com a árvore já sendo desmontada.
+	if reason == Session.Reason.LEFT:
+		return
+	session.queue_free()
+	session = null
+	# O netfox só notaria o fim da sala no quadro seguinte, e pararia o relógio
+	# ligado aqui.
+	NetworkEvents._process(0.0)
+	NetworkTime.start()
+	play_alone()
+
+
+## Todos na chegada: a fase recomeça. Quem está voltando de uma queda é esperado.
+func _watch_home(delta: float) -> void:
+	var is_over: bool = arena.players.all(
+		func(player: Player) -> bool: return arena.stage.is_home(player.walker)
+	)
+	_home_for = _home_for + delta if is_over else 0.0
+	if _home_for < HOME_SECONDS or not multiplayer.is_server():
+		return
+	var crew: Dictionary[int, int] = {}
+	for player: Player in arena.players:
+		crew[player.walker.id] = player.walker.who
+	_begin.rpc(crew, difficulty, rounds + 1)
+
+
 func _process(delta: float) -> void:
+	if arena == null:
+		return
+	_watch_home(delta)
 	var target: Vector3 = _focus()
 	_camera.position = _camera.position.lerp(target, 1.0 - exp(-8.0 * delta))
 
 
 ## Um pouco à frente de quem joga, para ver onde vai pousar.
 func _focus() -> Vector3:
-	var at: Vector3 = arena.players[0].position + Vector3(2, 0.5, 0)
+	var mine: Player = arena.player_with(multiplayer.get_unique_id())
+	if mine == null:
+		return _camera.position
+	var at: Vector3 = mine.position + Vector3(2, 0.5, 0)
 	return at + _camera.basis.z * 30.0
 
 

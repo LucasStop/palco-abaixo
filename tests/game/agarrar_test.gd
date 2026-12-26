@@ -262,3 +262,10 @@ func _walker(index: int) -> Walker:
 
 func _at(index: int) -> Vector3:
 	return arena.stage.world_of(_walker(index))
+
+
+func test_nobody_is_grabbed_by_who_fell_while_the_order_travelled() -> void:
+	_open([Balance.Who.VENDOR, Balance.Who.MASON])
+	_walker(0).out_for = 0.1
+	arena.stage.obey(_walker(1), [Stage.Order.HOLD, _walker(0).id])
+	assert_int(_walker(1).held_by).is_equal(0)

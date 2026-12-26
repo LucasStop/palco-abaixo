@@ -26,7 +26,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 - Instalar: `uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install`
 - Dev: `godot --path .`
 - Build: `tests/export.sh macOS` (ou `Windows`, `Linux`), em `build/`
-- Testes: `tests/run.sh` (ou `tests/run.sh res://tests/core`) · E2E: `tests/e2e/two_players.sh`, a criar na issue `rede-local`
+- Testes: `tests/run.sh` (ou `tests/run.sh res://tests/core`) · E2E: `tests/e2e/two_players.sh` (cinco travessias com dois jogadores a 100 ms; `jump` prova o medidor)
 - Lint/typecheck: `gdlint core net game ui tests && gdformat --check core net game ui tests`
 
 ## Convenções

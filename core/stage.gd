@@ -80,7 +80,7 @@ func walker_with(id: int) -> Walker:
 
 ## O que a pessoa carrega, ou nulo.
 func load_of(id: int) -> Body:
-	for body: Body in _bodies():
+	for body: Body in all_bodies():
 		if body.held_by == id:
 			return body
 	return null
@@ -177,7 +177,10 @@ func obey(walker: Walker, order: Array) -> void:
 		Order.HOLD:
 			var carrier: Walker = walker_with(order[1])
 			var is_free: bool = walker.held_by == 0 and not walker.is_out()
-			if is_free and carrier != null and carrier != walker and carrier.held_by == 0:
+			# Quem ia carregar pode ter caído da fase enquanto a ordem viajava.
+			if carrier == null or carrier == walker or carrier.is_out():
+				return
+			if is_free and carrier.held_by == 0:
 				walker.held_by = carrier.id
 				walker.on = Body.AIR
 				walker.drift = Vector2.ZERO
@@ -197,7 +200,7 @@ func launch(body: Body, rise: float, drift: Vector2) -> void:
 
 ## Quem carrega larga tudo ao cair da fase, ao ser agarrado ou ao sair do jogo.
 func _drop_lost() -> void:
-	for body: Body in _bodies():
+	for body: Body in all_bodies():
 		if body.held_by == 0:
 			continue
 		var carrier: Walker = walker_with(body.held_by)
@@ -254,7 +257,7 @@ func _nearest_to(walker: Walker) -> Body:
 	var from: Vector3 = world_of(walker)
 	var best: Body = null
 	var distance: float = balance.grab_reach
-	for body: Body in _bodies():
+	for body: Body in all_bodies():
 		if body == walker or body.held_by != 0 or body.is_out():
 			continue
 		if body is Walker and _busy.has((body as Walker).id):
@@ -266,7 +269,7 @@ func _nearest_to(walker: Walker) -> Body:
 	return best
 
 
-func _bodies() -> Array[Body]:
+func all_bodies() -> Array[Body]:
 	var bodies: Array[Body] = []
 	bodies.append_array(props)
 	bodies.append_array(walkers)
