@@ -30,13 +30,13 @@ Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-
 | A08 | Bandeira, chegada e pedaços da festa | objeto | fatia | no jogo |
 | A09 | Torres | cenário | fatia | no jogo |
 | A10 | Mapa do Rio Grande do Sul | cenário | fatia | no jogo |
-| A11 | Elevador, gangorra e tábua frágil | peça | lançamento | elevador e gangorra no jogo |
+| A11 | Elevador, gangorra e tábua frágil | peça | lançamento | no jogo |
 | A12 | Gramado | cenário | lançamento | no jogo |
 | A13 | Bento Gonçalves | cenário | lançamento | no jogo |
-| A14 | São Miguel das Missões | cenário | lançamento | a fazer |
+| A14 | São Miguel das Missões | cenário | lançamento | no jogo |
 | A15 | Porto Alegre | cenário | lançamento | a fazer |
 | A16 | Churrasqueira gigante | chefe | lançamento | a fazer |
-| A17 | Cenas da história | ilustração | lançamento | Torres, Gramado e Bento no jogo; as outras a fazer |
+| A17 | Cenas da história | ilustração | lançamento | no jogo, menos Porto Alegre |
 
 ## Origem e licença
 

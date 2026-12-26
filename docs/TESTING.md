@@ -58,7 +58,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 
 | História (PRD) | Assunto | Teste(s) | Nível |
 |---|---|---|---|
-| US-01 | Peso muda o caminho | `tests/core/pecas_test.gd` | unitário |
+| US-01 | Peso muda o caminho | `tests/core/pecas_test.gd`, `tests/core/tabua_test.gd` | unitário |
 | US-02 | Andar e pular em 3D | `tests/core/movimento_test.gd`, `tests/game/personagem_test.gd` | unitário e integração |
 | US-03 | Agarrar e arremessar | `tests/game/agarrar_test.gd`, `tests/e2e/two_players.sh` | integração e E2E |
 | US-04 | Quatro personagens | `tests/game/habilidades_test.gd`, `tests/ui/telas_test.gd` | integração e componente |

@@ -11,6 +11,8 @@ extends Resource
 @export var sea: float = INF
 ## Fundo, raso e espuma do mar, se não forem os do litoral.
 @export var sea_colors: PackedColorArray
+## O que segura as gangorras: modelo com o topo em y = 0.
+@export var pivot: StringName = &"truque"
 ## Modelo e os lugares dele: x, y, z e o giro em graus.
 @export var models: Dictionary[StringName, PackedVector4Array]
 ## Blocos fora do caminho, por pintura: centro de cima e tamanho, um depois do outro.

@@ -12,6 +12,7 @@ const GRAYS: Dictionary[SolidData.Kind, float] = {
 	SolidData.Kind.SEESAW: 0.78,
 	SolidData.Kind.PLATE: 0.95,
 	SolidData.Kind.GATE: 0.22,
+	SolidData.Kind.PLANK: 0.86,
 }
 
 ## Na ordem de `Balance.Thing`.
@@ -38,6 +39,8 @@ const BEAM: float = 4.8
 const CABIN: Vector2 = Vector2(3, 4)
 ## Folga entre a gangorra e o truque, para a ponta descer sem encostar nas rodas.
 const AXLE: float = 0.6
+## Nos últimos segundos quebrada, a tábua cresce de volta.
+const PLANK_GROW: float = 0.5
 ## Tremor da peça perto do limite, em metros.
 const TREMBLE: float = 0.04
 
@@ -169,6 +172,11 @@ func _process(delta: float) -> void:
 		var data: SolidData = stage.pieces[index].data
 		var is_gate: bool = data.kind == SolidData.Kind.GATE
 		_blocks[index].visible = not is_gate or stage.pieces[index].value < data.size.y
+		if data.kind == SolidData.Kind.PLANK:
+			# Antes de voltar ela já cresce no lugar, para ninguém ser pego de surpresa.
+			var back: float = 1.0 - stage.pieces[index].value / PLANK_GROW
+			_blocks[index].visible = back > 0.0
+			_blocks[index].scale = Vector3.ONE * maxf(0.01, back)
 	_stretch_cables()
 	for index: int in _things.size():
 		_things[index].position = _things_before[index].lerp(_things_now[index], fraction)
@@ -331,6 +339,8 @@ func _add_block(piece: Piece) -> void:
 		_dress_lift(block, data, top)
 	elif data.kind == SolidData.Kind.SEESAW:
 		_dress_seesaw(block, data)
+	elif data.kind == SolidData.Kind.PLANK:
+		_dress_plank(block, data.size)
 	else:
 		block.add_child(Scenery.block(data.size, _look.paints.get(data.id, _look.paint)))
 
@@ -381,8 +391,8 @@ func _dress_lift(block: Node3D, data: SolidData, top: Vector3) -> void:
 		_put(post, middle + Vector3.UP * (BEAM + 0.6 - tall / 2.0))
 
 
-## Vagão-prancha com as pontas listradas, que são o que sobe e desce. O eixo e o truque
-## ficam parados embaixo.
+## Vagão-prancha com as pontas listradas, que são o que sobe e desce. O eixo e o que o
+## segura ficam parados embaixo.
 func _dress_seesaw(block: Node3D, data: SolidData) -> void:
 	block.add_child(Scenery.block(data.size, "madeira/madeira"))
 	for side: int in [-1, 1]:
@@ -394,7 +404,18 @@ func _dress_seesaw(block: Node3D, data: SolidData) -> void:
 	var under: Vector3 = data.top + Vector3.DOWN * data.size.y
 	var axle: MeshInstance3D = Scenery.block(Vector3(0.5, AXLE, data.size.z * 0.8), "lona/lona")
 	_put(axle, under + Vector3.DOWN * AXLE / 2.0)
-	_put(Scenery.still(&"truque"), under + Vector3.DOWN * AXLE)
+	_put(Scenery.still(_look.pivot), under + Vector3.DOWN * AXLE)
+
+
+## Pedaço rachado do tablado, com uma ripa clara pregada em cada ponta.
+func _dress_plank(block: Node3D, size: Vector3) -> void:
+	block.add_child(Scenery.block(size, "rachada/madeira"))
+	for side: int in [-1, 1]:
+		var batten: MeshInstance3D = Scenery.block(
+			Vector3(0.3, 0.12, size.z + 0.1), "madeira/madeira"
+		)
+		batten.position = Vector3(side * (size.x / 2.0 - 0.3), size.y / 2.0, 0)
+		block.add_child(batten)
 
 
 ## O cabo cobre da viga até o gancho, onde quer que o tablado esteja.

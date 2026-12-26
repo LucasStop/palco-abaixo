@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CityLook" format=3]
+
+[ext_resource type="Script" path="res://game/city_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+paint = "grama/barranco"
+paints = Dictionary[StringName, String]({
+&"islet": "madeira/madeira",
+&"crate_1": "madeira/madeira",
+&"crate_2": "madeira/madeira",
+&"wall_field": "madeira/madeira",
+&"wall_yard": "madeira/madeira",
+&"wall_camp": "madeira/madeira",
+&"wall_bank_3": "madeira/madeira",
+&"wall_start": "madeira/madeira",
+&"wall_bank_1": "madeira/madeira",
+&"wall_bank_4": "madeira/madeira",
+&"wall_square": "madeira/madeira",
+&"gate_1": "lona/lona",
+&"gate_2": "lona/lona"
+})
+sea = -2.9
+sea_colors = PackedColorArray(0.478, 0.247, 0.188, 1, 0.580, 0.329, 0.247, 1, 0.851, 0.663, 0.541, 1)
+pivot = &"cavalete"
+models = Dictionary[StringName, PackedVector4Array]({
+&"ruina": PackedVector4Array(27, -2.7, -9, 0, 154, -2.7, -10, 0),
+&"arcada": PackedVector4Array(3, -1.4, -11, 0, 66, -1.4, -10.5, 0, 104, 0.6, -10, 0),
+&"cruz": PackedVector4Array(39.5, -1.4, -9.6, 0, 107.6, 0.6, -9.4, 0),
+&"ipe": PackedVector4Array(-12, -1.4, -11, 0, 13, -1.4, -11, 40, 43, -1.4, -10, 0, 78, -0.8, -10, 60, 118, -0.6, -10, 0, 136, -1.2, -10, 30),
+&"araucaria": PackedVector4Array(50, -1.4, -13, 0, 92, -1, -13, 0, 130, -1.2, -13, 0),
+&"torre_luz": PackedVector4Array(57.5, 0, -2.3, 0, 151, 0, -3.2, 0),
+&"tablado": PackedVector4Array(22, 0, -2.3, 10, 70, 1.6, -2.2, 0, 139.5, 0.2, -2.2, 0),
+&"poste": PackedVector4Array(9.2, 0, -3.4, 0, 35.2, 0, -2.6, 0, 97.6, 2.8, -2.6, 0, 161, 0, -3.4, 0)
+})
+hills = Dictionary[String, PackedVector3Array]({
+"grama/barranco": PackedVector3Array(3, -1.4, -11.6, 14, 5, 6, 27, -2.7, -13, 16, 3, 11, -13, -1.4, -11.6, 9, 5, 6, 44, -1.4, -11, 12, 5, 6, 66, -1.4, -11, 12, 5, 6, 79, -0.8, -10.5, 9, 5, 6, 104, 0.6, -10.5, 12, 7, 5, 92, -1, -13, 8, 5, 5, 118, -0.6, -10.5, 9, 5, 6, 134, -1.2, -11.5, 14, 5, 6, 154, -2.7, -14, 16, 3, 11)
+})
+bunting = PackedVector3Array(-7.4, 0, -3.8, -3, 0, -3.8, 156, 0, -3.8, 161.4, 0, -3.8)
