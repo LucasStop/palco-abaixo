@@ -25,7 +25,6 @@ var state: Array:
 
 ## Ordens de quem hospeda, pelo passo em que valem.
 var _orders: Dictionary[int, Array] = {}
-var _acting: bool = false
 ## Lugar no mundo no passo anterior e neste, só para desenhar.
 var _before: Vector3
 var _now: Vector3
@@ -55,21 +54,33 @@ func _ready() -> void:
 
 
 func _rollback_tick(delta: float, tick: int, is_fresh: bool) -> void:
-	for order: Variant in _orders.get(tick, []):
-		arena.stage.obey(walker, order)
+	_obey_until(tick)
 	simulate(delta)
 	if is_fresh and is_multiplayer_authority():
 		note_act()
 
 
+## Também as de passos pulados: se os comandos de um convidado se perdem, o passo
+## da ordem pode nunca ser simulado. `obeyed` volta junto com o estado.
+func _obey_until(tick: int) -> void:
+	var due: Array[int] = _orders.keys().filter(
+		func(at: int) -> bool: return at > walker.obeyed and at <= tick
+	)
+	due.sort()
+	for at: int in due:
+		for what: Array in _orders[at]:
+			arena.stage.obey(walker, what)
+		walker.obeyed = at
+
+
 ## Quem hospeda mexe em outra pessoa por aqui. O passo marcado ainda não chegou em
 ## nenhum computador, então todos aplicam no mesmo e a rede pode repeti-lo.
-func order(what: Variant) -> void:
+func order(what: Array) -> void:
 	_obey_at.rpc(NetworkTime.tick + ORDER_DELAY, what)
 
 
 @rpc("authority", "call_local", "reliable")
-func _obey_at(tick: int, what: Variant) -> void:
+func _obey_at(tick: int, what: Array) -> void:
 	for old: int in _orders.keys():
 		if old < tick - NetworkRollback.history_limit:
 			_orders.erase(old)
@@ -80,14 +91,14 @@ func _obey_at(tick: int, what: Variant) -> void:
 
 ## Fora de `simulate` porque a rede repete passos e cada toque vale uma vez.
 func note_act() -> void:
-	if input.act and not _acting:
+	if walker.acted and not arena.stage.acts.has(walker.id):
 		arena.stage.acts.append(walker.id)
-	_acting = input.act
 
 
 func simulate(delta: float) -> void:
 	walker.move = input.move
 	walker.jump = input.jump
+	walker.act = input.act
 	arena.stage.step_walker(walker, delta)
 
 

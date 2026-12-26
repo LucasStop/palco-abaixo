@@ -13,6 +13,9 @@ const GRAYS: Dictionary[SolidData.Kind, float] = {
 	SolidData.Kind.GATE: 0.22,
 }
 
+## Passos até uma ordem valer também para o convidado mais atrasado: 0,4 s.
+const ORDER_WAIT: int = 12
+
 var stage: Stage
 var players: Array[Player] = []
 
@@ -97,11 +100,12 @@ func _process(_delta: float) -> void:
 
 func _on_tick(delta: float, _tick: int) -> void:
 	if is_multiplayer_authority():
+		stage.order_wait = ORDER_WAIT
 		stage.step_world(delta)
 
 
 ## Sem relógio andando não há passo futuro para marcar.
-func _send_order(walker: Walker, what: Variant) -> void:
+func _send_order(walker: Walker, what: Array) -> void:
 	if not NetworkTime.is_initial_sync_done():
 		stage.obey(walker, what)
 		return

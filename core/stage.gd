@@ -4,6 +4,10 @@ extends RefCounted
 ## A fase em jogo: peças, pessoas e regras, sem cena nem rede. `step_walker` pode
 ## ser repetido pela rede; `step_world` roda uma vez por passo e só em quem hospeda.
 
+## Ordens de quem hospeda a uma pessoa: [HOLD, quem carrega], [LAUNCH, quem
+## carregava, velocidade] e [BURDEN, peso carregado].
+enum Order { HOLD, LAUNCH, BURDEN }
+
 ## Metade da largura do corpo, e quanto dela ainda apoia na beirada.
 const RADIUS: float = 0.3
 const FOOTING: float = 0.2
@@ -24,9 +28,16 @@ var acts: Array[int] = []
 ## Como uma ordem chega a uma pessoa. Sozinho ela vale na hora; na rede, `Arena`
 ## marca um passo adiante para todos aplicarem no mesmo.
 var send_order: Callable = obey
+## Passos que uma ordem leva para valer. Até lá, quem está nela não agarra, não
+## arremessa e não é agarrado.
+var order_wait: int = 0
 
 ## Outro lado do elevador ou trava da passagem, por índice; nulo nas outras peças.
 var _links: Array[Piece] = []
+## Passos que faltam para cada pessoa ficar livre da última ordem.
+var _busy: Dictionary[int, int] = {}
+## Peso carregado que cada pessoa já foi avisada que tem.
+var _burdens: Dictionary[int, int] = {}
 
 
 func _init(in_level: LevelData, in_balance: Balance) -> void:
@@ -93,10 +104,17 @@ func weight_of(walker: Walker) -> int:
 
 
 func world_of(body: Body) -> Vector3:
-	var carrier: Walker = walker_with(body.held_by) if body.held_by != 0 else null
-	if carrier != null:
-		return world_of(carrier) + Vector3.UP * CARRY
-	return body.pos if body.on == Body.AIR else pieces[body.on].frame() * body.pos
+	var base: Body = body
+	var lift: float = 0.0
+	# Com limite: um erro que fechasse um ciclo de carregadores travaria a partida.
+	for _hop: int in walkers.size():
+		var carrier: Walker = walker_with(base.held_by) if base.held_by != 0 else null
+		if carrier == null:
+			break
+		base = carrier
+		lift += CARRY
+	var at: Vector3 = base.pos if base.on == Body.AIR else pieces[base.on].frame() * base.pos
+	return at + Vector3.UP * lift
 
 
 func is_home(walker: Walker) -> bool:
@@ -114,12 +132,17 @@ func step_walker(walker: Walker, delta: float) -> void:
 
 
 func step_world(delta: float) -> void:
+	for id: int in _busy.keys():
+		_busy[id] -= 1
+		if _busy[id] <= 0:
+			_busy.erase(id)
 	_drop_lost()
 	for id: int in acts:
 		_act(walker_with(id))
 	acts.clear()
 	for prop: Prop in props:
 		_step_prop(prop, delta)
+	_tell_burdens()
 	_step_pieces(delta)
 
 
@@ -147,15 +170,22 @@ func place(body: Body, at: Vector3) -> void:
 	_stand(body, at)
 
 
-## Aplica uma ordem de quem hospeda: um id é quem passa a carregar a pessoa; uma
-## velocidade é o arremesso.
-func obey(walker: Walker, order: Variant) -> void:
-	if order is int:
-		walker.held_by = order
-		walker.on = Body.AIR
-		walker.drift = Vector2.ZERO
-	elif order is Vector3:
-		launch(walker, order.y, Vector2(order.x, order.z))
+## Aplica uma ordem de quem hospeda. A situação pode ter mudado desde que ela saiu,
+## então a que não cabe mais é ignorada.
+func obey(walker: Walker, order: Array) -> void:
+	match order[0]:
+		Order.HOLD:
+			var carrier: Walker = walker_with(order[1])
+			var is_free: bool = walker.held_by == 0 and not walker.is_out()
+			if is_free and carrier != null and carrier != walker and carrier.held_by == 0:
+				walker.held_by = carrier.id
+				walker.on = Body.AIR
+				walker.drift = Vector2.ZERO
+		Order.LAUNCH:
+			if walker.held_by == order[1] and not walker.is_out():
+				launch(walker, order[2].y, Vector2(order[2].x, order[2].z))
+		Order.BURDEN:
+			walker.burden = order[1]
 
 
 ## Solta no ar com uma velocidade, de onde o corpo estiver.
@@ -171,13 +201,15 @@ func _drop_lost() -> void:
 		if body.held_by == 0:
 			continue
 		var carrier: Walker = walker_with(body.held_by)
+		if _busy.has((body as Walker).id if body is Walker else 0):
+			continue
 		if carrier == null or carrier.is_out() or carrier.held_by != 0:
 			_release(body, Vector3.ZERO)
 
 
 ## Um toque agarra o que estiver mais perto; o seguinte arremessa.
 func _act(walker: Walker) -> void:
-	if walker == null or walker.is_out() or walker.held_by != 0:
+	if walker == null or walker.is_out() or walker.held_by != 0 or _busy.has(walker.id):
 		return
 	var held: Body = load_of(walker.id)
 	if held == null:
@@ -186,7 +218,7 @@ func _act(walker: Walker) -> void:
 			found.held_by = walker.id
 			found.on = Body.AIR
 		elif found is Walker:
-			send_order.call(found, walker.id)
+			_send(found as Walker, [Order.HOLD, walker.id], walker.id)
 		return
 	var rise: float = balance.rise_for(balance.throw_height)
 	# Tempo da mão até o chão de quem arremessa: assim cai na distância da tabela.
@@ -198,9 +230,24 @@ func _act(walker: Walker) -> void:
 
 func _release(body: Body, velocity: Vector3) -> void:
 	if body is Walker:
-		send_order.call(body, velocity)
+		_send(body as Walker, [Order.LAUNCH, body.held_by, velocity], body.held_by)
 	else:
 		launch(body, velocity.y, Vector2(velocity.x, velocity.z))
+
+
+func _send(walker: Walker, order: Array, carrier: int) -> void:
+	if order_wait > 0:
+		_busy[walker.id] = order_wait
+		_busy[carrier] = order_wait
+	send_order.call(walker, order)
+
+
+func _tell_burdens() -> void:
+	for walker: Walker in walkers:
+		var weight: int = carried_by(walker.id)
+		if _burdens.get(walker.id, 0) != weight:
+			_burdens[walker.id] = weight
+			send_order.call(walker, [Order.BURDEN, weight])
 
 
 func _nearest_to(walker: Walker) -> Body:
@@ -209,6 +256,8 @@ func _nearest_to(walker: Walker) -> Body:
 	var distance: float = balance.grab_reach
 	for body: Body in _bodies():
 		if body == walker or body.held_by != 0 or body.is_out():
+			continue
+		if body is Walker and _busy.has((body as Walker).id):
 			continue
 		var away: float = world_of(body).distance_to(from)
 		if away <= distance:
@@ -226,6 +275,8 @@ func _bodies() -> Array[Body]:
 
 func _step_prop(prop: Prop, delta: float) -> void:
 	if prop.held_by != 0:
+		# Se quem carrega sair do jogo, o objeto cai daqui.
+		prop.pos = world_of(prop)
 		return
 	if prop.is_out():
 		prop.out_for += delta

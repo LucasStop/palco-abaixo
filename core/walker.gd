@@ -12,11 +12,21 @@ var facing: Vector2 = Vector2.RIGHT
 ## Muda a cada volta de uma queda: o desenho não desliza de um lugar ao outro.
 var returns: int = 0
 
-## Comandos. `jump` é o botão segurado; o toque é percebido aqui.
+## Peso que carrega, para a conta da velocidade. Fica aqui, e não é lido do objeto,
+## para um passo repetido pela rede dar o mesmo resultado.
+var burden: int = 0
+## Passo da última ordem de quem hospeda que já valeu.
+var obeyed: int = -1
+
+## Comandos: botão segurado. O toque é percebido aqui.
 var move: Vector2 = Vector2.ZERO
 var jump: bool = false
+var act: bool = false
+## Verdadeiro só no passo em que o botão de agarrar desceu.
+var acted: bool = false
 
 var _jump_was: bool = false
+var _act_was: bool = false
 
 
 func _init(in_id: int = 1, in_who: Balance.Who = Balance.Who.SEAMSTRESS) -> void:
@@ -26,7 +36,20 @@ func _init(in_id: int = 1, in_who: Balance.Who = Balance.Who.SEAMSTRESS) -> void
 
 ## Tudo que muda num passo, num valor só: lugar e apoio nunca chegam separados.
 func pack() -> Array:
-	return [pos, on, rise, drift, out_for, facing, returns, _jump_was, held_by]
+	return [
+		pos,
+		on,
+		rise,
+		drift,
+		out_for,
+		facing,
+		returns,
+		held_by,
+		burden,
+		obeyed,
+		_jump_was,
+		_act_was,
+	]
 
 
 func unpack(state: Array) -> void:
@@ -37,13 +60,18 @@ func unpack(state: Array) -> void:
 	out_for = state[4]
 	facing = state[5]
 	returns = state[6]
-	_jump_was = state[7]
-	held_by = state[8]
+	held_by = state[7]
+	burden = state[8]
+	obeyed = state[9]
+	_jump_was = state[10]
+	_act_was = state[11]
 
 
 func step(delta: float, stage: Stage) -> void:
 	var pressed: bool = jump and not _jump_was
 	_jump_was = jump
+	acted = act and not _act_was
+	_act_was = act
 	if is_out():
 		_wait_outside(delta, stage)
 		return
@@ -53,7 +81,7 @@ func step(delta: float, stage: Stage) -> void:
 	var wish: Vector2 = move.limit_length(1.0) if move.is_finite() else Vector2.ZERO
 	if not wish.is_zero_approx():
 		facing = wish.normalized()
-	var velocity: Vector2 = wish * stage.balance.speed_with(stage.carried_by(id))
+	var velocity: Vector2 = wish * stage.balance.speed_with(burden)
 	if not drift.is_zero_approx():
 		velocity = drift
 	if pressed and on != AIR:

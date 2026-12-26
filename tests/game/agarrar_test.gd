@@ -121,6 +121,76 @@ func test_nothing_in_reach_is_not_grabbed() -> void:
 	assert_int(prop.held_by).is_equal(0)
 
 
+## Ordens que se cruzam na rede (achados do review da #16): dois se agarrando ao
+## mesmo tempo, ordem velha e ordem repetida.
+func test_crossed_orders_do_not_tangle_people() -> void:
+	_open([Balance.Who.MASON, Balance.Who.VENDOR])
+	_place(0, START)
+	_place(1, START + Vector3(0, 0, 1))
+	var stage: Stage = arena.stage
+	stage.obey(_walker(0), [Stage.Order.HOLD, 2])
+	stage.obey(_walker(1), [Stage.Order.HOLD, 1])
+	assert_int(_walker(0).held_by).is_equal(2)
+	assert_int(_walker(1).held_by).is_equal(0)
+	stage.obey(_walker(0), [Stage.Order.LAUNCH, 2, Vector3(0, 5, 0)])
+	_run(60)
+	# Já solto e no chão, o arremesso repetido não vale mais.
+	stage.obey(_walker(0), [Stage.Order.LAUNCH, 2, Vector3(0, 5, 0)])
+	assert_int(_walker(0).on).is_not_equal(Body.AIR)
+	# Mesmo um ciclo forçado não pode travar a partida.
+	_walker(0).held_by = 2
+	_walker(1).held_by = 1
+	assert_bool(_at(0).is_finite()).is_true()
+
+
+func test_people_under_an_order_are_left_alone_until_it_counts() -> void:
+	_open([Balance.Who.MASON, Balance.Who.VENDOR])
+	_place(0, START)
+	_place(1, START + Vector3(0, 0, 1))
+	var sent: Array[Array] = []
+	arena.stage.order_wait = 5
+	arena.stage.send_order = func(who: Walker, what: Array) -> void: sent.append([who.id, what])
+	_tap(0)
+	_tap(1)
+	_tap(0)
+	assert_array(sent).is_equal([[2, [Stage.Order.HOLD, 1]]])
+
+
+## Passo da ordem nunca simulado, por comando perdido: ela vale no seguinte, e
+## repetir a partir do estado antigo dá o mesmo.
+func test_order_of_a_skipped_tick_still_counts_once() -> void:
+	_open([Balance.Who.MASON, Balance.Who.VENDOR])
+	var guest: Player = arena.players[1]
+	_place(0, START)
+	_place(1, START + Vector3(0, 0, 1))
+	var old: Array = guest.state
+	guest._obey_at(10, [Stage.Order.HOLD, 1])
+	guest._rollback_tick(DELTA, 9, false)
+	assert_int(guest.walker.held_by).is_equal(0)
+	guest._rollback_tick(DELTA, 12, false)
+	assert_int(guest.walker.held_by).is_equal(1)
+	guest.state = old
+	guest._rollback_tick(DELTA, 11, false)
+	assert_int(guest.walker.held_by).is_equal(1)
+
+
+## Comando atrasado chega fora de ordem: segurar o botão continua um toque só.
+func test_late_input_does_not_act_twice() -> void:
+	_open([Balance.Who.MASON])
+	var player: Player = arena.players[0]
+	player.input.act = true
+	player._rollback_tick(DELTA, 10, true)
+	var after_press: Array = player.state
+	player.input.act = false
+	player._rollback_tick(DELTA, 12, true)
+	assert_array(arena.stage.acts).is_equal([1])
+	arena.stage.acts.clear()
+	player.state = after_press
+	player.input.act = true
+	player._rollback_tick(DELTA, 11, true)
+	assert_array(arena.stage.acts).is_empty()
+
+
 ## No relógio da rede a ordem é marcada para um passo adiante, e acontece uma vez.
 func test_throws_a_colleague_on_the_network_clock() -> void:
 	NetworkTime.start()
@@ -144,7 +214,7 @@ func _press_act() -> void:
 	arena.players[0].input.act = true
 	await _wait(0.1)
 	arena.players[0].input.act = false
-	await _wait(0.3)
+	await _wait(0.45)
 
 
 func _wait(seconds: float) -> void:
