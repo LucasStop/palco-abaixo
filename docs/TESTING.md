@@ -17,7 +17,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Regras (`core/`) | Peso, vidas, chefe ou coroa errados | estático, unitário | gdUnit4 | local, PR | |
 | Dados das fases (`data/`) | Fase impossível para alguém | unitário | gdUnit4 (`rotas_test.gd`): cada passagem obrigatória aceita os 15 grupos possíveis de personagens, nas 3 dificuldades; na gangorra, confere peso vezes distância e o contrapeso disponível | local, PR | Mede peso, vão (livre e carregando) e degrau; se o pulo é justo, o playtest diz |
 | Cenas, personagens e objetos (`game/`) | Atravessar o chão, controle quebrado, caminho bloqueado | componente, integração | gdUnit4 scene runner; roteiro automático percorre cada fase com cada personagem sozinho, nas 3 dificuldades | PR | Sensação de controle fica com o playtest |
-| Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas e quatro instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`) | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
+| Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`); quatro entram na issue #9 | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
 | Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
@@ -40,6 +40,8 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 - Exploratório: sessão de 30 a 60 minutos com gente jogando no fim de cada marco, com as perguntas da seção 13 do [GDD](GDD.md).
 - Não funcionais: desempenho (monitores da Godot em máquina real; meta de 60 quadros por segundo no Mac M4 Pro e no Nitro), segurança (gitleaks + versão fixa e leitura de todo addon), acessibilidade (checagem manual: contraste, remapear teclas, reduzir movimento), compatibilidade (macOS Apple Silicon, Windows 11 e Linux x86_64).
 
+- Salto na rede: o limite de 0,5 m vale no que aparece na tela e só reprova no Mac, porque depende da carga da máquina. No CI, a travessia precisa terminar e o salto é relatado. Rodar o modo rígido antes de mergear mudança em `core/`, `net/`, `game/arena.gd` ou `game/player.gd`.
+
 ## 4. Regras
 - Cada teste no nível mais baixo que pega o defeito; sem repetir caso de borda entre níveis.
 - Teste de regra de negócio nasce antes ou junto do código (TDD, `/tdd`).
@@ -57,7 +59,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 |---|---|---|---|
 | US-01 | Peso muda o caminho | `tests/core/pecas_test.gd` | unitário |
 | US-02 | Andar e pular em 3D | `tests/core/movimento_test.gd`, `tests/game/personagem_test.gd` | unitário e integração |
-| US-03 | Agarrar e arremessar | `tests/game/agarrar_test.gd` | integração |
+| US-03 | Agarrar e arremessar | `tests/game/agarrar_test.gd`, `tests/e2e/two_players.sh` | integração e E2E |
 | US-04 | Quatro personagens | `tests/game/habilidades_test.gd` | integração |
 | US-05 | Poderes que mudam o peso | `tests/core/poderes_test.gd` | unitário |
 | US-06 | Vidas da equipe | `tests/core/vidas_test.gd` | unitário |
@@ -85,7 +87,9 @@ tests/run.sh                # unitário + componente + integração
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 # janela real com o robô jogando: uma imagem por segundo, personagem de 0 a 3
 godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3
-tests/e2e/two_players.sh    # E2E, a criar na issue rede-local
+tests/e2e/two_players.sh         # cinco travessias com dois jogadores a 100 ms: salto acima de 0,5 m reprova
+tests/e2e/two_players.sh jump    # salto proposital de 3 m: confere que o medidor pega
+tests/e2e/two_players.sh report  # o do CI: uma travessia, salto só é relatado
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```

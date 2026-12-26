@@ -29,6 +29,7 @@ var _orders: Dictionary[int, Array] = {}
 var _before: Vector3
 var _now: Vector3
 var _returns: int = 0
+var _is_out: bool = false
 var _shadow: MeshInstance3D
 var _mark: MeshInstance3D
 var _label: Label3D
@@ -44,6 +45,8 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	_add_body()
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
+	# Cada um prevê só o próprio (ADR 0002): os outros chegam prontos de quem hospeda.
+	sync.enable_input_broadcast = false
 	sync.state_properties = [":state"]
 	sync.input_properties = ["Input:move", "Input:jump", "Input:act"]
 	add_child(sync)
@@ -104,11 +107,18 @@ func simulate(delta: float) -> void:
 
 ## Guarda onde desenhar depois de cada volta do relógio. Quem voltou de uma queda
 ## aparece no lugar novo, sem deslizar até lá.
-func note_place() -> void:
-	_before = _now
-	_now = arena.stage.world_of(walker)
+func note_place(seconds: float) -> void:
+	_is_out = walker.is_out()
 	if walker.returns != _returns:
 		snap()
+		return
+	_before = _now
+	var stage: Stage = arena.stage
+	var along: float = maxf(stage.balance.walk_speed, walker.drift.length())
+	if walker.on != Body.AIR and stage.pieces[walker.on].data.kind == SolidData.Kind.SEESAW:
+		along += absf(stage.balance.slide_at(stage.pieces[walker.on].value))
+	var speed: Vector2 = Vector2(along, maxf(9.0, absf(walker.rise)))
+	_now = Arena.ease_to(_now, stage.world_of(walker), speed * seconds)
 
 
 func snap() -> void:
@@ -119,7 +129,7 @@ func snap() -> void:
 
 func show_at(fraction: float) -> void:
 	position = _before.lerp(_now, fraction)
-	visible = not walker.is_out()
+	visible = not _is_out
 	rotation.y = -walker.facing.angle()
 	_label.text = str(arena.stage.weight_of(walker))
 	var ground: float = arena.stage.floor_below(position)

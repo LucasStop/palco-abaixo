@@ -43,6 +43,10 @@ jobs:
       - name: Testes
         run: tests/run.sh
 
+      - name: Dois jogadores a 100 ms
+        timeout-minutes: 5
+        run: tests/e2e/two_players.sh report
+
       # No mesmo job porque só ele é obrigatório: num job à parte, o auto-merge não esperaria.
       - name: Exportar para os três sistemas
         run: for s in macOS Windows Linux; do tests/export.sh "$s"; done

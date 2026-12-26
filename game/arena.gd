@@ -16,6 +16,11 @@ const GRAYS: Dictionary[SolidData.Kind, float] = {
 ## Passos até uma ordem valer também para o convidado mais atrasado: 0,4 s.
 const ORDER_WAIT: int = 12
 
+## O máximo que um objeto no ar anda por segundo, no plano e na altura.
+const THING_SPEED: Vector2 = Vector2(12.0, 16.0)
+## Quanto do que sobra de uma correção da rede aparece a cada passo.
+const CATCH_UP: float = 0.35
+
 var stage: Stage
 var players: Array[Player] = []
 
@@ -48,6 +53,9 @@ var _now: Array[Transform3D] = []
 var _things: Array[Node3D] = []
 var _things_before: PackedVector3Array = []
 var _things_now: PackedVector3Array = []
+## Quais objetos estavam fora da fase quando os lugares foram guardados.
+var _things_out: Array[bool] = []
+var _noted_tick: int = 0
 
 
 ## `crew` é o personagem de cada pessoa, pelo id dela na rede.
@@ -78,6 +86,8 @@ func _ready() -> void:
 	NetworkTime.after_tick_loop.connect(_note_places)
 	_note_places()
 	_note_places()
+	# Criada no meio de um quadro, ela só desenharia no seguinte, com tudo na origem.
+	_process(0.0)
 
 
 func _process(_delta: float) -> void:
@@ -93,9 +103,27 @@ func _process(_delta: float) -> void:
 		_blocks[index].visible = not is_gate or stage.pieces[index].value < data.size.y
 	for index: int in _things.size():
 		_things[index].position = _things_before[index].lerp(_things_now[index], fraction)
-		_things[index].visible = not stage.props[index].is_out()
+		_things[index].visible = not _things_out[index]
 	for player: Player in players:
 		player.show_at(fraction)
+
+
+func player_with(id: int) -> Player:
+	for player: Player in players:
+		if player.walker.id == id:
+			return player
+	return null
+
+
+## Quem caiu da rede sai na hora; o que carregava, quem hospeda solta no passo
+## seguinte.
+func remove_player(id: int) -> void:
+	var player: Player = player_with(id)
+	if player == null:
+		return
+	players.erase(player)
+	stage.walkers.erase(player.walker)
+	player.queue_free()
 
 
 func _on_tick(delta: float, _tick: int) -> void:
@@ -114,21 +142,47 @@ func _send_order(walker: Walker, what: Array) -> void:
 			player.order(what)
 
 
+## Anda do lugar desenhado até o verdadeiro. O que passar da velocidade possível é
+## correção da rede, e aparece aos poucos em vez de saltar. Só desenho: o estado já
+## está certo. `reach` é o máximo no plano e na altura.
+static func ease_to(from: Vector3, to: Vector3, reach: Vector2) -> Vector3:
+	var flat: Vector2 = Vector2(to.x - from.x, to.z - from.z)
+	flat = flat.limit_length(_eased(flat.length(), reach.x))
+	var up: float = to.y - from.y
+	up = signf(up) * minf(absf(up), _eased(absf(up), reach.y))
+	return from + Vector3(flat.x, up, flat.y)
+
+
+static func _eased(distance: float, reach: float) -> float:
+	return minf(distance, reach + maxf(0.0, distance - reach) * CATCH_UP)
+
+
 func _note_places() -> void:
+	# Um quadro lento roda vários passos de uma vez.
+	var seconds: float = maxi(1, NetworkTime.tick - _noted_tick) * NetworkTime.ticktime
+	_noted_tick = NetworkTime.tick
 	_before = _now
 	_now = []
 	for piece: Piece in stage.pieces:
 		_now.append(piece.frame())
 	_things_before = _things_now
 	_things_now = []
+	var were_out: Array[bool] = _things_out
+	_things_out = []
 	for index: int in stage.props.size():
+		_things_out.append(stage.props[index].is_out())
 		var at: Vector3 = stage.world_of(stage.props[index])
-		_things_now.append(at)
 		# Objeto que voltou ao lugar aparece lá, sem deslizar pela fase.
-		if _things_before.size() > index and _things_before[index].distance_to(at) > 3.0:
-			_things_before[index] = at
+		if _things_before.size() <= index or were_out[index]:
+			_things_now.append(at)
+			if _things_before.size() > index:
+				_things_before[index] = at
+			continue
+		var is_flying: bool = stage.props[index].on == Body.AIR
+		var speed: Vector2 = THING_SPEED if is_flying else Vector2(stage.balance.walk_speed, 9.0)
+		_things_now.append(ease_to(_things_before[index], at, speed * seconds))
 	for player: Player in players:
-		player.note_place()
+		player.note_place(seconds)
 
 
 func _add_block(piece: Piece) -> void:
@@ -181,3 +235,12 @@ func _add_post(at: Vector3, radius: float, height: float) -> void:
 	post.mesh = mesh
 	post.position = at + Vector3.UP * height / 2.0
 	add_child(post)
+
+
+func is_thing_shown(index: int) -> bool:
+	return _things[index].visible
+
+
+## Onde o objeto está desenhado agora.
+func shown_thing(index: int) -> Vector3:
+	return _things[index].position

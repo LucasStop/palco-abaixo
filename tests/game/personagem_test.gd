@@ -62,7 +62,7 @@ func test_returning_does_not_slide_across_the_level() -> void:
 	_walker().on = Body.AIR
 	for _tick: int in 90:
 		arena.stage.step(DELTA)
-		player.note_place()
+		player.note_place(DELTA)
 	player.show_at(0.0)
 	assert_vector(player.position).is_equal_approx(arena.stage.level.start, Vector3.ONE * 0.05)
 
