@@ -5,9 +5,6 @@ extends Node
 
 const MODELS: String = "res://assets/models/"
 const TEXTURES: String = "res://assets/textures/"
-const FLAG_COLORS: Array[Color] = [
-	Color("#D7263D"), Color("#F9B233"), Color("#1F6F54"), Color("#FFF3DC")
-]
 
 var _view: PixelView = PixelView.new()
 
@@ -59,7 +56,7 @@ func _scenery() -> void:
 	_model("saco", Vector3(7.4, 0, 0.8))
 	_model("guarda_sol", Vector3(-3.6, 0, -1.6))
 	_model("pedaco", Vector3(3.0, 0.7, 0))
-	_bunting(Vector3(-6, 3.4, -2.8), Vector3(0.6, 3.4, -2.8))
+	_view.world.add_child(Scenery.bunting(Vector3(-6, 0, -2.8), Vector3(0.6, 0, -2.8)))
 
 
 ## Estrado de madeira sobre quatro boias: a madeira diz onde pisar, a boia diz que afunda.
@@ -105,54 +102,3 @@ func _disc(at: Vector3) -> void:
 	disc.material_override = Models.flat_paint(Color("#6B4A3A"))
 	_view.world.add_child(disc)
 	disc.position = at
-
-
-## Dois mastros e um varal de bandeirinhas que cede no meio.
-func _bunting(from: Vector3, to: Vector3) -> void:
-	for end: Vector3 in [from, to]:
-		var pole: MeshInstance3D = MeshInstance3D.new()
-		var post: BoxMesh = BoxMesh.new()
-		post.size = Vector3(0.14, end.y, 0.14)
-		pole.mesh = post
-		pole.material_override = Models.flat_paint(Color("#8F5630"))
-		_view.world.add_child(pole)
-		pole.position = end + Vector3.DOWN * end.y / 2
-	var count: int = 11
-	for index: int in count:
-		var rope: MeshInstance3D = MeshInstance3D.new()
-		var line: BoxMesh = BoxMesh.new()
-		var one: Vector3 = _hang(from, to, index / float(count))
-		var two: Vector3 = _hang(from, to, (index + 1.0) / count)
-		line.size = Vector3(0.05, 0.05, one.distance_to(two))
-		rope.mesh = line
-		rope.material_override = Models.flat_paint(Color("#2B1A2F"))
-		_view.world.add_child(rope)
-		rope.look_at_from_position((one + two) / 2, two)
-	for index: int in count:
-		var along: float = (index + 0.5) / count
-		var flag: MeshInstance3D = MeshInstance3D.new()
-		flag.mesh = _flag_mesh()
-		flag.material_override = Models.flat_paint(FLAG_COLORS[index % FLAG_COLORS.size()])
-		_view.world.add_child(flag)
-		flag.position = _hang(from, to, along)
-
-
-func _hang(from: Vector3, to: Vector3, along: float) -> Vector3:
-	return from.lerp(to, along) + Vector3.DOWN * sin(along * PI) * 0.7
-
-
-## Bandeirinha de festa: retângulo com o corte em V embaixo, dos dois lados.
-func _flag_mesh() -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var points: Array[Vector3] = [
-		Vector3(-0.22, 0, 0),
-		Vector3(0.22, 0, 0),
-		Vector3(0.22, -0.6, 0),
-		Vector3(0, -0.4, 0),
-		Vector3(-0.22, -0.6, 0)
-	]
-	for index: int in [0, 1, 3, 1, 2, 3, 0, 3, 4, 0, 3, 1, 1, 3, 2, 0, 4, 3]:
-		tool.set_normal(Vector3(0, 0.6, 0.8))
-		tool.add_vertex(points[index])
-	return tool.commit()

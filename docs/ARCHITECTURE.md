@@ -25,6 +25,12 @@ Status: aprovado em 2026-12-25 (Lucas).
 
 Não existem: servidor próprio, API, banco de dados, contas e tarefas agendadas.
 
+### Como a fase vira imagem
+- `Arena` desenha as peças e os objetos; `Player` desenha a pessoa com um `Figure` (modelo e animação).
+- A animação sai do **estado mostrado** (`Player._animate`), nunca de dentro de `simulate`: a rede repete passos, e o convidado só tem o estado de quem outro computador simula.
+- A aparência de cada cidade é um dado, `data/looks/<cidade>.tres` (`CityLook`): pintura do chão, mar, enfeites e bandeirinhas. `Scenery` monta; nada ali segura ninguém. Sem esse arquivo, como na fase cinza, as peças ficam cinza.
+- Enfeite de muitos cubos vira uma malha só (`Models.still`).
+
 ### O que vem do Templo Torto
 Copiado, sem biblioteca comum: `game/controls.gd`, `game/input_device.gd`, `game/save/`, `game/pixel_view.gd`, `net/session.gd`, `net/eos.gd`, `ui/interface.gd`, `ui/ui_kit.gd`, `ui/components/`, tela de opções, `tests/run.sh` e `tests/export.sh`. Conferir na cópia o que era só do templo.
 

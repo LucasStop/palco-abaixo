@@ -10,7 +10,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 |---|---|---|---|
 | Personagens, objetos e peças | Blockbench | `art/models/*.bbmodel` | `assets/models/*.glb` |
 | Paleta e peças da interface | Pixelorama | `art/ui/*.pxo` | `assets/ui/*.png` |
-| Montagem das fases | Editor da Godot | `game/levels/*.tscn` | o mesmo arquivo |
+| Fases e aparência das cidades | texto | `data/*.tres`, `data/looks/*.tres` | o mesmo arquivo |
 | Efeitos sonoros | Earshot 1.0.0 | `art/audio/generate.py` | `assets/audio/sfx/*.wav` |
 | Música | ACE-Step 1.5 | `art/music/generate.py` | `assets/audio/music/*.ogg` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
@@ -21,14 +21,14 @@ Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-
 | ID | Nome | Tipo | Marco | Estado |
 |---|---|---|---|---|
 | A01 | Costureira | personagem | fatia | aprovado em 2026-12-26 |
-| A02 | Feirante | personagem | fatia | a fazer |
-| A03 | Sanfoneiro | personagem | fatia | a fazer |
-| A04 | Pedreiro | personagem | fatia | a fazer |
-| A05 | Saco, caixa e barril | objeto | fatia | a fazer |
-| A06 | Boia e trava de peso | peça | fatia | a fazer |
-| A07 | Balão de festa e saco de milho | poder | fatia | a fazer |
-| A08 | Bandeira, chegada e pedaços da festa | objeto | fatia | a fazer |
-| A09 | Torres | cenário | fatia | a fazer |
+| A02 | Feirante | personagem | fatia | no jogo |
+| A03 | Sanfoneiro | personagem | fatia | no jogo |
+| A04 | Pedreiro | personagem | fatia | no jogo |
+| A05 | Saco, caixa e barril | objeto | fatia | no jogo |
+| A06 | Boia e trava de peso | peça | fatia | no jogo |
+| A07 | Balão de festa e saco de milho | poder | fatia | no jogo |
+| A08 | Bandeira, chegada e pedaços da festa | objeto | fatia | no jogo |
+| A09 | Torres | cenário | fatia | no jogo |
 | A10 | Mapa do Rio Grande do Sul | cenário | fatia | a fazer |
 | A11 | Elevador, gangorra e tábua frágil | peça | lançamento | a fazer |
 | A12 | Gramado | cenário | lançamento | a fazer |

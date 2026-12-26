@@ -42,6 +42,16 @@ function animations(R){
     ...(R.cloth?{'cloth.position':hold(.6,0,20,-7),'cloth.rotation':[[0,-78,0,0],[.3,-84,0,0],[.6,-78,0,0]],'cloth.scale':hold(.6,1.8,1.5,1)}:{})});
   const hop=[[0,0,0,0],[.15,0,2.2,0],[.3,0,0,0],[.45,0,2.2,0],[.6,0,0,0]];
   an('cheer',.6,true,{...wide(0,.6),'body.position':hop,'leg_l.position':hop,'leg_r.position':hop,'head.rotation':hold(.6,8,0,0),'arm_l.rotation':[[0,0,0,-125],[.15,0,0,-140],[.3,0,0,-125],[.45,0,0,-140],[.6,0,0,-125]],'arm_r.rotation':[[0,0,0,125],[.15,0,0,140],[.3,0,0,125],[.45,0,0,140],[.6,0,0,125]]});
+  // Segundo pulo: o fole abre e fecha com força e empurra a pessoa para cima.
+  an('leap',.5,false,{'body.rotation':[[0,-10,0,0],[.15,12,0,0],[.5,0,0,0]],'leg_l.rotation':[[0,40,0,0],[.2,-20,0,0],[.5,10,0,0]],'leg_r.rotation':[[0,40,0,0],[.2,-20,0,0],[.5,-10,0,0]],
+    'arm_l.rotation':[[0,60,0,-60],[.15,60,0,10],[.5,40,0,-40]],'arm_r.rotation':[[0,60,0,60],[.15,60,0,-10],[.5,40,0,40]],
+    ...(R.bellows?{'bellows.scale':[[0,1.5,1,1],[.15,.6,1,1],[.5,1,1,1]]}:{})});
+  // Pancada: ergue, desce de uma vez e fica embaixo até o peso passar.
+  an('slam',1,false,{'body.rotation':[[0,0,0,0],[.12,14,0,0],[.22,-44,0,0],[.75,-40,0,0],[1,0,0,0]],'body.position':[[0,0,0,0],[.12,0,1,0],[.22,0,-3,1],[.75,0,-3,1],[1,0,0,0]],
+    'arm_l.rotation':[[0,0,0,0],[.12,165,0,8],[.22,62,0,8],[.75,58,0,8],[1,0,0,0]],'arm_r.rotation':[[0,0,0,0],[.12,165,0,-8],[.22,62,0,-8],[.75,58,0,-8],[1,0,0,0]],'head.rotation':[[0,0,0,0],[.22,20,0,0],[.75,18,0,0],[1,0,0,0]]});
+  an('throw',.4,false,{'body.rotation':[[0,16,0,0],[.12,-24,0,0],[.4,0,0,0]],'arm_l.rotation':[[0,150,0,0],[.12,70,0,0],[.4,0,0,3]],'arm_r.rotation':[[0,150,0,0],[.12,70,0,0],[.4,0,0,-3]],'head.rotation':[[0,-8,0,0],[.12,12,0,0],[.4,0,0,0]]});
+  // No colo de alguém: deitado de costas, balançando as pernas.
+  an('held',.5,true,{'body.rotation':[[0,24,0,5],[.25,24,0,-5],[.5,24,0,5]],'leg_l.rotation':[[0,85,0,0],[.25,50,0,0],[.5,85,0,0]],'leg_r.rotation':[[0,50,0,0],[.25,85,0,0],[.5,50,0,0]],...wide(0,.5),'arm_l.rotation':[[0,10,0,-120],[.25,-10,0,-95],[.5,10,0,-120]],'arm_r.rotation':[[0,-10,0,95],[.25,10,0,120],[.5,-10,0,95]]});
 }
 async function character(name,build){ await start(name); const R=rig(); skin(name,build(R)); animations(R); await save(name); }
 
@@ -57,3 +67,39 @@ await character('costureira', R => {
     cube(R.head,'agulha',[-9,31,1.6],[18,1.1,1.1],(f,x)=>x<2?P.tinta:P.metal,[0,0,28],[0,31,2]), cube(R.head,'linha',[6,33.6,1.2],[1.2,5,1.2],()=>P.vermelho,[0,0,-12],[6,38,2]),
     cube(R.cloth,'pano',[-7,1.5,3.4],[14,14.5,.9],pano), cube(R.cloth,'no_l',[-7.5,14.6,2.6],[3,2,2],()=>P.verde), cube(R.cloth,'no_r',[4.5,14.6,2.6],[3,2,2],()=>P.verde));
   return cs; });
+
+const plaid=(a,b)=>(f,x,y,w,h)=>{ const v=(x%5===2)!==(y%5===2)?mul(a,.8):x%5===2?b:a; return f==='down'?mul(v,.7):y>=h-1?mul(v,.85):v; };
+const slats=c=>(f,x,y,w,h)=> f==='down'?mul(c,.6):y%4===3?mul(c,.55):shade(c)(f,x,1,w,3);
+
+// Sanfoneiro: chapéu de aba, lenço vermelho e a sanfona aberta no peito.
+await character('sanfoneiro', R => {
+  R.bellows=group('bellows',[0,11.5,-5],R.body);
+  const fole=(f,x,y,w,h)=>f==='down'?mul(P.vermelho,.5):x%2?P.vermelho2:P.creme, caixa=(f,x,y,w,h)=>f==='north'&&x>0&&x<w-1&&y>0&&y<h-1&&(x+y)%2?P.metal:shade(P.vermelho)(f,x,y,w,h);
+  const teclas=(f,x,y,w,h)=>f==='north'&&y>0&&y<h-1?(y%2&&x>0?P.tinta:P.creme):shade(P.tinta)(f,x,y,w,h), shirt=shade(P.creme);
+  return [ ...legs(R,(f,x,y,w,h)=>y>=h-3?P.sola:mul(P.azul,f==='down'?.7:x%4===0?.85:1)), torso(R,shirt), ...arms(R,sleeve(P.creme,P.creme,P.pele2)), headCube(R,face(P.cabelo,P.pele2)),
+    cube(R.body,'cinto',[-5.4,6.8,-3.4],[10.8,1.6,6.8],()=>P.sola), cube(R.body,'lenco',[-4,14.6,-3.8],[8,1.8,7.6],()=>P.vermelho), cube(R.body,'lenco_no',[-1.2,12.6,-4],[2.4,2.6,1],()=>P.vermelho2),
+    cube(R.bellows,'fole',[-5.5,8,-7.6],[11,7,4],fole), cube(R.bellows,'caixa_l',[-8.5,7.4,-8],[3,8.2,4.8],caixa), cube(R.bellows,'caixa_r',[5.5,7.4,-8],[3,8.2,4.8],teclas),
+    cube(R.head,'aba',[-9,26.4,-8.5],[18,1.2,17],shade(P.madeira2)), cube(R.head,'copa',[-5,27.5,-4.5],[10,4,9],shade(P.madeira2)), cube(R.head,'fita',[-5.2,27.5,-4.7],[10.4,1.2,9.4],()=>P.tinta) ];
+});
+
+// Feirante: avental listrado, bigode e o caixote de frutas nas costas.
+await character('feirante', R => {
+  const avental=(f,x,y,w,h)=>{ const v=x%4<2?P.verde:P.creme; return f==='down'?mul(v,.7):y===h-1?mul(v,.8):v; }, fruta=(c)=>(f,x,y,w,h)=>f==='up'&&x===0&&y===0?P.creme:shade(c)(f,x,y,w,h);
+  const cs=[ ...legs(R,trousers('#5A4A6A',P.sola)), cube(R.body,'torso',[-6.2,7,-4],[12.4,9.4,8],shade(P.amarelo)), ...arms(R,sleeve(P.amarelo,P.creme,P.pele3)), headCube(R,face('#7A4A2A',P.pele3)),
+    cube(R.body,'avental',[-5,4.5,-4.9],[10,10,1],avental), cube(R.body,'laco',[-6.5,9,-4.4],[13,1.4,8.8],()=>P.verde), cube(R.head,'bigode',[-3.5,18.2,-5.8],[7,1.6,1],()=>'#7A4A2A'),
+    cube(R.head,'bone',[-6,26,-5.6],[12,3,11.2],shade(P.verde)), cube(R.head,'bone_aba',[-5,26,-9],[10,1.1,4],shade(P.verde)),
+    cube(R.body,'caixote',[-7.5,9,4.2],[15,10,8],slats(P.madeira)) ];
+  [[-6.5,P.vermelho,5],[-2.4,P.amarelo,5.2],[1.8,'#E8742C',5],[-4.8,'#68A854',8.4],[-.4,P.vermelho,8.2],[3.4,P.amarelo,8.4]].forEach(([x,c,z],i)=>cs.push(cube(R.body,'fruta'+i,[x,18,z],[3.8,3.4,3.4],fruta(c))));
+  return cs;
+});
+
+// Pedreiro: o maior de todos, de capacete, macacão e marreta na mão.
+await character('pedreiro', R => {
+  const jeans=(f,x,y,w,h)=>f==='north'&&(y===2&&x>3&&x<w-4)?P.amarelo:shade(P.azul)(f,x,y,w,h), braco=(f,x,y,w,h)=>y<4&&f!=='down'?shade(P.creme)(f,x,y,w,h):P.pele4;
+  const barba=(f,x,y,w,h)=>f==='north'&&x>3&&x<w-4&&y<2?mul(P.pele4,.6):'#22151A';
+  return [ cube(R.leg_l,'leg_l_mesh',[-5.8,0,-2.6],[5.2,7,5.2],trousers(P.azul,'#C98A2C')), cube(R.leg_r,'leg_r_mesh',[.6,0,-2.6],[5.2,7,5.2],trousers(P.azul,'#C98A2C')),
+    cube(R.body,'torso',[-7.2,7,-4.4],[14.4,10,8.8],shade(P.creme)), cube(R.body,'macacao',[-7.5,6.6,-4.8],[15,5.6,9.6],shade(P.azul)), cube(R.body,'peitilho',[-4.5,11,-5],[9,4.6,1],jeans), cube(R.body,'alca_l',[-4.5,15,-4.8],[2,2.3,9.6],()=>P.azul), cube(R.body,'alca_r',[2.5,15,-4.8],[2,2.3,9.6],()=>P.azul),
+    cube(R.arm_l,'arm_l_mesh',[-11.4,6.6,-2.4],[4.6,10,4.8],braco), cube(R.arm_r,'arm_r_mesh',[6.8,6.6,-2.4],[4.6,10,4.8],braco), headCube(R,face('#22151A',P.pele4)), cube(R.head,'barba',[-5.8,15.6,-5.7],[11.6,3.6,6],barba),
+    cube(R.head,'capacete',[-6.4,24.6,-6],[12.8,4.4,12],shade(P.amarelo)), cube(R.head,'capacete_aba',[-6.6,24.4,-9],[13.2,1.2,15],shade(P.amarelo)), cube(R.head,'capacete_topo',[-1.6,28.4,-5],[3.2,1.6,10],()=>'#E0982A'),
+    cube(R.arm_r,'cabo',[8.4,7.4,-13],[1.5,1.5,17],shade(P.madeira)), cube(R.arm_r,'marreta',[5.6,5.4,-18],[7,5.4,5.4],(f,x,y,w,h)=>f==='east'||f==='west'?mul(P.metal,.85):shade('#8B8594')(f,x,y,w,h)) ];
+});

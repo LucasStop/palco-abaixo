@@ -5,7 +5,7 @@ extends EditorScenePostImport
 ## o `.import` de cada modelo continua curto.
 
 const LOOPS: Array[String] = [
-	"idle", "walk", "carry", "crouch", "fall", "push", "slide", "cheer", "glide"
+	"idle", "walk", "carry", "crouch", "fall", "push", "slide", "cheer", "glide", "held"
 ]
 
 
