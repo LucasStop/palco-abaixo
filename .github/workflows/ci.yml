@@ -50,6 +50,10 @@ jobs:
         timeout-minutes: 5
         run: tests/e2e/two_players.sh report
 
+      - name: Sala pelos botões
+        timeout-minutes: 3
+        run: tests/e2e/rooms.sh
+
       # Só agora: a suíte acima prova que o jogo funciona sem a biblioteca.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

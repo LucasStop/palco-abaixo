@@ -57,14 +57,28 @@ func _init(kind: Balance.Who, weight: int) -> void:
 	show_state(false)
 
 
-## `taken_by` é o rótulo de quem já pegou este personagem, ou vazio.
-func show_state(mine: bool, taken_by: String = "", chosen: String = "PICK_CHOSEN") -> void:
+## Com artigo, para o meio de uma frase: "a Costureira".
+static func called(kind: int) -> String:
+	return TranslationServer.translate(NAMES[kind] + "_THE")
+
+
+## Com artigo, para o começo de uma frase: "A Costureira".
+static func called_first(kind: int) -> String:
+	var name_of_kind: String = called(kind)
+	return name_of_kind[0].to_upper() + name_of_kind.substr(1)
+
+
+## `label` é o que diz o cartão que não é de quem joga aqui; vazio não mostra nada.
+func show_state(
+	mine: bool, label: String = "", chosen: String = "PICK_CHOSEN", is_taken: bool = false
+) -> void:
 	theme_type_variation = &"CardButtonMine" if mine else &"CardButton"
-	disabled = taken_by != "" and not mine
+	disabled = is_taken and not mine
+	_tag_icon.visible = mine or is_taken
 	_tag_icon.texture = load("res://assets/ui/icons/%s.png" % ("ok" if mine else "cadeado"))
-	tag.show_text(chosen if mine else taken_by)
+	tag.show_text(chosen if mine else label)
 	# Sem rótulo ele só some da vista: os quatro cartões ficam alinhados.
-	_tag_box.modulate.a = 1.0 if mine or taken_by != "" else 0.0
+	_tag_box.modulate.a = 1.0 if mine or label != "" else 0.0
 
 
 func _fit() -> void:

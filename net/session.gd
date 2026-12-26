@@ -13,7 +13,8 @@ signal peer_left(id: int)
 ## Sai uma vez por sessão que `host` ou `join` abriu.
 signal ended(reason: Reason)
 
-enum Reason { LEFT, HOST_LEFT, CONNECT_FAILED, REFUSED }
+## `DROPPED` é silêncio: quem hospeda travou ou a internet de alguém caiu.
+enum Reason { LEFT, HOST_LEFT, CONNECT_FAILED, REFUSED, DROPPED }
 
 const MAX_PLAYERS: int = 4
 const PORT: int = 24565
@@ -100,6 +101,8 @@ func _give_up(id: int) -> void:
 	var api: SceneMultiplayer = multiplayer as SceneMultiplayer
 	# Os sinais saem à mão porque o netfox também conta com eles.
 	if not multiplayer.is_server():
+		# Antes do sinal, que daria a sala por encerrada por quem hospeda.
+		_end_later(Reason.DROPPED)
 		api.server_disconnected.emit()
 		return
 	api.disconnect_peer(id)

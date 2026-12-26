@@ -6,9 +6,33 @@ extends Node
 
 ## Até a entrada do painel terminar e as peças assentarem.
 const SETTLE_SECONDS: float = 0.5
+const GUEST: int = 7
 
 var _main: Main
 var _failures: int = 0
+
+
+## Um transporte que só diz quem joga aqui, para ver a sala como quem entrou.
+class AsGuest:
+	extends MultiplayerPeerExtension
+
+	func _get_unique_id() -> int:
+		return GUEST
+
+	func _is_server() -> bool:
+		return false
+
+	func _get_connection_status() -> ConnectionStatus:
+		return CONNECTION_CONNECTING
+
+	func _poll() -> void:
+		pass
+
+	func _get_available_packet_count() -> int:
+		return 0
+
+	func _close() -> void:
+		pass
 
 
 ## Nome do estado, o mesmo de `design/prototypes/telas.html`, e como chegar nele.
@@ -17,6 +41,38 @@ func _states() -> Dictionary[String, Callable]:
 		"t00-licenca": func() -> void: _main.ui.go(&"license"),
 		"t01-menu": func() -> void: _main.ui.go(&"menu"),
 		"t03-sozinho": func() -> void: _main.ui.go(&"pick"),
+		"t03-grupo": _group.bind(1, []),
+		"t03-ocupado": _taken,
+		"t03-esperando": _group.bind(1, [GUEST]),
+		"t03-convidado": _group.bind(GUEST, []),
+		"t04-escolher": func() -> void: _main.ui.go(&"friends"),
+		"t04-escolher-controle": _form_pad,
+		"t04-criar-espera": _form_wait.bind(false),
+		"t04-entrar-espera": _form_wait.bind(true),
+		"t04-sala-vazia": _room.bind(1, [1], &"room"),
+		"t04-sala-copiado":
+		func() -> void:
+			_room(1, [1], &"room")
+			(_main.ui.screen as RoomScreen).copy_button.text = "ROOM_COPIED",
+		"t04-sala-grupo": _room.bind(1, [1, GUEST, 8], &"room"),
+		"t04-sala-queda":
+		func() -> void:
+			_room(1, [1, GUEST, 8], &"room")
+			_main.lobby.remove(8),
+		"t04-sala-convidado": _room.bind(GUEST, [1, GUEST], &"room"),
+		"t04-sala-no-meio": _room.bind(GUEST, [1, GUEST], &"level"),
+		"t05-lugar-apontado": _pinged,
+		"t07-convidado": _guest_result.bind(Stage.Result.WON),
+		"t07-convidado-perdeu": _guest_result.bind(Stage.Result.LOST),
+		"t09-online": _online_pause.bind(1, false),
+		"t09-sair-convidado": _online_pause.bind(GUEST, true),
+		"t09-sair-anfitriao": _online_pause.bind(1, true),
+		"t11-convidado-saiu":
+		func() -> void:
+			_level(Balance.Who.SEAMSTRESS)
+			_hud().show_left(Balance.Who.VENDOR),
+		"t11-anfitriao-saiu": _ended.bind(Session.Reason.HOST_LEFT),
+		"t11-conexao-caiu": _ended.bind(Session.Reason.DROPPED),
 		"t05-normal": _level.bind(Balance.Who.SEAMSTRESS),
 		"t05-dica-teclado": _tip.bind(Balance.Who.SEAMSTRESS, []),
 		"t05-dica-controle": _pad_tip,
@@ -90,6 +146,9 @@ func _ready() -> void:
 	get_window().position = DisplayServer.screen_get_position()
 	get_window().size = wanted
 	var states: Dictionary[String, Callable] = _states()
+	for failure: EosRoom.Failure in FriendsScreen.FAILURES:
+		var called: String = FriendsScreen.FAILURES[failure].trim_prefix("ROOM_ERROR_").to_lower()
+		states["t04-erro-" + called] = _form_error.bind(failure)
 	for id: String in states:
 		if args["only"] == "" or id.contains(args["only"]):
 			await _shoot(id, states[id], args["out"], wanted)
@@ -104,6 +163,7 @@ func _ready() -> void:
 func _shoot(id: String, prepare: Callable, folder: String, wanted: Vector2i) -> void:
 	HudScreen.learned = {&"jump": true, &"act": true, &"skill": true}
 	LastDevice.last_used = InputDevice.Kind.KEYBOARD
+	_leave_room()
 	prepare.call()
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	# O macOS não desenha janela coberta por outra: esperar o quadro travaria aqui.
@@ -228,3 +288,95 @@ func _won(crew: Array, taken: Array) -> void:
 		_main.arena.stage.taken[index] = taken[index]
 	_main.arena.stage.result = Stage.Result.WON
 	_main.ui.go(&"result")
+
+
+## Volta a jogar sozinho, sem sala de mentira.
+func _leave_room() -> void:
+	_main._enet = "captura"
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if _main.session != null:
+		_main.session.free()
+		_main.session = null
+	_main.pings.clear()
+	_main.lobby.clear()
+	_main.who = Balance.Who.SEAMSTRESS
+
+
+## Uma sala de mentira, sem rede, vista por `me`: 1 é quem criou.
+func _fill_room(me: int, ids: Array, place: StringName) -> void:
+	for index: int in ids.size():
+		_main.lobby.add(ids[index])
+		var member: GameLobby.Member = _main.lobby.find(ids[index])
+		member.ready = ids[index] != 8 or place == &"pick"
+		member.chosen = true
+	_main.lobby.place = place
+	# Aberta à parte: a sessão de verdade ligaria o transporte.
+	_main.session = Session.new()
+	if me != 1:
+		multiplayer.multiplayer_peer = AsGuest.new()
+
+
+func _room(me: int, ids: Array, place: StringName) -> void:
+	_fill_room(me, ids, place)
+	_main._show_backdrop()
+	_main.ui.go(&"room")
+
+
+func _group(me: int, undecided: Array) -> void:
+	_fill_room(me, [1, GUEST, 8], &"pick")
+	for id: int in undecided:
+		_main.lobby.find(id).chosen = false
+	_main.who = _main.lobby.find(me).who
+	_main.ui.go(&"pick")
+
+
+func _taken() -> void:
+	_group(1, [])
+	(_main.ui.screen as PickScreen).choose(Balance.Who.ACCORDIONIST)
+
+
+func _form_pad() -> void:
+	LastDevice.last_used = InputDevice.Kind.XBOX
+	_main.ui.go(&"friends")
+
+
+func _form_wait(joining: bool) -> void:
+	_main.ui.go(&"friends")
+	(_main.ui.screen as FriendsScreen)._wait(joining)
+
+
+func _form_error(failure: EosRoom.Failure) -> void:
+	_form_wait(true)
+	(_main.ui.screen as FriendsScreen)._code = "K7M2Q"
+	_main.ui.room_ended(failure, Session.Reason.CONNECT_FAILED)
+
+
+func _pinged() -> void:
+	_waiting()
+	var stage: Stage = _main.arena.stage
+	stage.place(stage.walkers[0], stage.level.start)
+	_main.arena.players[0].snap()
+	_main.pings._accept(2, stage.level.start + Vector3(3, 0, 0))
+
+
+func _guest_result(result: Stage.Result) -> void:
+	_won([0, 1, 2], [1, 2, 2, 0, 3])
+	_main.arena.stage.result = result
+	_main.session = Session.new()
+	multiplayer.multiplayer_peer = AsGuest.new()
+	_main.ui.go(&"result")
+
+
+func _online_pause(me: int, leaving: bool) -> void:
+	_waiting()
+	_main.session = Session.new()
+	if me != 1:
+		multiplayer.multiplayer_peer = AsGuest.new()
+	if leaving:
+		PauseDialog.ask_leave(_main.ui)
+	else:
+		PauseDialog.open(_main.ui)
+
+
+func _ended(reason: Session.Reason) -> void:
+	_main.ui.room_ended(EosRoom.Failure.NONE, reason)

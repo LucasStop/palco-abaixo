@@ -95,6 +95,15 @@ enum Thing { SACK, BOX, BARREL, BALLOON, CORN }
 ## Metros por segundo com que a passagem aberta desce.
 @export var gate_speed: float
 
+@export_group("Apontar")
+## Quanto o lugar apontado fica à vista e quanto esperar para apontar de novo.
+@export var ping_seconds: float
+@export var ping_every: float
+## À frente de quem aponta com o controle.
+@export var ping_distance: float
+## O mais longe que dá para apontar.
+@export var ping_reach: float
+
 
 func speed_with(carried: int) -> float:
 	return maxf(min_speed, walk_speed - speed_per_weight * carried)

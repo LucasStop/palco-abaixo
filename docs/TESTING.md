@@ -17,7 +17,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Regras (`core/`) | Peso, vidas, chefe ou coroa errados | estático, unitário | gdUnit4 | local, PR | |
 | Dados das fases (`data/`) | Fase impossível para alguém | unitário | gdUnit4 (`rotas_test.gd`): cada passagem obrigatória aceita os 15 grupos possíveis de personagens, nas 3 dificuldades; na gangorra, confere peso vezes distância e o contrapeso disponível | local, PR | Mede peso, vão (livre e carregando) e degrau; se o pulo é justo, o playtest diz |
 | Cenas, personagens e objetos (`game/`) | Atravessar o chão, controle quebrado, caminho bloqueado | componente, integração | gdUnit4 scene runner; roteiro automático percorre cada fase com cada personagem sozinho, nas 3 dificuldades | PR | Sensação de controle fica com o playtest |
-| Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`); quatro entram na issue #9 | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
+| Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`); três instâncias percorrem a sala só pelos botões (`tests/e2e/rooms.sh`); quatro entram na issue #9 | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`, `controls_test.gd` e `input_device_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
 | Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/ui/telas_test.gd` vai da licença ao fim de fase só com o teclado e só com o controle; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
@@ -64,7 +64,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-05 | Poderes que mudam o peso | `tests/core/poderes_test.gd` | unitário |
 | US-06 | Vidas da equipe | `tests/core/vidas_test.gd` | unitário |
 | US-07 | Jogar sozinho sem internet | `tests/core/rotas_test.gd`, `tests/game/solo_test.gd`, `tests/ui/telas_test.gd`, `tests/offline.sh` | unitário, integração e componente |
-| US-08 | Jogar com amigos pela internet | `tests/e2e/two_players.sh` e roteiro manual | E2E e manual |
+| US-08 | Jogar com amigos pela internet | `tests/e2e/two_players.sh`, `tests/e2e/rooms.sh`, `tests/game/{lobby,pings,online}_test.gd` e roteiro manual | integração, E2E e manual |
 | US-09 | Empurrão, pedaços e coroa | `tests/core/coroa_test.gd`, `tests/game/empurrao_test.gd` | unitário e integração |
 | US-10 | Fase Torres | `tests/core/rotas_test.gd`, `tests/game/torres_test.gd` | unitário e integração |
 | US-11 | Fase Gramado | `tests/core/rotas_test.gd`, `tests/game/gramado_test.gd` | unitário e integração |
@@ -91,9 +91,10 @@ godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3
 tests/e2e/two_players.sh         # cinco travessias com dois jogadores a 100 ms: salto acima de 0,5 m reprova
 tests/e2e/two_players.sh jump    # salto proposital de 3 m: confere que o medidor pega
 tests/e2e/two_players.sh report  # o do CI: uma travessia, salto só é relatado
+tests/e2e/rooms.sh          # a sala pelos botões, com três processos: teclado, controle e alguém que chega no meio (cerca de 20 s)
 tests/epic_keys.sh          # uma vez: guarda as chaves do .env em .export/, fora do git
 tests/online_build.sh       # pacotes de teste para Mac e Windows, com as chaves e o robô; não distribuir
-python3 tests/e2e/online.py USUARIO@WINDOWS cross   # cinco travessias pela Epic; `swap` inverte quem hospeda, `drops` prova as quedas
+python3 tests/e2e/online.py USUARIO@WINDOWS cross   # cinco travessias pela Epic; `swap` inverte quem hospeda, `drops` prova as quedas, `rooms` cria e entra só pelos botões
 tests/offline.sh            # sozinho com a rede negada pelo sistema (só no Mac)
 tests/notices.sh            # avisos de terceiros em build/AVISOS-DE-TERCEIROS.txt e dentro do jogo; rodar antes de exportar; falha se faltar algum componente
 tests/linux_window.sh       # pacote de Linux numa janela virtual: passa pelo menu, anda e pula pelo teclado (roda no CI)

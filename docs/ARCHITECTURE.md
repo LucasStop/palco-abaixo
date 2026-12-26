@@ -48,6 +48,8 @@ Regra de dependência: `core/` não conhece ninguém. Só `net/` conhece ENet e 
 ### Quem abre o quê
 `game/main.gd` tem a fase, a sala e a escolha de personagem e dificuldade. `ui/interface.gd` é a única que troca de tela, e as telas chamam os métodos do `Main` (`play`, `retry`, `leave_level`). Sozinho, tela ou diálogo por cima param a fase (`Arena.halted`); em grupo, só param os comandos de quem abriu. O nome da fase vai com o começo da partida e só vale se estiver em `Main.LEVELS`. Com argumentos de teste (`--host`, `--who` e os outros do cabeçalho do arquivo), a fase abre direto e recomeça sozinha, sem menu nem tela de fim.
 
+Em grupo, `game/lobby.gd` guarda quem está na sala, o personagem de cada um e onde a turma está (sala, escolha ou fase). Só quem hospeda muda essa lista e a envia inteira; o convidado pede um personagem, e o pedido pode ser recusado. A tela do convidado segue a de quem hospeda. A fase só vai para quem joga: quem entra no meio espera na sala. `game/pings.gd` mostra os lugares apontados e não altera a fase; quem hospeda confere cada pedido (jogador, alcance e intervalo). `--enet` troca a Epic por ENet, com um código fixo, para os testes usarem os mesmos botões.
+
 ## 4. Fluxos principais
 
 ### Sozinho (US-07)

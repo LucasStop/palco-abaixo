@@ -6,17 +6,17 @@ Fluxo e regras em [README.md](README.md). Tela só vai para desenvolvimento com 
 |---|---|---|---|---|---|---|---|
 | B00 | Identidade visual: logo ou ícone, paleta e tipografia (`DESIGN.md` §1 e `brand/`) | todas | n/a | brand/ | aprovada | 2026-12-25 | Aprovar antes da primeira tela |
 | T00 | Licença na primeira abertura | US-08 | padrão | prototypes/telas.html | implementada | 2026-12-26 | Pedida pelo acordo da Epic; texto resumido, o completo fica em Opções |
-| T01 | Menu inicial | US-07, US-20 | padrão | prototypes/telas.html | aprovada | 2026-12-26 |  |
+| T01 | Menu inicial | US-07, US-20 | padrão | prototypes/telas.html | implementada | 2026-12-26 |  |
 | T02 | Mapa do Rio Grande do Sul | US-15 | começo, no meio, cidade vencida, completo, convidado | prototypes/telas.html | aprovada | 2026-12-26 |  |
-| T03 | Escolha de personagem e dificuldade | US-04, US-17 | sozinho, em grupo, personagem ocupado, esperando alguém escolher | prototypes/telas.html | aprovada | 2026-12-26 |  |
-| T04 | Criar e entrar em sala | US-08 | criar ou entrar, criando, procurando, sala (vazia, código copiado, grupo, queda, convidado, no meio da fase), dez erros | prototypes/telas.html | aprovada | 2026-12-26 |  |
-| T05 | HUD da fase | US-01, US-06, US-09 | normal, dica (teclado e controle), última vida, balão, milho, falta peso, peso certo, aviso de perigo, queda, bandeira, esperando na chegada, lugar apontado, chefe parado e virando | prototypes/telas.html | aprovada | 2026-12-26 |  |
+| T03 | Escolha de personagem e dificuldade | US-04, US-17 | sozinho, em grupo, personagem ocupado, esperando alguém escolher | prototypes/telas.html | implementada | 2026-12-26 | A sala não pede nome: cada pessoa aparece como o personagem dela |
+| T04 | Criar e entrar em sala | US-08 | criar ou entrar, criando, procurando, sala (vazia, código copiado, grupo, queda, convidado, no meio da fase), dez erros | prototypes/telas.html | implementada | 2026-12-26 | Mostra o personagem no lugar do nome da pessoa. Com controle, as letras do código ficam na tela |
+| T05 | HUD da fase | US-01, US-06, US-09 | normal, dica (teclado e controle), última vida, balão, milho, falta peso, peso certo, aviso de perigo, queda, bandeira, esperando na chegada, lugar apontado, chefe parado e virando | prototypes/telas.html | implementada | 2026-12-26 |  |
 | T06 | Cena da história | US-16 | sozinho, em grupo, esperando o grupo pular, textos das cinco cidades | prototypes/telas.html | aprovada | 2026-12-26 | A cena atrás do texto é provisória; as ilustrações são o A17 |
 | T07 | Fim de fase | US-09 | venceu, em grupo, empate, sem pedaço, vidas acabaram | prototypes/telas.html | implementada | 2026-12-26 |  |
 | T08 | Opções | US-19 | som, jogo, teclado, ouvindo tecla, conflito, controle, sobre | prototypes/telas.html | implementada | 2026-12-26 |  |
-| T09 | Pausa | US-08, US-20 | sozinho, online, confirmar saída (sozinho, convidado, anfitrião) | prototypes/telas.html | aprovada | 2026-12-26 |  |
+| T09 | Pausa | US-08, US-20 | sozinho, online, confirmar saída (sozinho, convidado, anfitrião) | prototypes/telas.html | implementada | 2026-12-26 |  |
 | T10 | Fale com a gente | US-20 | abriu, navegador não abriu | prototypes/telas.html | implementada | 2026-12-26 |  |
-| T11 | Avisos de conexão | US-08 | convidado saiu, quem hospeda saiu, conexão caiu | prototypes/telas.html | aprovada | 2026-12-26 |  |
+| T11 | Avisos de conexão | US-08 | convidado saiu, quem hospeda saiu, conexão caiu | prototypes/telas.html | implementada | 2026-12-26 |  |
 
 Estados: padrão, vazio, carregando, erro (marcar os que se aplicam e foram prototipados).
 Status: rascunho, em revisão, aprovada, implementada.

@@ -27,6 +27,7 @@ func build() -> void:
 	(inside.get_parent() as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	alone_button = UiKit.button("MENU_ALONE", ui.go.bind(&"pick"), &"PrimaryButton")
 	inside.add_child(alone_button)
+	inside.add_child(UiKit.button("MENU_FRIENDS", ui.go.bind(&"friends")))
 	inside.add_child(UiKit.button("MENU_OPTIONS", ui.go.bind(&"options")))
 	inside.add_child(UiKit.button("MENU_HELP", ui.go.bind(&"support")))
 	inside.add_child(UiKit.button("MENU_QUIT", ui.main.quit))

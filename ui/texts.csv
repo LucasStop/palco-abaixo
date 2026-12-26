@@ -9,6 +9,7 @@ LICENSE_ONLINE,"O jogo online usa os serviços da Epic. Para achar a sala, a Epi
 LICENSE_AS_IS,"O jogo vem como está, sem garantia. O texto completo fica em Opções, Sobre."
 LICENSE_ACCEPT,Aceitar e jogar
 MENU_ALONE,Jogar sozinho
+MENU_FRIENDS,Jogar com amigos
 MENU_OPTIONS,Abrir opções
 MENU_HELP,Falar com a gente
 MENU_QUIT,Sair do jogo
@@ -19,6 +20,10 @@ WHO_SEAMSTRESS,Costureira
 WHO_ACCORDIONIST,Sanfoneiro
 WHO_VENDOR,Feirante
 WHO_MASON,Pedreiro
+WHO_SEAMSTRESS_THE,a Costureira
+WHO_ACCORDIONIST_THE,o Sanfoneiro
+WHO_VENDOR_THE,o Feirante
+WHO_MASON_THE,o Pedreiro
 WHO_SEAMSTRESS_SKILL,Segure o pulo para planar.
 WHO_ACCORDIONIST_SKILL,O fole dá um segundo pulo.
 WHO_VENDOR_SKILL,Arremessa mais longe.
@@ -27,6 +32,60 @@ PICK_CHOSEN,Escolhido
 PICK_DIFFICULTY,Dificuldade
 PICK_LIVES_ALONE,{0} vidas para você
 PICK_START,Começar a fase
+PICK_LIVES_TEAM,{0} vidas para a equipe
+PICK_FREE,Livre
+PICK_TAKEN,Ocupado
+PICK_DIFFICULTY_BY,Dificuldade da sala
+PICK_WAIT,Esperando a fase começar
+PICK_CONFIRM,Escolha o seu personagem
+PICK_STILL,Ainda tem gente escolhendo o personagem.
+PICK_MISSED,Alguém pegou {0} antes. Escolha outra pessoa.
+ROOM_CREATE,Criar
+ROOM_CREATE_TEXT,Você recebe um código de 5 letras e números para mandar aos amigos. Cabem 4 pessoas.
+ROOM_CREATE_BUTTON,Criar sala
+ROOM_JOIN,Entrar
+ROOM_JOIN_BUTTON,Entrar na sala
+ROOM_CODE_LABEL,Código da sala
+ROOM_CODE_ERASE,Apagar
+ROOM_CREATING_TITLE,Criando a sala
+ROOM_JOINING_TITLE,Procurando a sala
+ROOM_WAIT_TEXT,Isso costuma levar poucos segundos.
+ROOM_WAIT_MAC,"Se o Mac pedir acesso às Chaves, é para guardar o identificador anônimo da Epic."
+ROOM_MINE,Sua sala
+ROOM_OF,Sala d{0}
+ROOM_CODE,Código
+ROOM_COPY,Copiar código
+ROOM_COPIED,Código copiado
+ROOM_MIDDLE,A turma está no meio de uma fase. Você entra na próxima.
+ROOM_FREE,Vaga livre
+ROOM_FREE_TEXT,Mande o código
+ROOM_YOU,Você
+ROOM_OWNER,Criou a sala
+ROOM_IN,Na sala
+ROOM_ENTERING,Entrando
+ROOM_GONE,Caiu da sala
+ROOM_WAIT_CITY,Esperando quem criou a sala escolher a cidade.
+ROOM_READY,Dá para começar. Quem chegar depois entra na fase seguinte.
+ROOM_ALONE,"Espere alguém entrar, ou comece e jogue sozinho."
+ROOM_CITY,Escolher a cidade
+ROOM_PICK,Escolher personagem
+ROOM_CLOSE,Fechar a sala
+ROOM_LEAVE,Sair da sala
+ROOM_ERROR_CODE,Sala não encontrada. Confira o código com quem criou.
+ROOM_ERROR_FULL,A sala está cheia. Peça uma vaga a quem criou.
+ROOM_ERROR_INTERNET,Sem internet. Confira a conexão e tente de novo.
+ROOM_ERROR_VERSION,As versões do jogo são diferentes. Atualizem o jogo nos dois computadores.
+ROOM_ERROR_SAME,Essa sala é deste computador. Entre por outro computador.
+ROOM_ERROR_BUSY,Já existe uma sala aberta neste jogo. Saia dela e tente de novo.
+ROOM_ERROR_SERVICE,A Epic não respondeu. Espere um pouco e tente de novo.
+ROOM_ERROR_ADDON,Esta cópia veio sem a parte online. Baixe o jogo de novo pela página oficial. Jogar sozinho funciona.
+ROOM_ERROR_TIMEOUT,Não deu para conectar. Confira a internet e o código e tente de novo.
+ENDED_HOST_TITLE,Quem criou a sala saiu
+ENDED_HOST_TEXT,A fase acabou para todos. As cidades vencidas continuam guardadas.
+ENDED_DROP_TITLE,Você perdeu a conexão
+ENDED_DROP_TEXT,Confira a internet. As cidades vencidas continuam guardadas.
+ENDED_NEW,Criar outra sala
+ENDED_MENU,Voltar ao menu
 LEVEL_EASY,Fácil
 LEVEL_MEDIUM,Médio
 LEVEL_HARD,Difícil
@@ -43,6 +102,9 @@ HUD_FELL,Você caiu. Volta na bandeira em {0} s.
 HUD_ARRIVED,Você chegou! Faltam {0} pessoas. Dá para voltar e ajudar.
 HUD_ARRIVED_ONE,Você chegou! Falta {0} pessoa. Dá para voltar e ajudar.
 HUD_FLAG,Bandeira! Quem cair volta daqui.
+HUD_PING,{0} apontou um lugar.
+HUD_HERE,Aqui!
+HUD_LEFT,{0} caiu da sala. A fase segue.
 HUD_RESUME,Voltar ao jogo
 HUD_STAY,Continuar jogando
 TIP_JUMP,pula.
@@ -68,6 +130,7 @@ LEAVE_HOST,Você criou a sala: a fase acaba para todo mundo. As cidades vencidas
 RESULT_PIECES,{0} de {1} pedaços da festa
 RESULT_MISSING,Pedaço que faltou não trava a história. Dá para voltar e procurar.
 RESULT_AGAIN,Jogar de novo
+RESULT_WAIT,Esperando quem criou a sala continuar
 RESULT_COUNT,{0} pedaços
 RESULT_COUNT_ONE,{0} pedaço
 RESULT_CROWN,Coroa

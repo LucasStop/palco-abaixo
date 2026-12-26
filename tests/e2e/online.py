@@ -5,6 +5,7 @@ tests/online_build.sh. O robô joga nos dois, sem janela.
   online.py USUARIO@WINDOWS cross [N]  o Mac hospeda; N travessias (padrão 5)
   online.py USUARIO@WINDOWS swap [N]   o Windows hospeda
   online.py USUARIO@WINDOWS drops      convidado e anfitrião mortos sem sair, 3 vezes cada
+  online.py USUARIO@WINDOWS rooms      sala criada e acessada só pelos botões; cada lado cria uma vez
 Acrescente `relay` para passar tudo pela retransmissão da Epic.
 
 O Windows precisa estar com a pessoa conectada: por SSH a Epic não consegue guardar
@@ -68,7 +69,7 @@ class Remote:
             # O jogo pode nascer entre as duas consultas: só duas ausências seguidas valem.
             absent = 0 if running else absent + 1
             if started and absent > 1:
-                self.code = 0 if any(line.startswith("E2E saved") for line in self.log) else 1
+                self.code = 0 if any(re.match(r"E2E saved|SALA \w+ ok", line) for line in self.log) else 1
                 return
             time.sleep(0.5)
 
@@ -132,11 +133,26 @@ def drops(relay):
     return failures
 
 
+def rooms():
+    failures = []
+    for name, first, second in (("Mac cria", local, Remote), ("Windows cria", Remote, local)):
+        host = first("--role=epic_host")
+        two_players.STARTED.append(host)
+        guest = second("--role=epic_guest", f"--room={code_of(host)}")
+        two_players.STARTED.append(guest)
+        for side in (host, guest):
+            if side.wait(120.0) != 0:
+                steps = [line.strip() for line in side.log if line.startswith("SALA")]
+                failures.append(f"{name}: {steps or 'saiu sem dizer onde'}")
+        print(f"{name}: conferido")
+    return failures
+
+
 def main():
     global target
     arguments = [argument for argument in sys.argv[1:] if argument != "relay"]
     relay = ["--relay"] if "relay" in sys.argv else []
-    if len(arguments) < 2 or arguments[1] not in ("cross", "swap", "drops"):
+    if len(arguments) < 2 or arguments[1] not in ("cross", "swap", "drops", "rooms"):
         raise SystemExit(__doc__)
     target, mode = arguments[:2]
     rounds = int(arguments[2]) if len(arguments) > 2 else 5
@@ -148,6 +164,8 @@ def main():
     try:
         if mode == "drops":
             failures = drops(relay)
+        elif mode == "rooms":
+            failures = rooms()
         else:
             sides = (local, Remote) if mode == "cross" else (Remote, local)
             failures = cross(*sides, rounds, relay)
