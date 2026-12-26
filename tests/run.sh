@@ -5,4 +5,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 godot --headless --path . --import >/dev/null 2>&1 </dev/null
 exec godot --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
-	--ignoreHeadlessMode -a "${1:-res://tests}" </dev/null
+	--ignoreHeadlessMode -c -a "${1:-res://tests}" </dev/null

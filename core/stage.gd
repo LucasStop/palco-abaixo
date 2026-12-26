@@ -1,0 +1,237 @@
+class_name Stage
+extends RefCounted
+
+## A fase em jogo: peças, pessoas e regras, sem cena nem rede. `step_walker` pode
+## ser repetido pela rede; `step_world` roda uma vez por passo e só em quem hospeda.
+
+## Metade da largura do corpo, e quanto dela ainda apoia na beirada.
+const RADIUS: float = 0.3
+const FOOTING: float = 0.2
+const HEIGHT: float = 1.5
+## Passos que `landing_of` olha à frente, a 30 por segundo.
+const LOOK_AHEAD: int = 90
+
+var balance: Balance
+var level: LevelData
+var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
+var pieces: Array[Piece] = []
+var walkers: Array[Walker] = []
+
+## Outro lado do elevador ou trava da passagem, por índice; nulo nas outras peças.
+var _links: Array[Piece] = []
+
+
+func _init(in_level: LevelData, in_balance: Balance) -> void:
+	level = in_level
+	balance = in_balance
+	for data: SolidData in level.solids:
+		pieces.append(Piece.new(data))
+	for piece: Piece in pieces:
+		_links.append(piece_named(piece.data.link) if piece.data.link != &"" else null)
+
+
+func add_walker(walker: Walker) -> void:
+	walker.order = walkers.size()
+	walkers.append(walker)
+	place(walker, spawn_of(walker.order))
+
+
+func piece_named(id: StringName) -> Piece:
+	for piece: Piece in pieces:
+		if piece.data.id == id:
+			return piece
+	return null
+
+
+## Lado a lado em volta do ponto de partida.
+func spawn_of(order: int) -> Vector3:
+	return level.start + Vector3(0, 0, [0.0, 1.0, -1.0, 2.0][order % 4])
+
+
+## Peso do que a pessoa carrega.
+func carried_by(_id: int) -> int:
+	return 0
+
+
+## Peso que a pessoa põe no chão, com o que carrega.
+func weight_of(walker: Walker) -> int:
+	return balance.who_weight[walker.who] + carried_by(walker.id)
+
+
+func world_of(body: Body) -> Vector3:
+	return body.pos if body.on == Body.AIR else pieces[body.on].frame() * body.pos
+
+
+func is_home(walker: Walker) -> bool:
+	return walker.on != Body.AIR and world_of(walker).distance_to(level.goal) <= level.goal_radius
+
+
+func step(delta: float) -> void:
+	for walker: Walker in walkers:
+		step_walker(walker, delta)
+	step_world(delta)
+
+
+func step_walker(walker: Walker, delta: float) -> void:
+	walker.step(delta, self)
+
+
+func step_world(delta: float) -> void:
+	_step_pieces(delta)
+
+
+func _step_pieces(delta: float) -> void:
+	for piece: Piece in pieces:
+		piece.clear_load()
+	for walker: Walker in walkers:
+		if walker.on != Body.AIR:
+			pieces[walker.on].add_load(weight_of(walker), walker.pos)
+	for index: int in pieces.size():
+		pieces[index].step(delta, _links[index], balance.seesaw_stiffness[difficulty], balance)
+
+
+## Põe o corpo parado num lugar do mundo, já apoiado se houver chão.
+func place(body: Body, at: Vector3) -> void:
+	body.pos = at
+	body.on = Body.AIR
+	body.rise = 0.0
+	body.drift = Vector2.ZERO
+	body.out_for = 0.0
+	_stand(body, at)
+
+
+func lift_off(body: Body, rise: float) -> void:
+	body.pos = world_of(body)
+	body.on = Body.AIR
+	body.rise = rise
+
+
+func move_body(body: Body, velocity: Vector2, delta: float) -> void:
+	if body.on != Body.AIR:
+		_walk(body, velocity, delta)
+	else:
+		_fly(body, velocity, delta)
+	if world_of(body).y < level.fall_line:
+		body.out_for = maxf(delta, body.out_for)
+
+
+func _walk(body: Body, velocity: Vector2, delta: float) -> void:
+	var piece: Piece = pieces[body.on]
+	var along: Vector3 = Vector3(velocity.x, 0, velocity.y)
+	if piece.data.kind == SolidData.Kind.SEESAW:
+		along.x += balance.slide_at(piece.value)
+	var from: Vector3 = world_of(body)
+	body.pos += along * delta
+	var to: Vector3 = _out_of_walls(world_of(body), from)
+	if not _stand(body, to):
+		body.pos = to
+		body.on = Body.AIR
+		body.rise = 0.0
+
+
+## Apoia na peça mais alta que está à altura do pé, se houver.
+func _stand(body: Body, at: Vector3) -> bool:
+	var best: int = Body.AIR
+	var height: float = -INF
+	for index: int in pieces.size():
+		var surface: float = pieces[index].surface_at(at, FOOTING)
+		if absf(surface - at.y) <= balance.step_up and surface > height:
+			best = index
+			height = surface
+	if best == Body.AIR:
+		return false
+	body.on = best
+	body.pos = pieces[best].rest_of(at)
+	return true
+
+
+func _fly(body: Body, velocity: Vector2, delta: float) -> void:
+	var from: Vector3 = body.pos
+	var to: Vector3 = from + Vector3(velocity.x, 0, velocity.y) * delta
+	to.y += body.rise * delta - 0.5 * balance.gravity * delta * delta
+	body.rise -= balance.gravity * delta
+	# Pouso antes da parede: numa queda rápida o pé passa do topo num passo só, e a
+	# parede jogaria para fora quem já tinha chegado.
+	body.pos = to
+	if to.y < from.y and _land(body, from.y):
+		return
+	var free: Vector3 = _out_of_walls(to, from)
+	if not is_equal_approx(free.x, to.x):
+		body.drift.x = 0.0
+	if not is_equal_approx(free.z, to.z):
+		body.drift.y = 0.0
+	body.pos = free
+	if to.y < from.y:
+		_land(body, from.y)
+
+
+func _land(body: Body, from_height: float) -> bool:
+	var best: int = Body.AIR
+	var height: float = -INF
+	for index: int in pieces.size():
+		var surface: float = pieces[index].surface_at(body.pos, FOOTING)
+		var crossed: bool = from_height >= surface - balance.step_up and body.pos.y <= surface
+		if crossed and surface > height:
+			best = index
+			height = surface
+	if best == Body.AIR:
+		return false
+	body.on = best
+	body.pos = pieces[best].rest_of(body.pos)
+	body.rise = 0.0
+	body.drift = Vector2.ZERO
+	return true
+
+
+## Empurra para fora de quem está no caminho, pelo lado mais perto. Volta pelo
+## lado de onde veio quando ele ainda estava livre, para não atravessar parede fina.
+func _out_of_walls(at: Vector3, from: Vector3) -> Vector3:
+	for piece: Piece in pieces:
+		if not piece.is_wall():
+			continue
+		var box: SolidData = piece.data
+		var top: float = box.top.y + piece.frame().origin.y
+		if at.y >= top - balance.step_up or at.y + HEIGHT <= top - box.size.y:
+			continue
+		var reach_x: float = box.size.x / 2.0 + RADIUS
+		var reach_z: float = box.size.z / 2.0 + RADIUS
+		var off: Vector2 = Vector2(at.x - box.top.x, at.z - box.top.z)
+		if absf(off.x) >= reach_x or absf(off.y) >= reach_z:
+			continue
+		var before: Vector2 = Vector2(from.x - box.top.x, from.z - box.top.z)
+		var by_x: bool = reach_x - absf(off.x) < reach_z - absf(off.y)
+		if absf(before.x) >= reach_x - 0.001:
+			by_x = true
+		elif absf(before.y) >= reach_z - 0.001:
+			by_x = false
+		if by_x:
+			at.x = box.top.x + reach_x * (signf(before.x) if before.x != 0.0 else 1.0)
+		else:
+			at.z = box.top.z + reach_z * (signf(before.y) if before.y != 0.0 else 1.0)
+	return at
+
+
+## Onde a pessoa vai pousar se mantiver os comandos, ou `Vector3.INF` se vai cair
+## da fase. Repete a conta do próprio movimento, então não pode discordar dele.
+func landing_of(walker: Walker) -> Vector3:
+	var ghost: Walker = Walker.new(walker.id, walker.who)
+	ghost.unpack(walker.pack())
+	ghost.move = walker.move
+	ghost.jump = walker.jump
+	for _tick: int in LOOK_AHEAD:
+		if ghost.on != Body.AIR:
+			return world_of(ghost)
+		if ghost.is_out():
+			break
+		step_walker(ghost, 1.0 / 30.0)
+	return Vector3.INF
+
+
+## Chão logo abaixo de um ponto, para a sombra, ou `-INF` sobre o vazio.
+func floor_below(at: Vector3) -> float:
+	var height: float = -INF
+	for piece: Piece in pieces:
+		var surface: float = piece.surface_at(at, FOOTING)
+		if surface <= at.y + balance.step_up:
+			height = maxf(height, surface)
+	return height

@@ -56,7 +56,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | História (PRD) | Assunto | Teste(s) | Nível |
 |---|---|---|---|
 | US-01 | Peso muda o caminho | `tests/core/pecas_test.gd` | unitário |
-| US-02 | Andar e pular em 3D | `tests/game/personagem_test.gd` | integração |
+| US-02 | Andar e pular em 3D | `tests/core/movimento_test.gd`, `tests/game/personagem_test.gd` | unitário e integração |
 | US-03 | Agarrar e arremessar | `tests/game/agarrar_test.gd` | integração |
 | US-04 | Quatro personagens | `tests/game/habilidades_test.gd` | integração |
 | US-05 | Poderes que mudam o peso | `tests/core/poderes_test.gd` | unitário |
@@ -83,6 +83,8 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 ```bash
 tests/run.sh                # unitário + componente + integração
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
+# janela real com o robô jogando: uma imagem por segundo, personagem de 0 a 3
+godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3
 tests/e2e/two_players.sh    # E2E, a criar na issue rede-local
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático

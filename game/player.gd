@@ -1,0 +1,127 @@
+class_name Player
+extends Node3D
+
+## Uma pessoa na cena: junta as regras de `Walker`, os comandos e o netfox. O
+## estado só muda em `simulate`; o resto é desenho.
+
+const COLORS: Array[Color] = [
+	Color(0.85, 0.85, 0.85), Color(0.68, 0.68, 0.68), Color(0.5, 0.5, 0.5), Color(0.32, 0.32, 0.32)
+]
+
+var walker: Walker
+var input: PlayerInput = PlayerInput.new()
+var arena: Arena
+
+## Estado enviado pela rede, num valor só: o netfox manda apenas o que mudou e sem
+## garantia de entrega, então lugar e apoio separados poderiam se desencontrar.
+var state: Array:
+	get:
+		return walker.pack()
+	set(value):
+		walker.unpack(value)
+
+## Lugar no mundo no passo anterior e neste, só para desenhar.
+var _before: Vector3
+var _now: Vector3
+var _returns: int = 0
+var _shadow: MeshInstance3D
+var _mark: MeshInstance3D
+var _label: Label3D
+
+
+func _init(in_arena: Arena, in_walker: Walker) -> void:
+	arena = in_arena
+	walker = in_walker
+	name = str(walker.id)
+	input.name = "Input"
+	input.set_multiplayer_authority(walker.id)
+	add_child(input)
+	_add_body()
+	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
+	sync.root = self
+	sync.state_properties = [":state"]
+	sync.input_properties = ["Input:move", "Input:jump"]
+	add_child(sync)
+
+
+func _ready() -> void:
+	snap()
+
+
+func _rollback_tick(delta: float, _tick: int, _is_fresh: bool) -> void:
+	simulate(delta)
+
+
+func simulate(delta: float) -> void:
+	walker.move = input.move
+	walker.jump = input.jump
+	arena.stage.step_walker(walker, delta)
+
+
+## Guarda onde desenhar depois de cada volta do relógio. Quem voltou de uma queda
+## aparece no lugar novo, sem deslizar até lá.
+func note_place() -> void:
+	_before = _now
+	_now = arena.stage.world_of(walker)
+	if walker.returns != _returns:
+		snap()
+
+
+func snap() -> void:
+	_returns = walker.returns
+	_now = arena.stage.world_of(walker)
+	_before = _now
+
+
+func show_at(fraction: float) -> void:
+	position = _before.lerp(_now, fraction)
+	visible = not walker.is_out()
+	rotation.y = -walker.facing.angle()
+	_label.text = str(arena.stage.weight_of(walker))
+	var ground: float = arena.stage.floor_below(position)
+	_shadow.visible = ground > -INF
+	if _shadow.visible:
+		_shadow.global_position = Vector3(position.x, ground + 0.02, position.z)
+	var landing: Vector3 = Vector3.INF
+	if walker.on == Body.AIR:
+		landing = arena.stage.landing_of(walker)
+	_mark.visible = landing.is_finite()
+	if _mark.visible:
+		_mark.global_position = landing + Vector3.UP * 0.03
+
+
+## Blocos do protótipo, sem arte.
+func _add_body() -> void:
+	var body: CapsuleMesh = CapsuleMesh.new()
+	body.radius = Stage.RADIUS
+	body.height = Stage.HEIGHT
+	_add_mesh(body, COLORS[walker.who]).position.y = Stage.HEIGHT / 2.0
+	var nose: BoxMesh = BoxMesh.new()
+	nose.size = Vector3(0.25, 0.15, 0.3)
+	_add_mesh(nose, Color.BLACK).position = Vector3(Stage.RADIUS, 1.1, 0)
+	var disc: CylinderMesh = CylinderMesh.new()
+	disc.top_radius = Stage.RADIUS
+	disc.bottom_radius = Stage.RADIUS
+	disc.height = 0.02
+	_shadow = _add_mesh(disc, Color(0.12, 0.12, 0.12))
+	var ring: TorusMesh = TorusMesh.new()
+	ring.inner_radius = Stage.RADIUS
+	ring.outer_radius = Stage.RADIUS + 0.12
+	_mark = _add_mesh(ring, Color.WHITE)
+	_label = Label3D.new()
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.no_depth_test = true
+	_label.font_size = 96
+	_label.outline_size = 24
+	_label.position.y = Stage.HEIGHT + 0.4
+	add_child(_label)
+
+
+func _add_mesh(mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh.material = material
+	node.mesh = mesh
+	add_child(node)
+	return node

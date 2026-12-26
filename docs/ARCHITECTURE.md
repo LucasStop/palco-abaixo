@@ -62,7 +62,7 @@ Quem hospeda decide. Os outros enviam intenção, nunca resultado.
 | Vidas, pedaços, chegada, fim | Quem hospeda, com `core/` | Mensagem confiável |
 | Poeira, som, tremor | Cada computador | Nada |
 
-Física do personagem e das peças é conta de `core/`, não corpo rígido da engine. Motivos e alternativas no [ADR 0002](adr/0002-fisica-e-rede.md).
+Física do personagem e das peças é conta de `core/`, não corpo rígido da engine. Quem está em cima de uma peça guarda o lugar em relação a ela, então a peça pode se mover sem corrigir a pessoa pela rede. Motivos e alternativas no [ADR 0002](adr/0002-fisica-e-rede.md).
 
 ### Fase (US-01 a US-06)
 1. A fase carrega os dados e aplica a dificuldade.

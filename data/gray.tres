@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://core/level_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/solid_data.gd" id="2"]
+[ext_resource type="Script" path="res://core/passage_data.gd" id="3"]
+
+[sub_resource type="Resource" id="start"]
+script = ExtResource("2")
+id = &"start"
+kind = 0
+top = Vector3(2, 0, 0)
+size = Vector3(12, 1, 6)
+
+[sub_resource type="Resource" id="long_jump"]
+script = ExtResource("2")
+id = &"long_jump"
+kind = 0
+top = Vector3(14, 0, 0)
+size = Vector3(6, 1, 6)
+
+[sub_resource type="Resource" id="high_step"]
+script = ExtResource("2")
+id = &"high_step"
+kind = 0
+top = Vector3(20, 1.2, 0)
+size = Vector3(6, 2.2, 6)
+
+[sub_resource type="Resource" id="buoy_1"]
+script = ExtResource("2")
+id = &"buoy_1"
+kind = 1
+top = Vector3(26, 1.2, 0)
+size = Vector3(3, 0.6, 4)
+
+[sub_resource type="Resource" id="buoy_2"]
+script = ExtResource("2")
+id = &"buoy_2"
+kind = 1
+top = Vector3(30, 1.2, 0)
+size = Vector3(3, 0.6, 4)
+
+[sub_resource type="Resource" id="yard"]
+script = ExtResource("2")
+id = &"yard"
+kind = 0
+top = Vector3(39.5, 1.2, 0)
+size = Vector3(14, 1, 6)
+
+[sub_resource type="Resource" id="latch"]
+script = ExtResource("2")
+id = &"latch"
+kind = 4
+top = Vector3(38, 1.3, 0)
+size = Vector3(1.6, 0.1, 1.6)
+need = 2
+
+[sub_resource type="Resource" id="gate"]
+script = ExtResource("2")
+id = &"gate"
+kind = 5
+top = Vector3(41.3, 4.2, 0)
+size = Vector3(0.6, 3, 5.96)
+link = &"latch"
+
+[sub_resource type="Resource" id="seesaw"]
+script = ExtResource("2")
+id = &"seesaw"
+kind = 3
+top = Vector3(50.5, 1.2, 0)
+size = Vector3(6, 0.3, 4)
+
+[sub_resource type="Resource" id="ledge"]
+script = ExtResource("2")
+id = &"ledge"
+kind = 0
+top = Vector3(58.25, 0.2, 0)
+size = Vector3(7.5, 1, 6)
+
+[sub_resource type="Resource" id="lift_near"]
+script = ExtResource("2")
+id = &"lift_near"
+kind = 2
+top = Vector3(64.5, 0.2, 0)
+size = Vector3(3, 0.4, 4)
+link = &"lift_far"
+
+[sub_resource type="Resource" id="lift_far"]
+script = ExtResource("2")
+id = &"lift_far"
+kind = 2
+top = Vector3(64.5, 0.2, 5)
+size = Vector3(3, 0.4, 4)
+link = &"lift_near"
+
+[sub_resource type="Resource" id="finish"]
+script = ExtResource("2")
+id = &"finish"
+kind = 0
+top = Vector3(71, -0.6, 0)
+size = Vector3(8, 1, 6)
+
+[sub_resource type="Resource" id="pass_buoy_1"]
+script = ExtResource("3")
+piece = &"buoy_1"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_buoy_2"]
+script = ExtResource("3")
+piece = &"buoy_2"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_gate"]
+script = ExtResource("3")
+piece = &"gate"
+min_weight = 2
+max_weight = 4
+loose = 1
+
+[sub_resource type="Resource" id="pass_seesaw"]
+script = ExtResource("3")
+piece = &"seesaw"
+min_weight = 1
+max_weight = 4
+loose = 1
+
+[sub_resource type="Resource" id="pass_lift_near"]
+script = ExtResource("3")
+piece = &"lift_near"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[resource]
+script = ExtResource("1")
+start = Vector3(-2, 0, 0)
+goal = Vector3(73, -0.6, 0)
+goal_radius = 1.5
+fall_line = -6.0
+flags = PackedVector3Array(34, 1.2, 0, 56, 0.2, 0)
+things = Array[Vector4]([Vector4(36, 1.2, 2, 0), Vector4(43.5, 1.2, 2, 0), Vector4(4, 0, 2, 1), Vector4(58, 0.2, 2, 2)])
+solids = Array[ExtResource("2")]([SubResource("start"), SubResource("long_jump"), SubResource("high_step"), SubResource("buoy_1"), SubResource("buoy_2"), SubResource("yard"), SubResource("latch"), SubResource("gate"), SubResource("seesaw"), SubResource("ledge"), SubResource("lift_near"), SubResource("lift_far"), SubResource("finish")])
+path = Array[StringName]([&"start", &"long_jump", &"high_step", &"buoy_1", &"buoy_2", &"yard", &"seesaw", &"ledge", &"lift_near", &"finish"])
+passages = Array[ExtResource("3")]([SubResource("pass_buoy_1"), SubResource("pass_buoy_2"), SubResource("pass_gate"), SubResource("pass_seesaw"), SubResource("pass_lift_near")])
