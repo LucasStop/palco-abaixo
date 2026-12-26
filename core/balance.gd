@@ -91,6 +91,9 @@ enum Thing { SACK, BOX, BARREL, BALLOON, CORN }
 @export var slide_per_degree: float
 @export var slide_max: float
 
+## Parte do limite a partir da qual a peça range e treme.
+@export var strain: float
+
 @export_group("Trava")
 ## Metros por segundo com que a passagem aberta desce.
 @export var gate_speed: float

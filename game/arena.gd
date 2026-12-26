@@ -4,6 +4,7 @@ extends Node3D
 ## A fase na cena: desenha as peças, junta as pessoas e liga as regras de `Stage`
 ## ao relógio da rede. Só quem hospeda chama `step_world`.
 
+## Sem `CityLook`, a peça fica cinza.
 const GRAYS: Dictionary[SolidData.Kind, float] = {
 	SolidData.Kind.FIXED: 0.42,
 	SolidData.Kind.BUOY: 0.62,
@@ -12,6 +13,26 @@ const GRAYS: Dictionary[SolidData.Kind, float] = {
 	SolidData.Kind.PLATE: 0.95,
 	SolidData.Kind.GATE: 0.22,
 }
+
+## Na ordem de `Balance.Thing`.
+const THINGS: Array[PackedScene] = [
+	preload("res://assets/models/saco.glb"),
+	preload("res://assets/models/caixa.glb"),
+	preload("res://assets/models/barril.glb"),
+	preload("res://assets/models/balao.glb"),
+	preload("res://assets/models/milho.glb"),
+]
+## Onde o objeto aparece em quem o tem, para a frente e para cima do lugar de
+## verdade: peso nos braços, balão no alto, milho nas costas.
+const IN_ARMS: Vector3 = Vector3(0.95, -0.8, 0)
+const BALLOON_AT: Vector3 = Vector3(-0.35, 0.3, 0)
+const CORN_AT: Vector3 = Vector3(-0.75, -0.8, 0)
+## Quanto o pano da bandeira sobe no mastro, e a que velocidade.
+const FLAG_RISE: float = 1.45
+const FLAG_SPEED: float = 3.0
+const DECK: float = 0.3
+## Tremor da peça perto do limite, em metros.
+const TREMBLE: float = 0.04
 
 ## Passos até uma ordem valer também para o convidado mais atrasado: 0,4 s.
 const ORDER_WAIT: int = 12
@@ -25,6 +46,9 @@ var stage: Stage
 var players: Array[Player] = []
 ## Parada: nada anda. Só com uma pessoa, porque em grupo a fase é de todos.
 var halted: bool = false
+
+## Som e poeira. Nulo atrás do menu.
+var effects: LevelEffects
 
 ## Estado das peças, enviado pela rede num valor só.
 var pieces: PackedFloat32Array:
@@ -59,7 +83,7 @@ var standing: Array:
 		stage.result = values[1]
 		stage.taken = values[2]
 
-var _blocks: Array[MeshInstance3D] = []
+var _blocks: Array[Node3D] = []
 var _before: Array[Transform3D] = []
 var _now: Array[Transform3D] = []
 var _things: Array[Node3D] = []
@@ -68,7 +92,9 @@ var _things_now: PackedVector3Array = []
 ## Quais objetos estavam fora da fase quando os lugares foram guardados.
 var _things_out: Array[bool] = []
 var _noted_tick: int = 0
-var _shards: Array[MeshInstance3D] = []
+var _shards: Array[Node3D] = []
+var _cloths: Array[Node3D] = []
+var _look: CityLook
 ## Quem começou esta fase.
 var _crew: Array[int] = []
 
@@ -83,6 +109,9 @@ func _init(
 ) -> void:
 	name = "Arena"
 	stage = Stage.new(level, load("res://data/balance.tres"), difficulty)
+	_look = CityLook.of(level)
+	if _look != null:
+		add_child(Scenery.new(_look))
 	for piece: Piece in stage.pieces:
 		_add_block(piece)
 	_add_goal()
@@ -96,9 +125,11 @@ func _init(
 		player.crown.visible = crowned.has(id)
 		players.append(player)
 		add_child(player)
-	# Atrás do menu não há o que mandar.
+	# Atrás do menu não há o que mandar nem ouvir.
 	if crew.is_empty():
 		return
+	effects = LevelEffects.new(self)
+	add_child(effects)
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
 	sync.properties = [":pieces", ":things", ":standing"]
@@ -116,13 +147,15 @@ func _ready() -> void:
 	_process(0.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var fraction: float = clampf(NetworkTime.tick_factor, 0.0, 1.0)
 	for index: int in _blocks.size():
 		var block: Transform3D = _before[index].interpolate_with(_now[index], fraction)
 		var rest: Vector3 = stage.pieces[index].data.top
 		rest.y -= stage.pieces[index].data.size.y / 2.0
 		_blocks[index].transform = block * Transform3D(Basis.IDENTITY, rest)
+		if stage.pieces[index].is_strained(stage.balance) and not Options.current.reduce_motion:
+			_blocks[index].position.x += sin(Time.get_ticks_msec() * 0.05) * TREMBLE
 		# Passagem toda aberta está dentro do chão e brigaria com ele na tela.
 		var data: SolidData = stage.pieces[index].data
 		var is_gate: bool = data.kind == SolidData.Kind.GATE
@@ -130,10 +163,50 @@ func _process(_delta: float) -> void:
 	for index: int in _things.size():
 		_things[index].position = _things_before[index].lerp(_things_now[index], fraction)
 		_things[index].visible = not _things_out[index]
-	for index: int in _shards.size():
-		_shards[index].visible = stage.taken[index] == 0
 	for player: Player in players:
 		player.show_at(fraction)
+	_show_held()
+	_show_marks(delta)
+
+
+func _show_held() -> void:
+	for index: int in _things.size():
+		var prop: Prop = stage.props[index]
+		var carrier: Player = player_with(prop.held_by) if prop.held_by != 0 else null
+		var shift: Vector3 = Vector3.ZERO
+		if carrier != null:
+			shift = IN_ARMS
+			if prop.is_power():
+				shift = BALLOON_AT if prop.kind == Balance.Thing.BALLOON else CORN_AT
+			shift = shift.rotated(Vector3.UP, carrier.rotation.y)
+		var shape: Node3D = _things[index].get_child(0)
+		shape.position = shift
+		# O número de quem carrega já soma este.
+		shape.get_child(-1).visible = carrier == null or prop.is_power()
+
+
+func _show_marks(delta: float) -> void:
+	for index: int in _shards.size():
+		_shards[index].visible = stage.taken[index] == 0
+		if not Options.current.reduce_motion:
+			_shards[index].rotation.y += delta * 1.5
+	var reached: int = reached_flag()
+	for index: int in _cloths.size():
+		var goal: float = FLAG_RISE if index <= reached else 0.0
+		var cloth: Node3D = _cloths[index]
+		cloth.position.y = move_toward(cloth.position.y, goal, FLAG_SPEED * delta)
+
+
+## Vem no estado das pessoas; a de `Stage` só existe em quem hospeda.
+func reached_flag() -> int:
+	var reached: int = -1
+	for walker: Walker in stage.walkers:
+		reached = maxi(reached, walker.flag)
+	return reached
+
+
+func has_sea() -> bool:
+	return _look != null and is_finite(_look.sea)
 
 
 func player_with(id: int) -> Player:
@@ -227,76 +300,84 @@ func _note_places() -> void:
 		player.note_place(seconds)
 
 
+## O nó fica no centro da caixa da peça, que é o que `_process` move.
 func _add_block(piece: Piece) -> void:
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = piece.data.size
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color.from_hsv(0, 0, GRAYS[piece.data.kind])
-	mesh.material = material
-	var block: MeshInstance3D = MeshInstance3D.new()
-	block.mesh = mesh
+	var data: SolidData = piece.data
+	var block: Node3D = Node3D.new()
 	_blocks.append(block)
 	add_child(block)
+	var top: Vector3 = Vector3.UP * data.size.y / 2.0
+	if _look == null:
+		var gray: MeshInstance3D = Scenery.block(data.size, "areia/areia")
+		gray.material_override = Models.flat_paint(Color.from_hsv(0, 0, GRAYS[data.kind]))
+		block.add_child(gray)
+	elif data.kind == SolidData.Kind.PLATE:
+		var plate: MeshInstance3D = Scenery.still(&"trava")
+		plate.position = top + Vector3.DOWN * 0.1
+		block.add_child(plate)
+	elif data.kind == SolidData.Kind.BUOY:
+		_dress_buoy(block, data.size, top)
+	else:
+		block.add_child(Scenery.block(data.size, _look.paints.get(data.id, _look.paint)))
+
+
+## Tablado de madeira diz onde pisar; as boias dizem que ele afunda.
+func _dress_buoy(block: Node3D, size: Vector3, top: Vector3) -> void:
+	var deck: MeshInstance3D = Scenery.block(Vector3(size.x, DECK, size.z), "madeira/madeira")
+	deck.position = top + Vector3.DOWN * DECK / 2.0
+	block.add_child(deck)
+	var float_column: MeshInstance3D = Scenery.still(&"flutuador")
+	float_column.position = -top
+	block.add_child(float_column)
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var ring: MeshInstance3D = Scenery.still(&"boia")
+		var out: Vector2 = Vector2(size.x, size.z) / 2.0 - Vector2.ONE * 0.2
+		ring.position = top + Vector3(corner.x * out.x, -0.04, corner.y * out.y)
+		ring.scale = Vector3.ONE * 0.9
+		block.add_child(ring)
 
 
 func _add_thing(prop: Prop) -> void:
-	var side: float = 0.4 + 0.15 * stage.weight_alone(prop)
-	var mesh: PrimitiveMesh
-	if prop.kind == Balance.Thing.BARREL:
-		var barrel: CylinderMesh = CylinderMesh.new()
-		barrel.height = side
-		barrel.top_radius = side / 2.0
-		barrel.bottom_radius = side / 2.0
-		mesh = barrel
-	elif prop.kind == Balance.Thing.BALLOON:
-		var ball: SphereMesh = SphereMesh.new()
-		ball.radius = side / 2.0
-		ball.height = side
-		mesh = ball
-	elif prop.kind == Balance.Thing.CORN:
-		var bag: PrismMesh = PrismMesh.new()
-		bag.size = Vector3.ONE * side
-		mesh = bag
-	else:
-		var box: BoxMesh = BoxMesh.new()
-		box.size = Vector3.ONE * side
-		mesh = box
 	var thing: Node3D = Node3D.new()
-	var shape: MeshInstance3D = MeshInstance3D.new()
-	shape.mesh = mesh
-	shape.position.y = side / 2.0
+	var shape: Node3D = Node3D.new()
 	thing.add_child(shape)
-	var label: Label3D = Player.weight_label(side + 0.3, stage.weight_alone(prop))
+	shape.add_child(Models.still(THINGS[prop.kind]))
+	var label: Label3D = Player.weight_label(1.1, stage.weight_alone(prop))
 	if prop.is_power():
 		var is_balloon: bool = prop.kind == Balance.Thing.BALLOON
 		label.text = "=%d" % stage.balance.balloon_weight
 		if not is_balloon:
 			label.text = "+%d" % stage.balance.corn_weight
-		# Vestido, fica acima do peso da pessoa.
-		label.position.y += 0.4
-	thing.add_child(label)
+		label.position.y += 0.3
+	shape.add_child(label)
 	_things.append(thing)
 	add_child(thing)
 
 
 func _add_goal() -> void:
 	for flag: Vector3 in stage.level.flags:
-		_add_post(flag, 0.08, 2.0)
-	_add_post(stage.level.goal, stage.level.goal_radius, 0.04)
+		var post: Node3D = Node3D.new()
+		Models.spawn(post, preload("res://assets/models/mastro.glb"))
+		_cloths.append(post.find_child("pano", true, false))
+		_put(post, flag)
+	var ring: CylinderMesh = CylinderMesh.new()
+	ring.top_radius = stage.level.goal_radius
+	ring.bottom_radius = stage.level.goal_radius
+	ring.height = 0.04
+	var spot: MeshInstance3D = MeshInstance3D.new()
+	spot.mesh = ring
+	spot.material_override = Models.flat_paint(Color("#F9B233"))
+	_put(spot, stage.level.goal + Vector3.UP * 0.02)
+	_put(Scenery.still(&"chegada"), stage.level.goal)
 	for shard: Vector3 in stage.level.shards:
-		_shards.append(_add_post(shard, 0.25, 0.5))
+		var piece: Node3D = Scenery.still(&"pedaco")
+		_shards.append(piece)
+		_put(piece, shard + Vector3.UP * 0.2)
 
 
-func _add_post(at: Vector3, radius: float, height: float) -> MeshInstance3D:
-	var mesh: CylinderMesh = CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	var post: MeshInstance3D = MeshInstance3D.new()
-	post.mesh = mesh
-	post.position = at + Vector3.UP * height / 2.0
-	add_child(post)
-	return post
+func _put(node: Node3D, at: Vector3) -> void:
+	node.position = at
+	add_child(node)
 
 
 func is_thing_shown(index: int) -> bool:

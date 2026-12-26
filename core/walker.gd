@@ -96,6 +96,16 @@ func unpack(state: Array) -> void:
 	_push_was = state[18]
 
 
+## Já deu o segundo pulo, e está com o botão de empurrar apertado: vêm no estado,
+## então o desenho os vê também em quem outro computador simula.
+func has_leapt() -> bool:
+	return _leapt
+
+
+func is_pushing() -> bool:
+	return _push_was
+
+
 func step(delta: float, stage: Stage) -> void:
 	var pressed: bool = jump and not _jump_was
 	_jump_was = jump

@@ -4,9 +4,17 @@ extends Node3D
 ## Uma pessoa na cena: junta as regras de `Walker`, os comandos e o netfox. O
 ## estado só muda em `simulate`; o resto é desenho.
 
-const COLORS: Array[Color] = [
-	Color(0.85, 0.85, 0.85), Color(0.68, 0.68, 0.68), Color(0.5, 0.5, 0.5), Color(0.32, 0.32, 0.32)
-]
+## O que a pessoa acabou de fazer, uma vez em cada computador: nome do som.
+signal did(what: StringName)
+
+## Quem está no colo aparece um pouco acima, para não atravessar o chapéu.
+const OVERHEAD: float = 0.45
+## Altura da coroa sobre cada cabeça, na ordem de `Balance.Who`: cada chapéu é um.
+const CROWN_ABOVE: Array[float] = [0.42, 0.45, 0.3, 0.38]
+## Metros entre um som de passo e o outro.
+const STRIDE: float = 1.3
+## Descida mais rápida que esta termina em joelho dobrado.
+const HARD_LANDING: float = -5.0
 
 ## Passos de folga de uma ordem: 130 ms, mais que o atraso de ida do teste de rede.
 const ORDER_DELAY: int = 4
@@ -15,7 +23,7 @@ var walker: Walker
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
 ## De brincadeira: quem pegou mais pedaços na fase anterior.
-var crown: MeshInstance3D
+var crown: Node3D
 
 ## Estado enviado pela rede, num valor só: o netfox manda apenas o que mudou e sem
 ## garantia de entrega, então lugar e apoio separados poderiam se desencontrar.
@@ -35,6 +43,10 @@ var _is_out: bool = false
 var _shadow: MeshInstance3D
 var _mark: MeshInstance3D
 var _label: Label3D
+var _figure: Figure
+## Como a pessoa estava no passo anterior, para notar o que mudou.
+var _was: Dictionary[StringName, Variant] = {}
+var _walked: float = 0.0
 
 
 func _init(in_arena: Arena, in_walker: Walker) -> void:
@@ -123,10 +135,14 @@ func simulate(delta: float) -> void:
 ## Guarda onde desenhar depois de cada volta do relógio. Quem voltou de uma queda
 ## aparece no lugar novo, sem deslizar até lá.
 func note_place(seconds: float) -> void:
+	if walker.is_out() and not _is_out:
+		did.emit(&"fall")
 	_is_out = walker.is_out()
 	if walker.returns != _returns:
 		snap()
+		_was = {}
 		return
+	_animate(seconds)
 	_before = _now
 	var stage: Stage = arena.stage
 	var along: float = maxf(stage.balance.walk_speed, walker.drift.length())
@@ -134,6 +150,93 @@ func note_place(seconds: float) -> void:
 		along += absf(stage.balance.slide_at(stage.pieces[walker.on].value))
 	var speed: Vector2 = Vector2(along, maxf(9.0, absf(walker.rise)))
 	_now = Arena.ease_to(_now, stage.world_of(walker), speed * seconds)
+
+
+## Anima pelo estado que chegou, e não pelos comandos: serve igual para quem é daqui
+## e para quem outro computador simula. Fora de `simulate`, que a rede repete.
+func _animate(seconds: float) -> void:
+	var now: Dictionary[StringName, Variant] = {
+		&"loaded": arena.stage.load_of(walker.id) != null,
+		&"slam": walker.slam_for,
+		&"leapt": walker.has_leapt(),
+		&"pushing": walker.is_pushing(),
+		&"rise": walker.rise,
+		&"on": walker.on,
+		&"pos": walker.pos,
+	}
+	if not _was.is_empty():
+		_gesture(now)
+		_tell(now)
+		var step: float = 0.0
+		if now[&"on"] == _was[&"on"]:
+			step = Vector2(now[&"pos"].x - _was[&"pos"].x, now[&"pos"].z - _was[&"pos"].z).length()
+		var speed: float = step / maxf(seconds, 0.001)
+		_walked += step
+		if _walked >= STRIDE and walker.on != Body.AIR and not _is_out:
+			_walked = 0.0
+			did.emit(&"step")
+		_figure.pose(_pose(now, speed), _pace(now, speed))
+	_was = now
+
+
+func _gesture(now: Dictionary[StringName, Variant]) -> void:
+	if walker.held_by != 0:
+		return
+	if now[&"slam"] > _was[&"slam"]:
+		_figure.gesture(&"slam", arena.stage.balance.slam_seconds)
+		did.emit(&"slam")
+	elif now[&"leapt"] and not _was[&"leapt"]:
+		_figure.gesture(&"leap", 0.4)
+		did.emit(&"double_jump")
+	elif now[&"loaded"] != _was[&"loaded"]:
+		_figure.gesture(&"pick" if now[&"loaded"] else &"throw", 0.35)
+		did.emit(&"grab" if now[&"loaded"] else &"throw")
+	elif now[&"pushing"] and not _was[&"pushing"]:
+		_figure.gesture(&"push", 0.3)
+		did.emit(&"push")
+	elif now[&"on"] != Body.AIR and _was[&"on"] == Body.AIR and _was[&"rise"] < HARD_LANDING:
+		_figure.gesture(&"crouch", 0.12)
+
+
+func _tell(now: Dictionary[StringName, Variant]) -> void:
+	if walker.held_by != 0 or walker.is_out():
+		return
+	if now[&"on"] == Body.AIR and _was[&"on"] != Body.AIR and now[&"rise"] > 0.0:
+		did.emit(&"jump")
+	elif now[&"on"] != Body.AIR and _was[&"on"] == Body.AIR and _was[&"rise"] < 0.0:
+		did.emit(&"land")
+
+
+func _pose(now: Dictionary[StringName, Variant], speed: float) -> StringName:
+	if walker.held_by != 0:
+		return &"held"
+	if walker.on == Body.AIR:
+		# Só planando a queda não acelera.
+		if walker.rise < 0.0 and absf(walker.rise - _was[&"rise"]) < 0.01:
+			return &"glide"
+		return &"jump" if walker.rise > 0.0 and not now[&"loaded"] else &"fall"
+	if walker.shove_for > 0.0 or _is_sliding():
+		return &"slide"
+	var idle: StringName = &"cheer" if arena.stage.result == Stage.Result.WON else &"idle"
+	return &"carry" if now[&"loaded"] else (&"walk" if speed > 0.3 else idle)
+
+
+func _is_sliding() -> bool:
+	var piece: Piece = arena.stage.pieces[walker.on]
+	var is_seesaw: bool = piece.data.kind == SolidData.Kind.SEESAW
+	return is_seesaw and not is_zero_approx(arena.stage.balance.slide_at(piece.value))
+
+
+## Passo no ritmo da velocidade; parado com peso nas mãos, a perna para.
+func _pace(now: Dictionary[StringName, Variant], speed: float) -> float:
+	if walker.on == Body.AIR or not (now[&"loaded"] or speed > 0.3):
+		return 1.0
+	return speed / arena.stage.balance.walk_speed
+
+
+## A animação que está na tela.
+func doing() -> StringName:
+	return _figure.doing()
 
 
 func snap() -> void:
@@ -146,6 +249,7 @@ func show_at(fraction: float) -> void:
 	position = _before.lerp(_now, fraction)
 	visible = not _is_out
 	rotation.y = -walker.facing.angle()
+	_figure.position.y = OVERHEAD if walker.held_by != 0 else 0.0
 	_label.text = str(arena.stage.weight_of(walker))
 	var ground: float = arena.stage.floor_below(position)
 	_shadow.visible = ground > -INF
@@ -159,32 +263,22 @@ func show_at(fraction: float) -> void:
 		_mark.global_position = landing + Vector3.UP * 0.03
 
 
-## Blocos do protótipo, sem arte.
 func _add_body() -> void:
-	var body: CapsuleMesh = CapsuleMesh.new()
-	body.radius = Stage.RADIUS
-	body.height = Stage.HEIGHT
-	_add_mesh(body, COLORS[walker.who]).position.y = Stage.HEIGHT / 2.0
-	var nose: BoxMesh = BoxMesh.new()
-	nose.size = Vector3(0.25, 0.15, 0.3)
-	_add_mesh(nose, Color.BLACK).position = Vector3(Stage.RADIUS, 1.1, 0)
-	var band: CylinderMesh = CylinderMesh.new()
-	band.top_radius = Stage.RADIUS
-	band.bottom_radius = Stage.RADIUS * 0.7
-	band.height = 0.25
-	band.radial_segments = 5
-	crown = _add_mesh(band, Color.WHITE)
-	crown.position.y = Stage.HEIGHT + 0.1
+	_figure = Figure.new(walker.who)
+	add_child(_figure)
+	crown = Models.still(preload("res://assets/models/coroa.glb"))
+	crown.position.y = Stage.HEIGHT + CROWN_ABOVE[walker.who]
+	add_child(crown)
 	var disc: CylinderMesh = CylinderMesh.new()
 	disc.top_radius = Stage.RADIUS
 	disc.bottom_radius = Stage.RADIUS
 	disc.height = 0.02
-	_shadow = _add_mesh(disc, Color(0.12, 0.12, 0.12))
+	_shadow = _add_mesh(disc, Color("#2B1A2F"))
 	var ring: TorusMesh = TorusMesh.new()
 	ring.inner_radius = Stage.RADIUS
 	ring.outer_radius = Stage.RADIUS + 0.12
-	_mark = _add_mesh(ring, Color.WHITE)
-	_label = weight_label(Stage.HEIGHT + 0.4, 0)
+	_mark = _add_mesh(ring, Color("#FFF3DC"))
+	_label = weight_label(Stage.HEIGHT + 0.9, 0)
 	add_child(_label)
 
 
@@ -201,9 +295,8 @@ static func weight_label(height: float, weight: int) -> Label3D:
 
 func _add_mesh(mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:
 	var node: MeshInstance3D = MeshInstance3D.new()
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	mesh.material = material
+	node.material_override = Models.flat_paint(color)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.mesh = mesh
 	add_child(node)
 	return node

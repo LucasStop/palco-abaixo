@@ -28,7 +28,7 @@ if [ -z "${OUT:-}" ]; then
 		rm "$file.bak"
 	done
 	# As pessoas passam por game/model_import.gd, que marca as animações que repetem.
-	for name in costureira; do
+	for name in costureira sanfoneiro feirante pedreiro; do
 		sed -i.bak 's|^import_script/path=.*|import_script/path="res://game/model_import.gd"|' "$assets/$name.glb.import"
 		rm "$assets/$name.glb.import.bak"
 		grep -q model_import.gd "$assets/$name.glb.import"

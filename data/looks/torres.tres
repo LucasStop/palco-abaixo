@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CityLook" format=3]
+
+[ext_resource type="Script" path="res://game/city_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+paint = "areia/falesia"
+paints = Dictionary[StringName, String]({
+&"pier": "madeira/madeira",
+&"quay": "madeira/madeira",
+&"gate_1": "lona/lona",
+&"gate_2": "lona/lona",
+&"cliff_1": "grama/falesia",
+&"cliff_2": "grama/falesia",
+&"cliff_3": "grama/falesia",
+&"cliff_4": "grama/falesia",
+&"shelf": "grama/falesia",
+&"stack_1": "grama/falesia",
+&"stack_2": "grama/falesia",
+&"hill_1": "grama/falesia",
+&"hill_2": "grama/falesia",
+&"wall_beach": "madeira/madeira",
+&"wall_sandbar": "madeira/madeira",
+&"wall_pier": "madeira/madeira",
+&"wall_cliff": "madeira/madeira",
+&"wall_cove": "madeira/madeira",
+&"wall_start": "madeira/madeira",
+&"wall_step": "madeira/madeira",
+&"wall_quay": "madeira/madeira",
+&"wall_hill": "madeira/madeira"
+})
+sea = -2.9
+models = Dictionary[StringName, PackedVector4Array]({
+&"guarda_sol": PackedVector4Array(-6.5, 0, -3, 0, 9, 0, -3.2, 0, 13, 0, -2.3, 0, 89, 0, -2.4, 0),
+&"cadeira": PackedVector4Array(-5.2, 0, -3.2, 150, 8, 0, 3.3, 30),
+&"prancha": PackedVector4Array(-7.4, 0, -2, 20),
+&"butia": PackedVector4Array(-1, 0, -3.4, 0, 56.6, 0, -2.6, 20, 77.9, 2.4, -2.6, 50, 125.4, 0.2, -2.5, 10, 136, 1.8, -3.5, 30, 143.3, 1.8, -3.3, 0),
+&"quiosque": PackedVector4Array(-3.6, 0, -3.2, 0, 118, 0.2, -2.6, 0),
+&"farol": PackedVector4Array(72, 1.2, -12, 0),
+&"balao_ar": PackedVector4Array(20, -2.5, -7.5, 0, 48, -1.7, -8, 20, 77, 1.1, -9.5, 0, 99, -2.3, -8.5, 30, 108, -0.8999999999999999, -10.5, 10, 127, -1.4, -8.5, 0),
+&"barco": PackedVector4Array(24, -2.9, 5.5, 170, 44, -2.9, -9, 10, 98, -2.9, 5.5, 185, 127, -2.9, 6, 160),
+&"pedra": PackedVector4Array(11, -2.9, -5.5, 0, 19, -2.9, 4, 40, 28.7, -2.9, -4, 80, 45, -2.9, 4.5, 20, 54, -2.9, -4.5, 120, 76.2, -2.9, 3.5, 0, 94, -2.9, -5, 60, 104, -2.9, 4.5, 0, 110, -2.9, -4.6, 200),
+&"gaivota": PackedVector4Array(12.4, 0, 2.5, 120, 30.5, 0, 2.6, 200, 43.6, 0, -2.7, 30, 74.5, 2.4, -2.6, 150, 91.6, 0, 11.5, 0, 112, 0.2, 2.5, 60)
+})
+hills = Dictionary[String, PackedVector3Array]({
+"grama/falesia": PackedVector3Array(-4, 1.5, -13, 9, 8, 7, 9, -0.5, -12.5, 8, 6, 5, 58, 1, -13.5, 9, 8, 6, 72, 1.2, -12.5, 8, 8, 6, 90, -0.3, -13, 7, 6, 6, 120, 0.5, -13, 10, 8, 6, 136, 2, -14, 12, 9, 7),
+"areia/falesia": PackedVector3Array(31, -1.4, -13.5, 7, 5, 5, 105, -1.8, -15, 6, 5, 4)
+})
+bunting = PackedVector3Array(-7.6, 0, -3.7, -0.2, 0, -3.7, 30.4, 0, -2.7, 37, 0, -2.7, 37, 0, -2.7, 43.6, 0, -2.7, 62.4, 1.2, 2.7, 67.6, 1.2, 2.7, 86.4, 0, -2.7, 92.6, 0, -2.7, 112, 0.2, -2.7, 116, 0.2, -2.7, 133.4, 1.8, -3.7, 143.6, 1.8, -3.7)

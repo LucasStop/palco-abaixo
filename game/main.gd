@@ -18,6 +18,8 @@ extends Node
 const END_SECONDS: float = 1.5
 ## Quanto o jogo espera a Epic apagar a sala antes de fechar assim mesmo.
 const CLOSE_SECONDS: float = 2.0
+## Do silêncio até sair.
+const HUSH_SECONDS: float = 0.2
 ## Código da sala do menu quando ela é na rede local.
 const ENET_CODE: String = "TESTE"
 ## O que a câmera mira atrás do menu, a partir do começo da fase.
@@ -61,6 +63,7 @@ var session: Session
 var room: EosRoom
 var lobby: GameLobby = GameLobby.new()
 var pings: Pings = Pings.new(self)
+var music: Music = Music.new()
 ## Aviso sobre a sala. Fica na tela até a fase seguinte.
 var notice: String = ""
 ## Quantas vezes a fase começou.
@@ -94,6 +97,7 @@ func _ready() -> void:
 	add_child(_notes)
 	add_child(lobby)
 	add_child(pings)
+	add_child(music)
 	lobby.changed.connect(_follow)
 	ClockGuard.install()
 	Options.current.load_file()
@@ -101,6 +105,9 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
 		options[key] = argument.substr(key.length() + 1)
+	if options.has("--close"):
+		# O `--quit-after` da Godot corta a música no meio e acusa recurso preso.
+		get_tree().create_timer(options["--close"].to_float()).timeout.connect(quit)
 	if options.has("--who"):
 		who = clampi(options["--who"].to_int(), 0, 3) as Balance.Who
 	if options.has("--difficulty"):
@@ -155,6 +162,12 @@ func quit(code: int = 0) -> void:
 
 
 func _finish_quit(code: int) -> void:
+	# A thread de áudio leva um instante para soltar o que tocava; sair antes deixa
+	# recurso preso, e a Godot acusa erro.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
+	await get_tree().create_timer(HUSH_SECONDS).timeout
 	get_tree().quit(code)
 
 
@@ -319,6 +332,7 @@ func level_key() -> String:
 func _show_backdrop() -> void:
 	_set_arena(Arena.new(_load_level(), Balance.Difficulty.EASY, {}))
 	_aim = arena.stage.level.start + MENU_AIM
+	music.change(&"menu")
 
 
 func _set_arena(next: Arena) -> void:
@@ -357,6 +371,7 @@ func _begin(
 	_ended_for = 0.0
 	_set_arena(Arena.new(_load_level(), how_hard, crew, crowned))
 	_aim = Vector3.INF
+	music.change(level)
 	ui.go(&"hud")
 
 

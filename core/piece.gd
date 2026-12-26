@@ -61,6 +61,17 @@ func frame() -> Transform3D:
 	return Transform3D.IDENTITY
 
 
+## Perto do limite: a boia quase no fundo ou a gangorra quase escorregando. O
+## desenho e o som avisam; a regra não muda.
+func is_strained(balance: Balance) -> bool:
+	match data.kind:
+		SolidData.Kind.BUOY:
+			return value <= -balance.strain * balance.buoy_max
+		SolidData.Kind.SEESAW:
+			return absf(value) >= balance.strain * balance.slip_angle
+	return false
+
+
 ## Altura do chão desta peça sob um ponto do mundo, ou `-INF` fora dela.
 func surface_at(at: Vector3, margin: float = 0.0) -> float:
 	var spot: Vector3 = rest_of(at)
