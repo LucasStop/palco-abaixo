@@ -19,7 +19,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Cenas, personagens e objetos (`game/`) | Atravessar o chão, controle quebrado, caminho bloqueado | componente, integração | gdUnit4 scene runner; roteiro automático percorre cada fase com cada personagem sozinho, nas 3 dificuldades | PR | Sensação de controle fica com o playtest |
 | Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`); quatro entram na issue #9 | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
-| Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
+| Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`, `controls_test.gd` e `input_device_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
 | Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
 | Suporte | Dado pessoal no endereço, formulário fora do ar | componente, manual | gdUnit4 confere o endereço montado; envio real em janela anônima | PR, manual antes do lançamento | O serviço externo não entra no PR |
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | carga de todos os arquivos; `tests/visual/capturas.sh` gera os momentos principais, comparados à mão | PR, manual | Gosto fica com gente |
@@ -83,7 +83,8 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 ## 6. Comandos
 
 ```bash
-tests/run.sh                # unitário + componente + integração
+tests/run.sh                # unitário + componente + integração, em quatro partes ao mesmo tempo (cerca de 25 s)
+tests/run.sh res://tests/core   # só uma pasta ou um arquivo, com a saída inteira
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 # janela real com o robô jogando: uma imagem por segundo, personagem de 0 a 3
 godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3

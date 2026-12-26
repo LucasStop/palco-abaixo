@@ -26,7 +26,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 Não existem: servidor próprio, API, banco de dados, contas e tarefas agendadas.
 
 ### O que vem do Templo Torto
-Copiado, sem biblioteca comum: `game/controls.gd`, `game/save/`, `game/pixel_view.gd`, `net/session.gd`, `net/eos.gd`, `ui/ui_kit.gd`, tela de opções, `tests/run.sh` e `tests/export.sh`. Conferir na cópia o que era só do templo.
+Copiado, sem biblioteca comum: `game/controls.gd`, `game/input_device.gd`, `game/save/`, `game/pixel_view.gd`, `net/session.gd`, `net/eos.gd`, `ui/interface.gd`, `ui/ui_kit.gd`, `ui/components/`, tela de opções, `tests/run.sh` e `tests/export.sh`. Conferir na cópia o que era só do templo.
 
 ## 3. Diagrama
 
