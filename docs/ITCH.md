@@ -19,25 +19,25 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 | Entradas | Keyboard, Gamepad (any), Xbox controller, Playstation controller |
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
-| Capa | a fazer, 630 × 500, com o logo sobre arte do jogo |
-| Capturas | a fazer, uma por cidade |
+| Capa | `design/store/cover.png`, 630 × 500 |
+| Capturas | `design/store/1-torres.png` a `5-porto_alegre.png`, 1920 × 1080, nesta ordem |
 
 | Arquivo | Marcar como |
 |---|---|
-| Pacote de Windows | Windows |
-| Pacote de Mac | macOS |
-| Pacote de Linux | Linux |
+| `palco-abaixo-1.0.0-windows.zip` | Windows |
+| `palco-abaixo-1.0.0-mac.zip` | macOS |
+| `palco-abaixo-1.0.0-linux.zip` | Linux |
 
 ## Português
 
-**Descrição curta:** O maior palco do país desabou. Atravesse o Rio Grande do Sul, sozinho ou com até 3 amigos, com o peso de cada um mudando o caminho.
+**Descrição curta** (o itch.io aceita até 120 caracteres): O maior palco do país caiu. Atravesse o Rio Grande do Sul, de 1 a 4 pessoas: o peso de cada uma muda o caminho.
 
 > O palco da maior festa do Brasil tombou por excesso de peso e espalhou tudo. A turma tem que recolher os pedaços antes da noite da festa.
 >
 > O chão sente quem pisa. A boia afunda, a gangorra vira e a tábua quebra conforme o peso que está em cima: o seu, o dos amigos e o do que vocês carregam.
 >
 > - De 1 a 4 pessoas, sozinho ou online por código de sala. Sem conta e sem mexer no roteador.
-> - Quatro personagens: a Costureira plana, o Sanfoneiro pula de novo no ar, a Feirante arremessa longe e o Pedreiro dá uma pancada que afunda o chão.
+> - Quatro personagens: a Costureira plana, o Sanfoneiro pula de novo no ar, o Feirante arremessa longe e o Pedreiro dá uma pancada que afunda o chão.
 > - Cinco fases: Torres, Gramado, Bento Gonçalves, São Miguel das Missões e Porto Alegre, com uma churrasqueira gigante no fim.
 > - Todas podem ser vencidas sozinho, com qualquer personagem, em três dificuldades.
 > - Teclado ou controle, com botões que dá para trocar, texto maior, menos movimento e legendas de som.
@@ -49,7 +49,7 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 > O jogo não tem assinatura paga, então o sistema avisa na primeira vez.
 >
 > - **Windows (64 bits):** extraia o zip inteiro e abra `palco-abaixo.exe`. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo".
-> - **macOS:** abra o app uma vez e feche o aviso. Depois vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo Assim".
+> - **macOS 11 ou mais novo:** abra o app uma vez e feche o aviso. Depois vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo Assim".
 > - **Linux (64 bits):** extraia o zip e abra `palco-abaixo.x86_64`. Se precisar, marque o arquivo como executável antes.
 >
 > **Privacidade**
@@ -66,12 +66,11 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 
 ## English
 
-**Short description:** The country's biggest stage has collapsed. A 3D platformer for 1 to 4 people where everyone's weight changes the way. In Brazilian Portuguese only.
+**Short description:** The country's biggest stage fell. For 1 to 4 people: everyone's weight changes the way. Brazilian Portuguese only.
 
 ## Antes de publicar
 1. Ler a licença (`ui/legal/license_pt.txt`), escrita sem advogado.
 2. Conferir a declaração de IA com `docs/ASSETS.md`.
-3. Conferir a versão mínima do macOS com a exportação final.
-4. Pesquisar "Palco Abaixo" e "Stage Down" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
-5. Fazer a capa e as cinco capturas com o jogo pronto.
-6. Rodar `tests/notices.sh` antes de exportar e pôr em cada pacote a licença e o `AVISOS-DE-TERCEIROS.txt`. O acordo da Epic exige os dois. O jogo mostra os mesmos textos em Opções, Sobre.
+3. Pesquisar "Palco Abaixo" e "Stage Down" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
+4. Rodar `tests/release_build.sh` na `main` e enviar os três pacotes de `build/release/`. A licença, os avisos que a Epic exige e as instruções já vão dentro de cada um.
+5. Trocar a visibilidade de Draft para Public.
