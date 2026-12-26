@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 who_weight = PackedInt32Array(1, 2, 3, 4)
-thing_weight = PackedInt32Array(1, 2, 3)
+thing_weight = PackedInt32Array(1, 2, 3, 0, 0)
 walk_speed = 5.0
 speed_per_weight = 0.5
 min_speed = 3.0
@@ -29,6 +29,10 @@ push_seconds = 0.4
 push_reach = 1.6
 push_every = 1.0
 push_grace = 2.0
+balloon_weight = 1
+corn_weight = 2
+power_seconds = 10.0
+power_reach = 1.0
 shard_reach = 1.0
 buoy_sink = 0.25
 buoy_max = 2.5

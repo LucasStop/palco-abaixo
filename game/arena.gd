@@ -225,6 +225,15 @@ func _add_thing(prop: Prop) -> void:
 		barrel.top_radius = side / 2.0
 		barrel.bottom_radius = side / 2.0
 		mesh = barrel
+	elif prop.kind == Balance.Thing.BALLOON:
+		var ball: SphereMesh = SphereMesh.new()
+		ball.radius = side / 2.0
+		ball.height = side
+		mesh = ball
+	elif prop.kind == Balance.Thing.CORN:
+		var bag: PrismMesh = PrismMesh.new()
+		bag.size = Vector3.ONE * side
+		mesh = bag
 	else:
 		var box: BoxMesh = BoxMesh.new()
 		box.size = Vector3.ONE * side
@@ -234,7 +243,15 @@ func _add_thing(prop: Prop) -> void:
 	shape.mesh = mesh
 	shape.position.y = side / 2.0
 	thing.add_child(shape)
-	thing.add_child(Player.weight_label(side + 0.3, stage.weight_alone(prop)))
+	var label: Label3D = Player.weight_label(side + 0.3, stage.weight_alone(prop))
+	if prop.is_power():
+		var is_balloon: bool = prop.kind == Balance.Thing.BALLOON
+		label.text = "=%d" % stage.balance.balloon_weight
+		if not is_balloon:
+			label.text = "+%d" % stage.balance.corn_weight
+		# Vestido, fica acima do peso da pessoa.
+		label.position.y += 0.4
+	thing.add_child(label)
 	_things.append(thing)
 	add_child(thing)
 

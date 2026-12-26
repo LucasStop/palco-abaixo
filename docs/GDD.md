@@ -148,6 +148,7 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 | Escorregar | 1 m/s ao passar de 20 graus, mais 0,5 m/s por grau, até 8 m/s |
 | Passagem da trava | desce a 2 m/s |
 | Alcance de agarrar | 1,6 m |
+| Poderes | veste quem chega a 1 m, com as mãos livres; o botão de agarrar o arremessa quando não há nada à mão nem por perto; pega o colega no caminho; os 10 s contam desde que alguém pega e não recomeçam ao passar; gasto ou de quem caiu, volta ao lugar em 3 s |
 | Empurrão | o tranco dura 0,4 s; alcança quem está a até 1,6 m, 60 graus para cada lado; quem voltou de uma queda fica 2 s protegido |
 | Pedaços | pega quem chega a 1 m; coroa só em grupo e só para quem pegou ao menos um |
 | Obstáculos da fase cinza | muretas de 0,8 m que se pulam: 1 no fácil, 2 no médio, 4 no difícil |

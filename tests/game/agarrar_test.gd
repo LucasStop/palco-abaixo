@@ -15,7 +15,7 @@ func after_test() -> void:
 
 func test_carrying_adds_weight_and_slows_down() -> void:
 	_open([Balance.Who.SEAMSTRESS])
-	for kind: int in Balance.Thing.values():
+	for kind: int in [Balance.Thing.SACK, Balance.Thing.BOX, Balance.Thing.BARREL]:
 		var prop: Prop = _put(kind, START + Vector3(0, 0, 1))
 		_place(0, START)
 		_tap(0)
