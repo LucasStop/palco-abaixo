@@ -78,3 +78,18 @@ jobs:
           timeout 120 build/linux/palco-abaixo.x86_64 --headless --quit-after 300 </dev/null 2>&1 | tee linux.log
           grep -q 'Palco Abaixo' linux.log
           ! grep -qE "SCRIPT ERROR|ERROR:|Can't open" linux.log
+
+      - name: Build de Linux joga numa janela
+        timeout-minutes: 8
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick mesa-vulkan-drivers >/dev/null
+          tests/linux_window.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: janela-linux
+          path: build/janela
+          retention-days: 7
+          if-no-files-found: ignore
