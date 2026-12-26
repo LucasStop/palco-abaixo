@@ -60,7 +60,7 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 >
 > **Uso de IA**
 >
-> O código, os modelos 3D, as texturas, os ícones e os textos foram feitos com o Claude, um modelo de IA, sob a direção do autor. As fontes são Bowlby One e Nunito, feitas por pessoas.
+> O código, os modelos 3D, as texturas, os ícones e os textos foram feitos com o Claude, um modelo de IA, sob a direção do autor. A música foi gerada com o ACE-Step 1.5. Alguns efeitos sonoros partem de gravações CC0. As fontes são Bowlby One e Nunito, feitas por pessoas.
 >
 > Este jogo usa o Epic Online Services, mas não é feito, patrocinado nem apoiado pela Epic Games.
 
@@ -70,7 +70,7 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 
 ## Antes de publicar
 1. Ler a licença (`ui/legal/license_pt.txt`), escrita sem advogado.
-2. Completar a declaração de IA com o que gerou os sons e as músicas.
+2. Conferir a declaração de IA com `docs/ASSETS.md`.
 3. Conferir a versão mínima do macOS com a exportação final.
 4. Pesquisar "Palco Abaixo" e "Stage Down" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
 5. Fazer a capa e as cinco capturas com o jogo pronto.

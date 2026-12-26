@@ -12,7 +12,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Paleta e peças da interface | Pixelorama | `art/ui/*.pxo` | `assets/ui/*.png` |
 | Montagem das fases | Editor da Godot | `game/levels/*.tscn` | o mesmo arquivo |
 | Efeitos sonoros | Earshot 1.0.0 | `art/audio/generate.py` | `assets/audio/sfx/*.wav` |
-| Música | ACE-Step 1.5 | pedido em texto, anotado aqui | `assets/audio/music/` |
+| Música | ACE-Step 1.5 | `art/music/generate.py` | `assets/audio/music/*.ogg` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
 
 ## Lista de produção
@@ -49,6 +49,7 @@ Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-
 | `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/audio/sfx/*.wav`, `art/audio/generate.py` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT) | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | corte, volume e emenda pelo script |
+| `assets/audio/music/*.ogg`, `art/music/*.py` | Projeto, gerado com o ACE-Step 1.5 | reservada, ver `LICENSE-ASSETS.md`; programa e modelos com licença MIT | sim: a música é gerada por modelo; pedidos escritos pelo Claude, sementes em `art/music/README.md` | corte em repetição e volume por `art/music/loop.py` |
 | `addons/netfox`, `addons/netfox.internals` | Gálffy Tamás e colaboradores | MIT, no `LICENSE` de cada pasta | não | nenhuma |
 | `addons/gdUnit4` | Mike Schulze | MIT, no `LICENSE` da pasta; fora dos builds | não | nenhuma |
 
@@ -58,3 +59,6 @@ Quarenta e três arquivos WAV, 48 kHz, mono, 16 bits. `python3 art/audio/generat
 As gravações por trás de cada som estão nos `CREDITS.md` instalados com o Earshot (`earshot/data/`), todas CC0. O que não aparece lá é sintetizado pelo programa.
 
 Ninguém ouviu nem aprovou ainda, e o jogo ainda não toca nenhum: só o volume, o pico e a duração foram medidos.
+
+### Música
+Sete faixas que se repetem: menu, uma por cidade e o chefe. A sanfona foi pedida em todas. Ninguém ouviu nem aprovou ainda, e o jogo ainda não as toca.
