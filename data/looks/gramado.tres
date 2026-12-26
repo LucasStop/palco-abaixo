@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CityLook" format=3]
+
+[ext_resource type="Script" path="res://game/city_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+paint = "calcada/barranco"
+paints = Dictionary[StringName, String]({
+&"island": "chocolate/chocolate",
+&"islet": "chocolate/chocolate",
+&"cellar": "chocolate/chocolate",
+&"garden": "chocolate/chocolate",
+&"roof": "telhado/enxaimel",
+&"house_1": "telhado/enxaimel",
+&"house_2": "telhado/enxaimel",
+&"hill_1": "grama/barranco",
+&"valley_1": "grama/barranco",
+&"valley_2": "grama/barranco",
+&"gate_1": "lona/lona",
+&"gate_2": "lona/lona",
+&"pier": "madeira/madeira",
+&"wall_square": "madeira/madeira",
+&"wall_street": "madeira/madeira",
+&"wall_terrace": "madeira/madeira",
+&"wall_hill": "madeira/madeira",
+&"wall_valley": "madeira/madeira",
+&"wall_start": "madeira/madeira",
+&"wall_top": "madeira/madeira",
+&"wall_pier": "madeira/madeira",
+&"wall_plaza": "madeira/madeira"
+})
+sea = -2.9
+sea_colors = PackedColorArray(0.353, 0.180, 0.118, 1, 0.455, 0.251, 0.165, 1, 0.725, 0.522, 0.376, 1)
+models = Dictionary[StringName, PackedVector4Array]({
+&"chale": PackedVector4Array(-7, -1.2, -12.2, 0, 33, -1.2, -11.4, 0, 93, -1, -12.4, 0, 141.5, -0.2, -12.6, 0),
+&"araucaria": PackedVector4Array(-12, -1.2, -12.5, 0, 14, -1.5, -11, 30, 27.5, -1.2, -10.5, 60, 39, -1.2, -12, 10, 56.5, -0.6, -11.5, 0, 63, -0.6, -12.5, 50, 75, 0.2, -12, 20, 87.6, -1, -11.5, 0, 99, -1, -13, 45, 113, -1.5, -11, 0, 119, -1.5, -13, 15, 135.5, -0.2, -12, 15, 147.5, -0.2, -12, 70),
+&"hortensia": PackedVector4Array(-7.2, 0, -3.2, 0, -5.6, 0, -3.4, 40, 9, 0, -3.3, 0, 12.8, 0, -2.4, 0, 25.2, 0, -2.4, 0, 37.2, 0, -2.3, 60, 56.8, 1.2, -2.4, 0, 61.2, 1.2, 2.4, 30, 81.2, 2.4, 2.4, 0, 89.8, 1.2, 2.4, 0, 94.2, 1.2, -2.4, 50, 97.8, 0, -2.4, 20, 134, 1.2, 3.3, 0, 147, 1.2, 3.2, 0, 147.2, 1.2, -3, 40),
+&"poste": PackedVector4Array(-1.5, 0, -3.6, 0, 5.5, 0, -3.6, 0, 28, 0, -2.6, 0, 36.8, 0, -2.6, 0, 81.4, 2.4, -2.6, 0, 117, 0, -2.6, 0, 134.5, 1.2, -3.5, 0, 142.6, 1.2, -3.5, 0),
+&"coelho": PackedVector4Array(47, 0, -2.1, 10, 138.3, 1.2, -3, 0, 101.4, 0, 11.4, -20),
+&"fondue": PackedVector4Array(33.5, 0, -2.2, 0, 70.2, 2.4, -2, 0),
+&"cisne": PackedVector4Array(42, -2.7, 5.5, 170, 108, -2.7, -6, 20, 114, -2.7, 5.5, 200, 94, -2.7, 6, 150)
+})
+hills = Dictionary[String, PackedVector3Array]({
+"grama/barranco": PackedVector3Array(-7, -1.2, -12.5, 14, 5, 7, 14, -1.5, -13, 8, 5, 6, 33, -1.2, -12, 16, 5, 7, 60, -0.6, -12.5, 12, 6, 7, 75, 0.2, -13, 9, 6, 7, 93, -1, -13, 16, 5, 7, 116, -1.5, -12.8, 12, 5, 7, 141, -0.2, -13, 17, 6, 8)
+})
+bunting = PackedVector3Array(-7.4, 0, -3.8, -2.2, 0, -3.8, 135.2, 1.2, -3.8, 142, 1.2, -3.8)

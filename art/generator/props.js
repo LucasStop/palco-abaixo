@@ -97,3 +97,49 @@ await prop('palco_caido', (g,cs) => { const tab=planks(P.madeira), aco=(f,x,y,w,
 // A lona do toldo, embolada.
 await prop('lona', (g,cs) => { const pano=(f,x,y,w,h)=>{ const v=Math.floor(x/6)%2?P.creme:P.vermelho; return f==='down'?mul(v,.6):f==='up'?v:mul(v,.86); };
   cs.push(cube(g,'aba',[-30,0,-17],[60,2,34],pano,[0,6,0],[0,0,0]), cube(g,'monte',[-18,2,-11],[36,6,22],pano,[0,-10,3],[0,2,0]), cube(g,'dobra',[-13,7,-8],[24,5,15],pano,[0,16,-5],[0,7,0]), cube(g,'ponta',[14,1,-6],[18,4,12],pano,[0,-24,-6],[14,1,0])); });
+
+// Elevador: moldura de 3 x 4 m e as quatro cordas até o gancho, 3 m acima. O jogo põe o
+// tablado, o cabo e a viga.
+await prop('cabine', (g,cs) => { const borda=(f,x,y,w,h)=>(Math.floor((f==='up'&&h>w?y:x)/4)%2?P.amarelo:P.vermelho), corda=(f,x,y)=>y%3===2?mul(P.corda,.7):P.corda;
+  cs.push(cube(g,'aba_n',[-24,-5,-33],[48,5.6,2],borda), cube(g,'aba_s',[-24,-5,31],[48,5.6,2],borda), cube(g,'aba_l',[-25,-5,-32],[2,5.6,64],borda), cube(g,'aba_o',[23,-5,-32],[2,5.6,64],borda));
+  const alto=48, lado=Math.hypot(23,31), giro=Math.atan2(23,31)*180/Math.PI, tomba=Math.atan2(lado,alto)*180/Math.PI, longo=Math.hypot(lado,alto);
+  for(const y of [giro,-giro,180-giro,180+giro]) cs.push(cube(g,'corda'+Math.round(y),[-.6,alto-longo,-.6],[1.2,longo,1.2],corda,[-tomba,y,0],[0,alto,0]));
+  cs.push(cube(g,'gancho',[-2,alto-1,-2],[4,5,4],()=>P.metal)); });
+
+// Roda por onde o cabo passa.
+await prop('roldana', (g,cs) => { const aro=(f,x,y,w,h)=>f==='up'||f==='down'?P.madeira2:Math.hypot(x-w/2+.5,y-h/2+.5)<2?P.amarelo:P.vermelho; cs.push(cube(g,'roda_a',[-7,-5,-2],[14,10,4],aro), cube(g,'roda_b',[-5,-7,-1.9],[10,14,3.8],aro), cube(g,'eixo',[-1.5,-1.5,-4],[3,3,8],()=>P.metal)); });
+
+// Cenário de Gramado.
+const CHOCO='#6B3A24', CHOCO2='#4A2618', CHOCO3='#8F5636';
+await prop('araucaria', (g,cs) => { const casca=(f,x,y,w,h)=>y%5===4?'#4A2C28':(x+y)%7===0?'#8F5630':'#6E4430', folha=(f,x,y,w,h)=>f==='down'?'#1C4A38':(x+y)%3===0?'#3C8560':'#2A6A4C';
+  octagon(cs,g,'tronco',3.6,0,70,casca);
+  for(const [n,y,r,k] of [['a',52,26,-20],['b',62,30,-14],['c',71,22,-24]]) for(let i=0;i<8;i++) { const t=i*45+(n==='b'?22:0); cs.push(cube(g,'galho'+n+i,[-1.2,y,-r],[2.4,1.6,r],()=>'#6E4430',[k,t,0],[0,y,0]), cube(g,'tufo'+n+i,[-5,y-1,-r-6],[10,6,10],folha,[k,t,0],[0,y,0])); }
+  octagon(cs,g,'ponta',7,72,6,folha); });
+
+await prop('chale', (g,cs) => { const viga='#5B3422', parede=(f,x,y,w,h)=>f==='up'||f==='down'?viga:x<2||x>=w-2||y>=h-2||y<2||Math.abs(x-y*w/h)<1.2||x===(w>>1)?viga:P.creme, telha=(f,x,y,w,h)=>f==='down'?mul('#A8452E',.55):(y%5===4||(x+(y/5|0)*4)%8===0)?'#8A3524':'#C2563A';
+  cs.push(cube(g,'pe',[-29,0,-21],[58,5,42],shade('#8B8594')), cube(g,'casa',[-27,5,-19],[54,24,38],parede), cube(g,'porta',[-6,5,18.6],[12,19,1.4],(f,x,y,w,h)=>x<1||x>=w-1||y<1?P.amarelo:y===10&&x===w-3?P.amarelo:P.verde));
+  for(const x of [-20,12]) cs.push(cube(g,'janela'+x,[x,13,18.6],[9,9,1.2],(f,x,y,w,h)=>x<1||y<1||x>=w-1||y>=h-1||x===(w>>1)?P.creme:'#FFD98A'), cube(g,'flor'+x,[x-1,10,19],[11,3,3.4],(f,x,y)=>(x*3+y)%4===0?P.rosa:(x+y)%3===0?P.creme:P.verde));
+  for(let i=0;i<6;i++) cs.push(cube(g,'sotao'+i,[-26+i*.01,29+i*6,-18+i*3],[52,6,36-i*6],parede));
+  cs.push(cube(g,'telhado_s',[-31,65,0],[62,3.4,47],telha,[61,0,0],[0,66,0]), cube(g,'telhado_n',[-31,65,-47],[62,3.4,47],telha,[-61,0,0],[0,66,0]), cube(g,'cumeeira',[-32,64,-2.5],[64,5,5],()=>viga), cube(g,'chamine',[12,50,-16],[8,24,8],(f,x,y)=>y<3?P.creme:(y%4===0||(x+(y>>2)*3)%6===0)?'#7E3B2C':'#A8452E')); });
+
+await prop('hortensia', (g,cs) => { const flor=c=>(f,x,y,w,h)=>f==='down'?mul(c,.55):(x+y*2)%4===0?mul(c,1.25):(x+y)%5===0?mul(c,.8):c; octagon(cs,g,'folhas',11,0,8,(f,x,y)=>(x+y)%4===0?'#68A854':'#2F6B4A');
+  for(const [i,x,y,z,c] of [[0,-7,7,4,'#6F7BD9'],[1,3,8,6,'#8C6FD0'],[2,7,7,-4,'#6F9BE0'],[3,-4,9,-6,'#9A7BDC'],[4,0,11,0,'#7F8CE6']]) cs.push(cube(g,'flor'+i,[x-4,y-3,z-4],[8,7,8],flor(c),[0,20*i,0])); });
+
+await prop('poste', (g,cs) => { octagon(cs,g,'pe',3.6,0,4,()=>P.tinta); cs.push(cube(g,'haste',[-1,4,-1],[2,36,2],()=>P.verde), cube(g,'braco',[-8,38,-.8],[16,1.6,1.6],()=>P.verde));
+  for(const x of [-8,8]) cs.push(cube(g,'luz'+x,[x-2.6,31,-2.6],[5.2,6.4,5.2],(f,x,y,w,h)=>y===0||y===h-1?P.tinta:'#FFE08A')); octagon(cs,g,'cesto',4.6,25,4,(f,x,y)=>(x+y)%3===0?P.rosa:(x+y)%3===1?P.creme:P.verde); });
+
+// Coelho de chocolate do tamanho de uma pessoa e meia, com laço.
+await prop('coelho', (g,cs) => { const c=(f,x,y,w,h)=>f==='down'?CHOCO2:f==='up'?CHOCO3:x===1&&y>1&&y<h-2?CHOCO3:x>=w-2?CHOCO2:CHOCO;
+  octagon(cs,g,'base',15,0,4,(f,x,y)=>(x>>2)%2?P.amarelo:'#C98A2C'); octagon(cs,g,'corpo',12,4,17,c); octagon(cs,g,'laco',10.4,21,4,()=>P.vermelho); octagon(cs,g,'cabeca',9.4,25,13,c);
+  for(const x of [-6.4,2]) cs.push(cube(g,'orelha'+x,[x,37,-1.5],[4.4,17,3],(f,i,j,w,h)=>f==='south'&&i>0&&i<w-1&&j>1&&j<h-2?P.rosa:c(f,i,j,w,h),[0,0,x<0?8:-8],[x+2,37,0]), cube(g,'pata'+x,[x-2,4,9],[8,5,7],c));
+  cs.push(cube(g,'no',[-4,20.6,9.4],[8,5,3],()=>P.vermelho2), cube(g,'olho_l',[-5,32,8.7],[2.4,3,1.4],()=>P.tinta), cube(g,'olho_r',[2.6,32,8.7],[2.4,3,1.4],()=>P.tinta), cube(g,'nariz',[-1.4,29,9],[2.8,2,1.6],()=>P.rosa), cube(g,'mordida',[4,50,-2],[5,6,4],()=>CHOCO3,[0,0,20])); });
+
+// Panela de fondue, com morango no espeto.
+await prop('fondue', (g,cs) => { octagon(cs,g,'pe',7,0,5,()=>P.tinta); octagon(cs,g,'fogo',4,5,4,(f,x,y)=>y%2?P.amarelo:'#E8742C'); octagon(cs,g,'panela',14,9,12,(f,x,y,w,h)=>f==='up'?CHOCO:y<2?P.creme:y>h-3?P.vermelho2:P.vermelho); octagon(cs,g,'creme',12,20.4,1.4,(f,x,y)=>(x*2+y)%9===0?CHOCO3:CHOCO);
+  cs.push(cube(g,'cabo',[14,13,-2],[14,4,4],shade(P.madeira2)), cube(g,'gota',[-6,12,13.4],[5,9,1.4],()=>CHOCO), cube(g,'espeto',[-3,20,-2],[1,24,1],()=>P.metal,[14,0,24],[-3,20,-2]), cube(g,'morango',[-5.4,36,-4.4],[6,7,6],(f,x,y)=>y<2?P.verde:(x+y*2)%5===0?P.amarelo:P.vermelho,[14,0,24],[-3,20,-2])); });
+
+// Pedalinho de cisne do Lago Negro.
+await prop('cisne', (g,cs) => { const b=shade(P.creme); cs.push(cube(g,'casco',[-20,-3,-10],[40,11,20],(f,x,y,w,h)=>y>=h-3?P.azul:b(f,x,y,w,h)), cube(g,'rabo',[-27,4,-5],[9,9,10],b,[0,0,-24]), cube(g,'peito',[18,0,-6],[7,12,12],b), cube(g,'pescoco',[19,10,-2.5],[5,22,5],b,[0,0,8],[21,10,0]), cube(g,'cabeca',[14,31,-3.5],[11,7,7],(f,x,y,w)=>(f==='north'||f==='south')&&y===2&&(x===6||x===4)?P.tinta:P.creme), cube(g,'bico',[24,31,-1.8],[7,3,3.6],()=>'#E8742C'), cube(g,'banco',[-12,8,-7],[14,2,14],()=>P.vermelho), cube(g,'asa_n',[-14,6,-12],[24,9,3],b), cube(g,'asa_s',[-14,6,9],[24,9,3],b)); });
+
+// O cordão de luzes, embolado.
+await prop('luzes', (g,cs) => { const CORES=[P.vermelho,P.amarelo,'#4FB477',P.azul,'#FFE9A8']; for(let i=0;i<9;i++) { const a=i*40, r=i%2?15:10; cs.push(cube(g,'fio'+i,[-9,2+i,-.7],[18,1.4,1.4],()=>P.tinta,[i%3*9-9,a,i%2?14:-14],[0,2+i,0])); const x=Math.cos(a*Math.PI/180)*r, z=Math.sin(a*Math.PI/180)*r; cs.push(cube(g,'lampada'+i,[x-2.4,1.4+i,z-2.4],[4.8,5.4,4.8],(f,u,v,w,h)=>v===0?P.tinta:u===1&&v===2?P.creme:CORES[i%5],[0,a,0])); } });

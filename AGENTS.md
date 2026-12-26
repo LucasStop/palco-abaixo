@@ -38,7 +38,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 - Commitar `project.godot`, `.tscn`, `.tres`, `.import` e `.uid`; nunca `.godot/`. Rodar `godot --headless --path . --import` depois de clonar.
 - Addon roda código no editor: ler antes de instalar e registrar versão no ADR.
 - `export_presets.cfg` vai para o git sem credencial; senha de assinatura fica fora.
-- Toda passagem obrigatória declara peso mínimo, máximo e solto em `data/`; fase nova entra em `LevelData.CITIES` e só com `rotas_test.gd` e `percurso_test.gd` verdes.
+- Toda passagem obrigatória declara peso mínimo, máximo e solto em `data/`; fase nova entra em `LevelData.CITIES` e só com `rotas_test.gd`, `percurso_test.gd` e o teste da cidade (`Matches.lost`) verdes.
 - Quem hospeda decide peso, objetos, vidas e fim de fase. O convidado envia pedido, nunca resultado.
 - Ângulo em graus nos dados e nos documentos, radiano só na chamada da engine.
 
