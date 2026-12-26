@@ -121,6 +121,8 @@ func show_boss(turned: int, part: float) -> void:
 	var key: String = "BOSS_HOLD" if part > 0.0 else "BOSS_GATHER"
 	if _boss_text.key != key:
 		_boss_text.show_text(key)
+	# Vencida, ela não pede mais nada.
+	_boss_text.visible = turned < BOSS_TURNS
 	_boss_bar.visible = part > 0.0
 	_boss_bar.value = part
 
@@ -133,6 +135,8 @@ func _process(delta: float) -> void:
 	_show_team(stage)
 	_place_signs(arena)
 	_place_pins(arena)
+	if arena.is_boss_time():
+		show_boss(stage.boss.turned, stage.boss.part())
 	var mine: Player = _mine()
 	if mine != null:
 		_show_me(stage, mine.walker)
@@ -238,22 +242,37 @@ func _is_near_thing(stage: Stage, walker: Walker) -> bool:
 func _place_signs(arena: Arena) -> void:
 	var to_here: Transform2D = get_global_transform_with_canvas().affine_inverse()
 	for index: int in arena.stage.pieces.size():
-		var data: SolidData = arena.stage.pieces[index].data
-		if data.kind != SolidData.Kind.PLATE:
+		var piece: Piece = arena.stage.pieces[index]
+		var data: SolidData = piece.data
+		var is_asked: bool = (
+			arena.is_boss_time()
+			and not arena.stage.boss.is_down()
+			and piece == arena.stage.boss.asked()
+		)
+		if data.kind != SolidData.Kind.PLATE and data.kind != SolidData.Kind.RIM:
 			continue
 		var on: int = arena.stage.load_on(index)
-		if on == 0:
+		# A borda que a churrasqueira pede fica marcada mesmo vazia.
+		if (on == 0 or data.kind == SolidData.Kind.RIM) and not is_asked:
 			if signs.has(index):
 				signs[index].queue_free()
 				signs.erase(index)
 			continue
 		if not signs.has(index):
 			signs[index] = _new_sign()
-		_write_sign(signs[index], on, data.need, arena.stage.pieces[index].value > 0.0)
+		if is_asked:
+			var need: int = arena.stage.boss.weight()
+			_write_sign(signs[index], on, need, on >= need, "SIGN_HOLD")
+		else:
+			_write_sign(signs[index], on, data.need, piece.value > 0.0, "SIGN_OPEN")
 		var spot: Vector2 = ui.main.view.on_screen(data.top + Vector3.UP * SIGN_LIFT)
 		var box: Vector2 = signs[index].get_combined_minimum_size()
 		signs[index].size = box
 		signs[index].position = to_here * spot - Vector2(box.x / 2.0, box.y)
+		# De longe, a placa da borda pedida para no canto da tela e diz para onde ir.
+		if is_asked:
+			var edge: Vector2 = Vector2(PIN_EDGE, PIN_EDGE)
+			signs[index].position = signs[index].position.clamp(edge, size - box - edge)
 
 
 ## Placa em cima de cada lugar apontado. Fora da tela, ela para na borda.
@@ -305,12 +324,12 @@ func _new_sign() -> PanelContainer:
 	return made
 
 
-func _write_sign(box: PanelContainer, on: int, need: int, is_open: bool) -> void:
+func _write_sign(box: PanelContainer, on: int, need: int, is_ok: bool, done: String) -> void:
 	var line: Node = box.get_child(0)
-	box.theme_type_variation = &"SignOk" if is_open else &"Sign"
-	(line.get_child(0) as PixelIcon).texture = _icon("ok" if is_open else "peso")
+	box.theme_type_variation = &"SignOk" if is_ok else &"Sign"
+	(line.get_child(0) as PixelIcon).texture = _icon("ok" if is_ok else "peso")
 	_write(line.get_child(1), "SIGN_COUNT", [on, need])
-	_write(line.get_child(2), "SIGN_OPEN" if is_open else "SIGN_MISSING", [need - on])
+	_write(line.get_child(2), done if is_ok else "SIGN_MISSING", [need - on])
 
 
 func _toggle(id: StringName, on: bool, kind: Notice.Kind, key: String, args: Array = []) -> void:

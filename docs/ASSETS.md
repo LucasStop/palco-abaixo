@@ -34,9 +34,9 @@ Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-
 | A12 | Gramado | cenário | lançamento | no jogo |
 | A13 | Bento Gonçalves | cenário | lançamento | no jogo |
 | A14 | São Miguel das Missões | cenário | lançamento | no jogo |
-| A15 | Porto Alegre | cenário | lançamento | a fazer |
-| A16 | Churrasqueira gigante | chefe | lançamento | a fazer |
-| A17 | Cenas da história | ilustração | lançamento | no jogo, menos Porto Alegre |
+| A15 | Porto Alegre | cenário | lançamento | no jogo |
+| A16 | Churrasqueira gigante | chefe | lançamento | no jogo |
+| A17 | Cenas da história | ilustração | lançamento | no jogo |
 
 ## Origem e licença
 
@@ -62,7 +62,7 @@ Quarenta e três arquivos WAV, 48 kHz, mono, 16 bits. `python3 art/audio/generat
 
 As gravações por trás de cada som estão nos `CREDITS.md` instalados com o Earshot (`earshot/data/`), todas CC0. O que não aparece lá é sintetizado pelo programa.
 
-Ninguém ouviu nem aprovou ainda, e o jogo ainda não toca nenhum: só o volume, o pico e a duração foram medidos.
+O jogo toca todos. Ninguém ouviu nem aprovou ainda: só o volume, o pico e a duração foram medidos.
 
 ### Música
-Sete faixas que se repetem: menu, uma por cidade e o chefe. A sanfona foi pedida em todas. Ninguém ouviu nem aprovou ainda, e o jogo ainda não as toca.
+Sete faixas que se repetem: menu, uma por cidade e o chefe. A sanfona foi pedida em todas. O jogo toca todas. Ninguém ouviu nem aprovou ainda.

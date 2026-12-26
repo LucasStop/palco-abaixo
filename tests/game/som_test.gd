@@ -18,14 +18,14 @@ func test_every_sound_asked_for_exists() -> void:
 	var asked: Array[StringName] = [&"fall", &"splash", &"throw", &"grab", &"piece", &"flag"]
 	asked.append_array([&"danger", &"life_lost", &"goal", &"latch", &"lift_loop", &"lift_stop"])
 	asked.append_array([&"creak_loop", &"glide_loop", &"slide_loop", &"sack_drop"])
-	asked.append_array([&"power_on", &"power_off"])
+	asked.append_array([&"power_on", &"power_off", &"grill_tip", &"skewer_loop", &"crown"])
 	asked.append_array(LevelEffects.PUFFS.keys())
 	for who: String in LevelEffects.STEPS:
 		for index: int in 3:
 			asked.append(&"step_%s_%d" % [who, index + 1])
 	for sound: StringName in asked:
 		assert_bool(ResourceLoader.exists(LevelEffects.DIR % sound)).is_true()
-	for city: StringName in LevelData.CITIES + [&"menu"]:
+	for city: StringName in LevelData.CITIES + [&"menu", &"boss"]:
 		assert_bool(ResourceLoader.exists(Music.PATH % city)).is_true()
 
 
@@ -101,13 +101,37 @@ func test_falling_sounds_once() -> void:
 	assert_array(captions).contains(["CAP_FALL"])
 
 
-func _open(crew: Array[int]) -> void:
+func test_grill_creaks_tips_and_sounds_once() -> void:
+	_open([Balance.Who.MASON], "porto_alegre")
+	_run(2)
+	var boss: Boss = arena.stage.boss
+	arena.stage.place(arena.stage.walkers[0], boss.asked().data.top)
+	_run(10)
+	assert_array(_heard()).contains([&"skewer_loop"])
+	assert_array(captions).contains(["CAP_GRILL"])
+	assert_int(_heard().count(&"grill_tip")).is_equal(0)
+	_run(60)
+	assert_int(boss.turned).is_equal(1)
+	assert_int(_heard().count(&"grill_tip")).is_equal(1)
+	assert_int(captions.count("CAP_GRILL_TIP")).is_equal(1)
+
+
+func test_the_crown_sounds_when_the_level_begins() -> void:
+	_open([Balance.Who.VENDOR], "gray", [1])
+	assert_array(_heard()).is_equal([&"crown"])
+	_open([Balance.Who.VENDOR])
+	assert_array(_heard()).is_empty()
+
+
+func _open(crew: Array[int], level: String = "gray", crowned: PackedInt32Array = []) -> void:
 	if arena != null and is_instance_valid(arena):
 		arena.free()
 	var by_id: Dictionary[int, int] = {}
 	for who: int in crew:
 		by_id[by_id.size() + 1] = who
-	arena = auto_free(Arena.new(load("res://data/gray.tres"), Balance.Difficulty.MEDIUM, by_id))
+	arena = auto_free(
+		Arena.new(load("res://data/%s.tres" % level), Balance.Difficulty.MEDIUM, by_id, crowned)
+	)
 	add_child(arena)
 	captions.clear()
 	arena.effects.noted.connect(func(key: String) -> void: captions.append(key))

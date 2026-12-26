@@ -40,6 +40,8 @@ func sample(arena: Arena, delta: float) -> void:
 		var along: float = stage.balance.walk_speed
 		if walker.on != Body.AIR and stage.pieces[walker.on].data.kind == SolidData.Kind.SEESAW:
 			along += absf(stage.balance.slide_at(stage.pieces[walker.on].value))
+		elif walker.on != Body.AIR and stage.pieces[walker.on].data.kind == SolidData.Kind.SPIT:
+			along += absf(stage.pieces[walker.on].value)
 		var limit: Vector2 = Vector2(maxf(along, walker.drift.length()), RISE)
 		limit.y = maxf(limit.y, absf(walker.rise) + 1.0)
 		track(

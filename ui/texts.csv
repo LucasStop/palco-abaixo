@@ -171,6 +171,7 @@ TIP_GRAB,agarra. Aperte de novo para arremessar.
 SIGN_COUNT,{0} de {1}
 SIGN_OPEN,Abriu
 SIGN_MISSING,Falta {0}
+SIGN_HOLD,Segurem
 BOSS_NAME,Churrasqueira
 BOSS_GATHER,Juntem peso num lado da grelha.
 BOSS_HOLD,Segurem o peso: a grelha está virando!
@@ -267,3 +268,5 @@ CAP_SNAP,tábua quebrando
 CAP_GATE,passagem abrindo
 CAP_PIECE,pedaço da festa encontrado
 CAP_FALL,alguém caiu
+CAP_GRILL,grelha rangendo
+CAP_GRILL_TIP,grelha virando

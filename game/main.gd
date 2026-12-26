@@ -646,6 +646,8 @@ func _process(delta: float) -> void:
 	if arena == null:
 		return
 	_watch_end(delta)
+	if arena.is_boss_time() and arena.stage.result == Stage.Result.NONE:
+		music.change(&"boss")
 	var target: Vector3 = _focus()
 	_aim = _aim.lerp(target, 1.0 - exp(-8.0 * delta)) if _aim.is_finite() else target
 	view.look_at_point(_aim)
@@ -656,6 +658,9 @@ func _focus() -> Vector3:
 	var mine: Player = arena.player_with(multiplayer.get_unique_id())
 	if mine == null:
 		return _aim if _aim.is_finite() else arena.stage.level.start
+	# Em cima da churrasqueira as duas bordas cabem na tela, porque a pedida se alterna.
+	if arena.is_boss_time() and mine.position.x > arena.stage.boss.rims[0].data.top.x - 1.0:
+		return arena.stage.boss.middle() + Vector3(0, 1.4, 0)
 	return mine.position + Vector3(2, 0.5, 0)
 
 

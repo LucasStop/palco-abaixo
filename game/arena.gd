@@ -13,6 +13,8 @@ const GRAYS: Dictionary[SolidData.Kind, float] = {
 	SolidData.Kind.PLATE: 0.95,
 	SolidData.Kind.GATE: 0.22,
 	SolidData.Kind.PLANK: 0.86,
+	SolidData.Kind.RIM: 0.5,
+	SolidData.Kind.SPIT: 0.74,
 }
 
 ## Na ordem de `Balance.Thing`.
@@ -83,15 +85,21 @@ var things: Array:
 		for index: int in values.size():
 			stage.props[index].unpack(values[index])
 
-## Vidas, resultado e pedaços, para todos verem o mesmo.
+## Vidas, resultado, pedaços e o chefe, para todos verem o mesmo.
 var standing: Array:
 	get:
 		# Cópia: o netfox compara com o que guardou, e a lista muda no lugar.
-		return [stage.lives, stage.result, stage.taken.duplicate()]
+		var values: Array = [stage.lives, stage.result, stage.taken.duplicate()]
+		if stage.boss != null:
+			values.append_array([stage.boss.turned, stage.boss.held])
+		return values
 	set(values):
 		stage.lives = values[0]
 		stage.result = values[1]
 		stage.taken = values[2]
+		if stage.boss != null:
+			stage.boss.turned = values[3]
+			stage.boss.held = values[4]
 
 var _blocks: Array[Node3D] = []
 ## Cabo de cada elevador, pelo índice da peça.
@@ -107,6 +115,8 @@ var _noted_tick: int = 0
 var _shards: Array[Node3D] = []
 var _cloths: Array[Node3D] = []
 var _look: CityLook
+## Nula sem chefe ou sem `CityLook`.
+var _grill: Grill
 ## Quem começou esta fase.
 var _crew: Array[int] = []
 
@@ -124,6 +134,9 @@ func _init(
 	_look = CityLook.of(level)
 	if _look != null:
 		add_child(Scenery.new(_look))
+	if _look != null and stage.boss != null:
+		_grill = Grill.new(stage.boss)
+		add_child(_grill)
 	for piece: Piece in stage.pieces:
 		_add_block(piece)
 	_add_goal()
@@ -221,6 +234,11 @@ func reached_flag() -> int:
 	for walker: Walker in stage.walkers:
 		reached = maxi(reached, walker.flag)
 	return reached
+
+
+## A turma chegou à churrasqueira, que fica depois da última bandeira.
+func is_boss_time() -> bool:
+	return stage.boss != null and reached_flag() == stage.level.flags.size() - 1
 
 
 func has_sea() -> bool:
@@ -341,6 +359,8 @@ func _add_block(piece: Piece) -> void:
 		_dress_seesaw(block, data)
 	elif data.kind == SolidData.Kind.PLANK:
 		_dress_plank(block, data.size)
+	elif data.kind == SolidData.Kind.SPIT:
+		block.add_child(_grill.spit(piece))
 	else:
 		block.add_child(Scenery.block(data.size, _look.paints.get(data.id, _look.paint)))
 
@@ -452,6 +472,12 @@ func _add_goal() -> void:
 		Models.spawn(post, preload("res://assets/models/mastro.glb"))
 		_cloths.append(post.find_child("pano", true, false))
 		_put(post, flag)
+	for shard: Vector3 in stage.level.shards:
+		var piece: Node3D = Scenery.still(&"pedaco")
+		_shards.append(piece)
+		_put(piece, shard + Vector3.UP * 0.2)
+	if stage.boss != null:
+		return
 	var ring: CylinderMesh = CylinderMesh.new()
 	ring.top_radius = stage.level.goal_radius
 	ring.bottom_radius = stage.level.goal_radius
@@ -461,10 +487,6 @@ func _add_goal() -> void:
 	spot.material_override = Models.flat_paint(Color("#F9B233"))
 	_put(spot, stage.level.goal + Vector3.UP * 0.02)
 	_put(Scenery.still(&"chegada"), stage.level.goal)
-	for shard: Vector3 in stage.level.shards:
-		var piece: Node3D = Scenery.still(&"pedaco")
-		_shards.append(piece)
-		_put(piece, shard + Vector3.UP * 0.2)
 
 
 func _put(node: Node3D, at: Vector3) -> void:

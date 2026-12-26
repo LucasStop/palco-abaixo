@@ -24,6 +24,10 @@ func _init() -> void:
 	_paint("vagao", _wagon)
 	_paint("parreiral", _vineyard)
 	_paint("rachada", _cracked)
+	_paint("basalto", _slab)
+	_paint("cais", _quay)
+	_paint("brasa", _ember)
+	_paint("aco", _steel)
 	quit()
 
 
@@ -166,3 +170,40 @@ func _cracked(x: int, y: int) -> Color:
 	if y % 16 == 15 or (x == 16 and y > 15):
 		return Color("#8F6A4A")
 	return Color("#D3B083") if _chance(x / 5, y, 15) > 0.8 else Color("#E3C79C")
+
+
+## Laje de basalto das calçadas de Porto Alegre: pedras de tamanhos diferentes.
+func _slab(x: int, y: int) -> Color:
+	var row: int = y / 8
+	var wide: int = [16, 11, 8, 13][row % 4]
+	var at: int = x + row * 5
+	if y % 8 == 7 or posmod(at, SIDE) % wide == wide - 1:
+		return Color("#6E6A78")
+	var stone: float = _chance(posmod(at, SIDE) / wide, row, 16)
+	return (
+		Color("#A9A7B3") if stone > 0.6 else (Color("#9A98A6") if stone > 0.3 else Color("#B7B4BD"))
+	)
+
+
+## Muro do cais: blocos grandes, com limo perto da água.
+func _quay(x: int, y: int) -> Color:
+	var row: int = y / 16
+	if y % 16 == 15 or (x + row * 8) % 16 == 15:
+		return Color("#7C6A66")
+	if _chance(x / 2, y, 17) > 0.95:
+		return Color("#6F8A66")
+	return Color("#C4AE98") if y % 16 == 0 else Color("#B39C88")
+
+
+## Carvão em brasa.
+func _ember(x: int, y: int) -> Color:
+	var lump: Vector2i = Vector2i((x + y / 6 % 2 * 3) / 6, y / 6)
+	var hot: float = _chance(lump.x, lump.y, 18)
+	if (x + y / 6 % 2 * 3) % 6 == 5 or y % 6 == 5:
+		return Color("#F9B233") if hot > 0.4 else Color("#E8742C")
+	return Color("#D7263D") if hot > 0.75 else (Color("#5E2A2C") if hot > 0.4 else Color("#3A2A33"))
+
+
+## Barras de aço vistas de cima.
+func _steel(x: int, _y: int) -> Color:
+	return [Color("#4A4452"), Color("#C9CED6"), Color("#A9AEBA"), Color("#7C7A8A")][x % 8 / 2]

@@ -1,9 +1,10 @@
 class_name SolidData
 extends Resource
 
-## Uma caixa da fase: chão fixo ou peça que reage ao peso. A fase corre em +x.
+## Uma caixa da fase: chão fixo ou peça que reage ao peso. A fase corre em +x. `RIM` é a
+## borda da grelha do chefe, e `SPIT`, o espeto que gira e arrasta quem pisa nele.
 
-enum Kind { FIXED, BUOY, LIFT, SEESAW, PLATE, GATE, PLANK }
+enum Kind { FIXED, BUOY, LIFT, SEESAW, PLATE, GATE, PLANK, RIM, SPIT }
 
 @export var id: StringName
 @export var kind: Kind

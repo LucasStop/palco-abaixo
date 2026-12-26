@@ -33,12 +33,19 @@ func think() -> void:
 		jump = _tap()
 		return
 	var at: Vector3 = stage.world_of(walker)
-	if walker.on == Body.AIR:
+	if walker.on != Body.AIR:
+		var here: int = stage.level.path.find(stage.pieces[walker.on].data.id)
+		if here != -1:
+			_reached = here
+	if stage.boss != null and _reached >= _yard():
+		_fight(at)
+	elif walker.on == Body.AIR:
 		move = _toward(at, _next_top())
-		return
-	var here: int = stage.level.path.find(stage.pieces[walker.on].data.id)
-	if here != -1:
-		_reached = here
+	else:
+		_follow_path(at)
+
+
+func _follow_path(at: Vector3) -> void:
 	var gate: Piece = _closed_gate(at)
 	if gate != null:
 		var latch: SolidData = stage.level.solid(gate.data.link)
@@ -67,6 +74,38 @@ func think() -> void:
 		move = Vector2.ZERO
 		return
 	jump = at_edge or _wall_ahead(at)
+
+
+## A peça do caminho logo antes da borda de perto da grelha.
+func _yard() -> int:
+	for index: int in stage.level.path.size():
+		if stage.level.solid(stage.level.path[index]).kind == SolidData.Kind.RIM:
+			return index - 1
+	return -1
+
+
+## Todos vão para a borda pedida, sem fila: no espeto não dá para esperar. Quem está
+## sozinho e não tem peso para virar a grelha leva um objeto.
+func _fight(at: Vector3) -> void:
+	var total: int = 0
+	for mate: Walker in stage.walkers:
+		total += stage.weight_of(mate)
+	var need: int = stage.balance.boss_need[stage.difficulty]
+	var is_light: bool = total * stage.balance.boss_arm < need
+	if _reached == _yard() and is_light and walker.on != Body.AIR and walker.order == 0:
+		var thing: Prop = _loose_near(_next_top())
+		if thing != null:
+			move = _toward(at, thing.pos)
+			act = at.distance_to(thing.pos) < 1.0 and _tap()
+		return
+	var goal: int = stage.level.path.find(stage.boss.asked().data.id)
+	var way: int = signi(goal - _reached)
+	var next: SolidData = stage.level.solid(stage.level.path[_reached + way])
+	move = _toward(at, next.top)
+	if way == 0 or walker.on == Body.AIR:
+		return
+	var here: SolidData = stage.level.solid(stage.level.path[_reached])
+	jump = (at.x - here.top.x) * way > here.size.x / 2.0 - 0.35 or (way > 0 and _wall_ahead(at))
 
 
 ## Um passo sim, outro não: o que vale é o toque.

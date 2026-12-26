@@ -1,0 +1,476 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://core/level_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/solid_data.gd" id="2"]
+[ext_resource type="Script" path="res://core/passage_data.gd" id="3"]
+
+[sub_resource type="Resource" id="quay"]
+script = ExtResource("2")
+id = &"quay"
+kind = 0
+top = Vector3(1, 0, 0)
+size = Vector3(18, 4, 8)
+
+[sub_resource type="Resource" id="buoy_1"]
+script = ExtResource("2")
+id = &"buoy_1"
+kind = 1
+top = Vector3(12, 0, 0)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="deck_1"]
+script = ExtResource("2")
+id = &"deck_1"
+kind = 0
+top = Vector3(19, 0, 0)
+size = Vector3(10, 4, 6)
+
+[sub_resource type="Resource" id="latch_1"]
+script = ExtResource("2")
+id = &"latch_1"
+kind = 4
+top = Vector3(18.5, 0.1, 0)
+size = Vector3(1.6, 0.1, 1.6)
+need = 3
+
+[sub_resource type="Resource" id="gate_1"]
+script = ExtResource("2")
+id = &"gate_1"
+kind = 5
+top = Vector3(21.5, 3, 0)
+size = Vector3(0.6, 3, 5.96)
+link = &"latch_1"
+
+[sub_resource type="Resource" id="plank_1"]
+script = ExtResource("2")
+id = &"plank_1"
+kind = 6
+top = Vector3(26.5, 0, 0)
+size = Vector3(4, 0.3, 4)
+
+[sub_resource type="Resource" id="deck_2"]
+script = ExtResource("2")
+id = &"deck_2"
+kind = 0
+top = Vector3(33, 0, 0)
+size = Vector3(8, 4, 6)
+
+[sub_resource type="Resource" id="lift_1"]
+script = ExtResource("2")
+id = &"lift_1"
+kind = 2
+top = Vector3(40.5, 1.2, 0)
+size = Vector3(3, 0.4, 4)
+link = &"lift_1_far"
+
+[sub_resource type="Resource" id="lift_1_far"]
+script = ExtResource("2")
+id = &"lift_1_far"
+kind = 2
+top = Vector3(40.5, 1.2, -6)
+size = Vector3(3, 0.4, 4)
+link = &"lift_1"
+
+[sub_resource type="Resource" id="deck_3"]
+script = ExtResource("2")
+id = &"deck_3"
+kind = 0
+top = Vector3(47.5, 1.2, 0)
+size = Vector3(7, 5.2, 6)
+
+[sub_resource type="Resource" id="car_1"]
+script = ExtResource("2")
+id = &"car_1"
+kind = 3
+top = Vector3(56, 1.2, 0)
+size = Vector3(6, 0.3, 4)
+
+[sub_resource type="Resource" id="deck_4"]
+script = ExtResource("2")
+id = &"deck_4"
+kind = 0
+top = Vector3(65, 1.2, 0)
+size = Vector3(8, 5.2, 6)
+
+[sub_resource type="Resource" id="plank_2"]
+script = ExtResource("2")
+id = &"plank_2"
+kind = 6
+top = Vector3(71.5, 0.6, 0)
+size = Vector3(4, 0.3, 4)
+
+[sub_resource type="Resource" id="deck_5"]
+script = ExtResource("2")
+id = &"deck_5"
+kind = 0
+top = Vector3(80.5, 0, 0)
+size = Vector3(13, 4, 6)
+
+[sub_resource type="Resource" id="latch_2"]
+script = ExtResource("2")
+id = &"latch_2"
+kind = 4
+top = Vector3(82, 0.1, 0)
+size = Vector3(1.6, 0.1, 1.6)
+need = 4
+
+[sub_resource type="Resource" id="gate_2"]
+script = ExtResource("2")
+id = &"gate_2"
+kind = 5
+top = Vector3(84.5, 3, 0)
+size = Vector3(0.6, 3, 5.96)
+link = &"latch_2"
+
+[sub_resource type="Resource" id="buoy_2"]
+script = ExtResource("2")
+id = &"buoy_2"
+kind = 1
+top = Vector3(89, 0, 0)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="plank_3"]
+script = ExtResource("2")
+id = &"plank_3"
+kind = 6
+top = Vector3(93, 0, 0)
+size = Vector3(4, 0.3, 4)
+
+[sub_resource type="Resource" id="deck_6"]
+script = ExtResource("2")
+id = &"deck_6"
+kind = 0
+top = Vector3(98.75, 0, 0)
+size = Vector3(6.5, 4, 6)
+
+[sub_resource type="Resource" id="lift_2"]
+script = ExtResource("2")
+id = &"lift_2"
+kind = 2
+top = Vector3(105.5, 1.2, 0)
+size = Vector3(3, 0.4, 4)
+link = &"lift_2_far"
+
+[sub_resource type="Resource" id="lift_2_far"]
+script = ExtResource("2")
+id = &"lift_2_far"
+kind = 2
+top = Vector3(105.5, 1.2, -6)
+size = Vector3(3, 0.4, 4)
+link = &"lift_2"
+
+[sub_resource type="Resource" id="deck_7"]
+script = ExtResource("2")
+id = &"deck_7"
+kind = 0
+top = Vector3(112.5, 1.2, 0)
+size = Vector3(7, 5.2, 6)
+
+[sub_resource type="Resource" id="car_2"]
+script = ExtResource("2")
+id = &"car_2"
+kind = 3
+top = Vector3(121, 1.2, 0)
+size = Vector3(6, 0.3, 4)
+
+[sub_resource type="Resource" id="yard"]
+script = ExtResource("2")
+id = &"yard"
+kind = 0
+top = Vector3(131, 0.2, 0)
+size = Vector3(10, 4.2, 8)
+
+[sub_resource type="Resource" id="rim_near"]
+script = ExtResource("2")
+id = &"rim_near"
+kind = 7
+top = Vector3(137, 0.2, 0)
+size = Vector3(2, 0.5, 6)
+
+[sub_resource type="Resource" id="spit_1"]
+script = ExtResource("2")
+id = &"spit_1"
+kind = 8
+top = Vector3(139.8, 0.2, 0)
+size = Vector3(1.4, 0.5, 5)
+
+[sub_resource type="Resource" id="spit_2"]
+script = ExtResource("2")
+id = &"spit_2"
+kind = 8
+top = Vector3(142.2, 0.2, 0)
+size = Vector3(1.4, 0.5, 5)
+
+[sub_resource type="Resource" id="rim_far"]
+script = ExtResource("2")
+id = &"rim_far"
+kind = 7
+top = Vector3(145, 0.2, 0)
+size = Vector3(2, 0.5, 6)
+
+[sub_resource type="Resource" id="buoy_side"]
+script = ExtResource("2")
+id = &"buoy_side"
+kind = 1
+top = Vector3(3.5, 0, 6.4)
+size = Vector3(3, 3, 3)
+
+[sub_resource type="Resource" id="raft"]
+script = ExtResource("2")
+id = &"raft"
+kind = 0
+top = Vector3(7.1, 0.4, 6.5)
+size = Vector3(3, 4.4, 3)
+
+[sub_resource type="Resource" id="pit_1_lid"]
+script = ExtResource("2")
+id = &"pit_1_lid"
+kind = 6
+top = Vector3(31.5, 0, 5.5)
+size = Vector3(4, 0.3, 5)
+
+[sub_resource type="Resource" id="pit_1_floor"]
+script = ExtResource("2")
+id = &"pit_1_floor"
+kind = 0
+top = Vector3(31.5, -1.2, 5.5)
+size = Vector3(4, 2.8, 5)
+
+[sub_resource type="Resource" id="pit_1_left"]
+script = ExtResource("2")
+id = &"pit_1_left"
+kind = 0
+top = Vector3(29, 0, 5.5)
+size = Vector3(1, 4, 5)
+
+[sub_resource type="Resource" id="pit_1_right"]
+script = ExtResource("2")
+id = &"pit_1_right"
+kind = 0
+top = Vector3(34, 0, 5.5)
+size = Vector3(1, 4, 5)
+
+[sub_resource type="Resource" id="pit_1_front"]
+script = ExtResource("2")
+id = &"pit_1_front"
+kind = 0
+top = Vector3(31.5, 0, 8.4)
+size = Vector3(6, 4, 0.8)
+
+[sub_resource type="Resource" id="crate_1"]
+script = ExtResource("2")
+id = &"crate_1"
+kind = 0
+top = Vector3(63.5, 2.4, -4.8)
+size = Vector3(3, 6.4, 2.4)
+
+[sub_resource type="Resource" id="crate_2"]
+script = ExtResource("2")
+id = &"crate_2"
+kind = 0
+top = Vector3(68, 3.6, -4.8)
+size = Vector3(3, 7.6, 2.4)
+
+[sub_resource type="Resource" id="buoy_far"]
+script = ExtResource("2")
+id = &"buoy_far"
+kind = 1
+top = Vector3(98.5, 0, 6)
+size = Vector3(3, 3, 3)
+
+[sub_resource type="Resource" id="side_1"]
+script = ExtResource("2")
+id = &"side_1"
+kind = 6
+top = Vector3(102.7, 0, 7)
+size = Vector3(4, 0.3, 3)
+
+[sub_resource type="Resource" id="islet"]
+script = ExtResource("2")
+id = &"islet"
+kind = 0
+top = Vector3(106.9, 0.8, 7)
+size = Vector3(3, 4.8, 3)
+
+[sub_resource type="Resource" id="crate_3"]
+script = ExtResource("2")
+id = &"crate_3"
+kind = 0
+top = Vector3(128.5, 1.4, -5.6)
+size = Vector3(3, 5.4, 2.4)
+
+[sub_resource type="Resource" id="crate_4"]
+script = ExtResource("2")
+id = &"crate_4"
+kind = 0
+top = Vector3(133, 2.6, -5.6)
+size = Vector3(3, 6.6, 2.4)
+
+[sub_resource type="Resource" id="wall_quay"]
+script = ExtResource("2")
+id = &"wall_quay"
+kind = 0
+top = Vector3(4, 0.8, 0)
+size = Vector3(0.5, 0.8, 8)
+since = 0
+
+[sub_resource type="Resource" id="wall_deck_5"]
+script = ExtResource("2")
+id = &"wall_deck_5"
+kind = 0
+top = Vector3(76.5, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 0
+
+[sub_resource type="Resource" id="wall_yard"]
+script = ExtResource("2")
+id = &"wall_yard"
+kind = 0
+top = Vector3(131, 1, 0)
+size = Vector3(0.5, 0.8, 8)
+since = 0
+
+[sub_resource type="Resource" id="wall_deck_2"]
+script = ExtResource("2")
+id = &"wall_deck_2"
+kind = 0
+top = Vector3(33.5, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_deck_4"]
+script = ExtResource("2")
+id = &"wall_deck_4"
+kind = 0
+top = Vector3(65, 2, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_start"]
+script = ExtResource("2")
+id = &"wall_start"
+kind = 0
+top = Vector3(-1, 0.8, 0)
+size = Vector3(0.5, 0.8, 8)
+since = 2
+
+[sub_resource type="Resource" id="wall_deck_3"]
+script = ExtResource("2")
+id = &"wall_deck_3"
+kind = 0
+top = Vector3(47, 2, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
+[sub_resource type="Resource" id="wall_deck_6"]
+script = ExtResource("2")
+id = &"wall_deck_6"
+kind = 0
+top = Vector3(98, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
+[sub_resource type="Resource" id="wall_deck_7"]
+script = ExtResource("2")
+id = &"wall_deck_7"
+kind = 0
+top = Vector3(112, 2, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
+[sub_resource type="Resource" id="pass_buoy_1"]
+script = ExtResource("3")
+piece = &"buoy_1"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_gate_1"]
+script = ExtResource("3")
+piece = &"gate_1"
+min_weight = 3
+max_weight = 4
+loose = 2
+
+[sub_resource type="Resource" id="pass_plank_1"]
+script = ExtResource("3")
+piece = &"plank_1"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_lift_1"]
+script = ExtResource("3")
+piece = &"lift_1"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_car_1"]
+script = ExtResource("3")
+piece = &"car_1"
+min_weight = 1
+max_weight = 4
+loose = 1
+
+[sub_resource type="Resource" id="pass_plank_2"]
+script = ExtResource("3")
+piece = &"plank_2"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_gate_2"]
+script = ExtResource("3")
+piece = &"gate_2"
+min_weight = 4
+max_weight = 4
+loose = 3
+
+[sub_resource type="Resource" id="pass_buoy_2"]
+script = ExtResource("3")
+piece = &"buoy_2"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_plank_3"]
+script = ExtResource("3")
+piece = &"plank_3"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_lift_2"]
+script = ExtResource("3")
+piece = &"lift_2"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_car_2"]
+script = ExtResource("3")
+piece = &"car_2"
+min_weight = 1
+max_weight = 4
+loose = 1
+
+[sub_resource type="Resource" id="pass_rim_near"]
+script = ExtResource("3")
+piece = &"rim_near"
+min_weight = 2
+max_weight = 4
+loose = 1
+
+[resource]
+script = ExtResource("1")
+start = Vector3(-5, 0, 0)
+goal = Vector3(145, 0.2, 0)
+goal_radius = 1.5
+fall_line = -3.5
+flags = PackedVector3Array(30.5, 0, 0, 62.5, 1.2, 0, 96.6, 0, 0, 127.5, 0.2, 0)
+shards = PackedVector3Array(7.1, 0.4, 6.5, 31.5, -1.2, 5.5, 68.4, 3.6, -4.8, 107, 0.8, 7, 133.4, 2.6, -5.6)
+things = Array[Vector4]([Vector4(16, 0, 2, 1), Vector4(31.5, 0, -2.6, 0), Vector4(49, 1.2, 2, 0), Vector4(79, 0, 2, 2), Vector4(114, 1.2, 2, 0), Vector4(129, 0.2, 2.6, 0), Vector4(-3, 0, 2.5, 4), Vector4(35.5, 0, 2, 3), Vector4(67.5, 1.2, 2, 4), Vector4(100.5, 0, -2, 3), Vector4(129, 0.2, -2, 4)])
+solids = Array[ExtResource("2")]([SubResource("quay"), SubResource("buoy_1"), SubResource("deck_1"), SubResource("latch_1"), SubResource("gate_1"), SubResource("plank_1"), SubResource("deck_2"), SubResource("lift_1"), SubResource("lift_1_far"), SubResource("deck_3"), SubResource("car_1"), SubResource("deck_4"), SubResource("plank_2"), SubResource("deck_5"), SubResource("latch_2"), SubResource("gate_2"), SubResource("buoy_2"), SubResource("plank_3"), SubResource("deck_6"), SubResource("lift_2"), SubResource("lift_2_far"), SubResource("deck_7"), SubResource("car_2"), SubResource("yard"), SubResource("rim_near"), SubResource("spit_1"), SubResource("spit_2"), SubResource("rim_far"), SubResource("buoy_side"), SubResource("raft"), SubResource("pit_1_lid"), SubResource("pit_1_floor"), SubResource("pit_1_left"), SubResource("pit_1_right"), SubResource("pit_1_front"), SubResource("crate_1"), SubResource("crate_2"), SubResource("buoy_far"), SubResource("side_1"), SubResource("islet"), SubResource("crate_3"), SubResource("crate_4"), SubResource("wall_quay"), SubResource("wall_deck_5"), SubResource("wall_yard"), SubResource("wall_deck_2"), SubResource("wall_deck_4"), SubResource("wall_start"), SubResource("wall_deck_3"), SubResource("wall_deck_6"), SubResource("wall_deck_7")])
+path = Array[StringName]([&"quay", &"buoy_1", &"deck_1", &"plank_1", &"deck_2", &"lift_1", &"deck_3", &"car_1", &"deck_4", &"plank_2", &"deck_5", &"buoy_2", &"plank_3", &"deck_6", &"lift_2", &"deck_7", &"car_2", &"yard", &"rim_near", &"spit_1", &"spit_2", &"rim_far"])
+passages = Array[ExtResource("3")]([SubResource("pass_buoy_1"), SubResource("pass_gate_1"), SubResource("pass_plank_1"), SubResource("pass_lift_1"), SubResource("pass_car_1"), SubResource("pass_plank_2"), SubResource("pass_gate_2"), SubResource("pass_buoy_2"), SubResource("pass_plank_3"), SubResource("pass_lift_2"), SubResource("pass_car_2"), SubResource("pass_rim_near")])

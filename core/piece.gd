@@ -2,8 +2,8 @@ class_name Piece
 extends RefCounted
 
 ## Uma caixa da fase em jogo. `value` é todo o estado: altura em metros na boia e
-## no elevador, graus na gangorra, 0 ou 1 na trava, metros descidos na passagem e segundos que
-## faltam para a tábua quebrada voltar.
+## no elevador, graus na gangorra, 0 ou 1 na trava, metros descidos na passagem, segundos que
+## faltam para a tábua quebrada voltar, e metros por segundo que o espeto arrasta em x.
 
 var data: SolidData
 var value: float = 0.0
@@ -105,10 +105,12 @@ func rest_of(at: Vector3) -> Vector3:
 	return Vector3(data.top.x + along, data.top.y, at.z)
 
 
-## Gangorra e tábua são finas e trava é placa rasa: nenhuma segura o corpo de lado.
+## Gangorra e tábua são finas, espeto é roliço e trava é placa rasa: nenhum segura o corpo de lado.
 ## Assim a tábua que volta não prende quem está embaixo.
 func is_wall() -> bool:
 	return (
 		data.kind
-		in [SolidData.Kind.FIXED, SolidData.Kind.BUOY, SolidData.Kind.LIFT, SolidData.Kind.GATE]
+		not in [
+			SolidData.Kind.SEESAW, SolidData.Kind.PLANK, SolidData.Kind.PLATE, SolidData.Kind.SPIT
+		]
 	)

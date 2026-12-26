@@ -232,12 +232,16 @@ Cidades com nome real em versão exagerada: quem mora lá reconhece, mas tudo é
 **Cuidado com São Miguel das Missões (proposta):** as ruínas são patrimônio e lembram a história do povo Guarani. O que balança e quebra é pedaço do palco caído em volta. A ruína nunca é destruída nem vira piada.
 
 ### Chefe: churrasqueira gigante
-Os espetos giram e servem de plataforma. O peso da turma faz a grelha virar. Como funciona (proposta):
-1. Subir pelos espetos até a borda da grelha.
-2. Juntar peso num lado por 2 segundos, até a grelha virar e derrubar carvão.
-3. Repetir três vezes, com espetos mais rápidos a cada vez.
+Depois da última bandeira fica a churrasqueira: duas bordas fixas, a 4 m do centro cada uma, ligadas por dois espetos que giram e servem de plataforma. O peso da turma faz a grelha virar:
+1. Uma placa mostra a borda que pede peso, e quanto. Começa pela borda de longe e alterna: longe, perto, longe.
+2. Quem está nos espetos é arrastado contra quem vai para a borda pedida.
+3. Peso bastante na borda pedida por 2 segundos seguidos vira a grelha e derruba carvão. Sair antes zera a conta.
+4. A cada virada, os espetos giram mais rápido: 1, 1,75 e 2,5 m/s.
+5. Na terceira virada a churrasqueira cai e a fase acaba. Não há chegada.
 
-A borda fica a 4 m do centro. A grelha vira com 4 (fácil), 6 (médio) ou 8 (difícil) de peso vezes distância. A costureira sozinha faz 4 e, segurando um saco de sal, 8. Então vence nas três.
+A grelha vira com 4 (fácil), 6 (médio) ou 8 (difícil) de peso vezes distância: peso 1, 2 e 2 na borda. A costureira sozinha faz 4 e, segurando um saco de sal, 8. Então vence nas três. Peso solto numa borda conta, mas cai na brasa quando a grelha vira e volta ao lugar. Quem cai entre os espetos perde uma vida, como em qualquer queda.
+
+Só a grelha do meio tomba, e só no desenho: as bordas não se mexem debaixo de ninguém. O letreiro da festa fica preso no fundo e é o que a turma veio buscar.
 
 ### Depois do lançamento
 Cada estado tem 5 fases, com chefe no fim. O próximo é Santa Catarina (proposta). Os 26 estados e o Distrito Federal dariam 135 fases. As três ideias completas (peso, poderes que se trocam, agarrar e arremessar) crescem nas atualizações.
