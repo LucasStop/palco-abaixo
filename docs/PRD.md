@@ -61,7 +61,7 @@ Marcos: "P" é o protótipo cinza; "V", uma fase completa com arte (Torres); "L"
 - Proposta: voz, jogar com desconhecidos, ranking, celular e console.
 
 ## Medidas de sucesso (proposta)
-- **Protótipo:** três pessoas jogam sozinhas e em dupla; pelo menos duas pedem outra partida. Se não, a ideia muda antes da arte.
+- **Protótipo:** o agente testa no Mac e no Nitro, sozinho e com as duas máquinas na mesma sala, e tudo funciona. Quando o Lucas joga, o sinal bom é: ele entende o peso, acerta o pulo e quer jogar de novo. Se não, a ideia muda antes da arte. O teste com três pessoas foi adiado em 2026-12-26; o teste do Lucas não trava. A diversão que ninguém testou é um risco aceito.
 - **Lançamento:** três pessoas de fora terminam o Rio Grande do Sul, uma em cada sistema, sem ajuda.
 
 ## Further Notes
