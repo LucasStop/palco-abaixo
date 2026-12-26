@@ -30,7 +30,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 "Roda em": local (pré-commit ou sob demanda), PR (CI bloqueante), deploy (smoke pós-deploy), nightly (agendado).
 
 ## 3. Testes do projeto inteiro
-- Estático: gdlint + gdformat + avisos de tipagem da Godot + gitleaks, no `lefthook.yml` e no CI.
+- Estático: gdlint + gdformat + avisos de tipagem da Godot + gitleaks, no `lefthook.yml` e no CI. `tests/hook_secret.sh` prova, num clone descartável, que o hook barra um token falso; rodar ao mudar o `lefthook.yml`.
 - Smoke: o projeto importa sem erro e a cena principal abre sem janela, no CI. Antes do lançamento, o build abre em máquina real nos três sistemas.
 - Regressão: a suíte completa roda em todo PR. Bug corrigido entra com teste que falha antes da correção, no mesmo PR.
 - Aceitação: cada história do `PRD.md` tem ao menos um teste (ou checagem manual descrita) ligado ao critério de aceite. Mapa em [Rastreabilidade](#5-rastreabilidade).
@@ -82,6 +82,7 @@ Critério completo no [PRD](PRD.md). Os arquivos de teste são planejados e aind
 
 ```bash
 godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests    # unitário + componente + integração
+tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 tests/e2e/two_players.sh    # E2E, a criar na issue rede-local
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
