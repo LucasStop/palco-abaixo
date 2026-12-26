@@ -63,7 +63,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-04 | Quatro personagens | `tests/game/habilidades_test.gd` | integração |
 | US-05 | Poderes que mudam o peso | `tests/core/poderes_test.gd` | unitário |
 | US-06 | Vidas da equipe | `tests/core/vidas_test.gd` | unitário |
-| US-07 | Jogar sozinho sem internet | `tests/core/rotas_test.gd`, `tests/game/solo_test.gd` | unitário e integração |
+| US-07 | Jogar sozinho sem internet | `tests/core/rotas_test.gd`, `tests/game/solo_test.gd`, `tests/offline.sh` | unitário e integração |
 | US-08 | Jogar com amigos pela internet | `tests/e2e/two_players.sh` e roteiro manual | E2E e manual |
 | US-09 | Empurrão, pedaços e coroa | `tests/core/coroa_test.gd`, `tests/game/empurrao_test.gd` | unitário e integração |
 | US-10 | Fase Torres | `tests/core/rotas_test.gd`, `tests/game/torres_test.gd` | unitário e integração |
@@ -90,6 +90,7 @@ godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3
 tests/e2e/two_players.sh         # cinco travessias com dois jogadores a 100 ms: salto acima de 0,5 m reprova
 tests/e2e/two_players.sh jump    # salto proposital de 3 m: confere que o medidor pega
 tests/e2e/two_players.sh report  # o do CI: uma travessia, salto só é relatado
+tests/offline.sh            # sozinho com a rede negada pelo sistema (só no Mac)
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```
