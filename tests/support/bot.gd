@@ -92,6 +92,8 @@ func _is_my_turn(at: Vector3) -> bool:
 	var next: SolidData = stage.level.solid(stage.level.path[_reached + 1])
 	if next.kind == SolidData.Kind.FIXED:
 		return true
+	if stage.piece_named(next.id).is_broken():
+		return false
 	var team: Array[Walker] = _team()
 	for mate: Walker in stage.walkers:
 		if mate == walker or mate.is_out() or mate.held_by != 0:

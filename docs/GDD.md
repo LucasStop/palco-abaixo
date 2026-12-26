@@ -56,7 +56,7 @@ Peso é um número inteiro, e a peça do cenário responde à soma do peso que e
 | Boia | Afunda conforme o peso e volta quando alivia | Torres |
 | Elevador de contrapeso | Dois lados ligados; o mais pesado desce | Gramado |
 | Gangorra | Inclina para o lado com mais peso vezes distância | Bento Gonçalves |
-| Tábua frágil | Quebra com a pancada do pedreiro ou com um objeto arremessado; volta depois | São Miguel das Missões |
+| Tábua frágil | Quebra com a pancada do pedreiro ou com um objeto arremessado; volta em 3 s | São Miguel das Missões |
 | Trava de peso | Abre quando recebe o peso pedido e **fica aberta** | todas |
 
 ### Nenhum caminho sem saída
@@ -162,6 +162,13 @@ O elevador entra na fase de três jeitos: 1,2 m acima do chão, para subir a ser
 
 ### Gangorra em Bento Gonçalves
 Cada gangorra é um vagão-prancha sobre um truque, com as pontas listradas. Todas têm um saco solto na plataforma ou no vagão de onde se chega, para o pedreiro equilibrar no difícil. A primeira fica na altura do chão; as outras servem de degrau para subir e para descer.
+
+### Tábua frágil em São Miguel das Missões
+A tábua é um pedaço claro e rachado do tablado. Quebra na hora com a pancada do pedreiro (enquanto ela durar, 1 s) ou quando um objeto arremessado pousa nela. Andar, pular, carregar peso, largar um objeto, arremessar um colega ou um poder não a quebra. Volta em 3 s e, no último meio segundo, cresce no lugar para avisar. Quem ficou embaixo passa por ela pulando.
+
+No caminho, ela é o chão que não convém quebrar. Fora dele, duas tábuas tampam buracos de 1,2 m com um pedaço da festa dentro, e cada uma tem um saco solto por perto: qualquer personagem quebra a tampa sozinho.
+
+As ruínas, os arcos e a cruz são só paisagem, inteiros e fora do alcance. O que se pisa e o que quebra é terra ou pedaço do palco.
 
 ### Conta da gangorra
 Uma pessoa parada na ponta, a 3 m do centro:

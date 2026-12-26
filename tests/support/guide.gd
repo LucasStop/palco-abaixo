@@ -9,9 +9,13 @@ const LIMIT: int = 900
 
 
 ## Cada personagem, sozinho, busca cada pedaço nas 3 dificuldades. Devolve o que deu
-## errado; vazio se todos foram e voltaram. `heavy` são os que pedem levar um objeto.
+## errado; vazio se todos foram e voltaram. `heavy` são os que pedem levar um objeto, e
+## `lids`, os que pedem arremessá-lo na tábua que os tampa.
 static func failures(
-	level: LevelData, routes: Array[PackedVector2Array], heavy: Array[int] = []
+	level: LevelData,
+	routes: Array[PackedVector2Array],
+	heavy: Array[int] = [],
+	lids: Array[int] = []
 ) -> PackedStringArray:
 	var wrong: PackedStringArray = []
 	for difficulty: int in Balance.Difficulty.values():
@@ -20,7 +24,9 @@ static func failures(
 				var stage: Stage = Stage.new(level, load("res://data/balance.tres"), difficulty)
 				var walker: Walker = Walker.new(1, who as Balance.Who)
 				stage.add_walker(walker)
-				var is_back: bool = walk(stage, walker, routes[shard], shard in heavy)
+				var is_back: bool = walk(
+					stage, walker, routes[shard], shard in heavy + lids, shard in lids
+				)
 				var has_it: bool = stage.found_shards().has(shard)
 				if not is_back or not has_it:
 					var where: String = "pedaço %d, personagem %d, dificuldade %d, parou em %s"
@@ -29,8 +35,11 @@ static func failures(
 
 
 ## `route` são pontos no plano (x, z), a partir do primeiro; `grab` agarra o que
-## estiver perto no fim do primeiro trecho. Falso se caiu ou não chegou.
-static func walk(stage: Stage, walker: Walker, route: PackedVector2Array, grab: bool) -> bool:
+## estiver perto no fim do primeiro trecho, e `toss` o arremessa para a frente no fim do
+## segundo. Falso se caiu ou não chegou.
+static func walk(
+	stage: Stage, walker: Walker, route: PackedVector2Array, grab: bool, toss: bool = false
+) -> bool:
 	var start: Vector3 = Vector3(route[0].x, 50, route[0].y)
 	start.y = stage.floor_below(start)
 	stage.place(walker, start)
@@ -38,17 +47,28 @@ static func walk(stage: Stage, walker: Walker, route: PackedVector2Array, grab: 
 		if not _go(stage, walker, route[leg]):
 			return false
 		if grab and leg == 1:
-			walker.act = true
-			_step(stage, walker)
-			walker.act = false
-			_step(stage, walker)
+			_tap_act(stage, walker)
 			if stage.load_of(walker.id) == null:
 				return false
+		if toss and leg == 2:
+			var thing: Body = stage.load_of(walker.id)
+			walker.move = Vector2.ZERO
+			_tap_act(stage, walker)
+			while thing.on == Body.AIR and not thing.is_out():
+				_step(stage, walker)
+			continue
 		# Tempo para a boia assentar com o peso.
 		walker.move = Vector2.ZERO
 		for _tick: int in 60:
 			_step(stage, walker)
 	return not walker.is_out()
+
+
+static func _tap_act(stage: Stage, walker: Walker) -> void:
+	walker.act = true
+	_step(stage, walker)
+	walker.act = false
+	_step(stage, walker)
 
 
 static func _go(stage: Stage, walker: Walker, to: Vector2) -> bool:

@@ -310,6 +310,9 @@ func _step_pieces(delta: float) -> void:
 	for prop: Prop in props:
 		if prop.on != Body.AIR:
 			pieces[prop.on].add_load(weight_alone(prop), prop.pos)
+	for walker: Walker in walkers:
+		if walker.on != Body.AIR and walker.slam_for > 0.0:
+			pieces[walker.on].snap(balance)
 	for index: int in pieces.size():
 		pieces[index].step(delta, _links[index], balance.seesaw_stiffness[difficulty], balance)
 
@@ -500,7 +503,11 @@ func _step_prop(prop: Prop, delta: float) -> void:
 		if prop.out_for >= balance.thing_back_after:
 			place(prop, prop.home)
 		return
+	var was_thrown: bool = prop.on == Body.AIR and not prop.drift.is_zero_approx()
 	move_body(prop, prop.drift, delta)
+	# Só objeto arremessado quebra tábua: o que alguém deixou cair pousa nela.
+	if was_thrown and prop.on != Body.AIR and not prop.is_power():
+		pieces[prop.on].snap(balance)
 
 
 func lift_off(body: Body, rise: float) -> void:

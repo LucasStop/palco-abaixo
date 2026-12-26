@@ -3,7 +3,7 @@ extends Resource
 
 ## Uma caixa da fase: chão fixo ou peça que reage ao peso. A fase corre em +x.
 
-enum Kind { FIXED, BUOY, LIFT, SEESAW, PLATE, GATE }
+enum Kind { FIXED, BUOY, LIFT, SEESAW, PLATE, GATE, PLANK }
 
 @export var id: StringName
 @export var kind: Kind

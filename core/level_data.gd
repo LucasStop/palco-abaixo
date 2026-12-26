@@ -4,8 +4,8 @@ extends Resource
 ## Uma fase inteira: chão, peças, objetos, bandeiras e chegada. Corre em +x.
 
 ## As cidades, na ordem do mapa. O jogo e as provas de rota leem esta lista.
-const CITIES: Array[StringName] = [&"torres", &"gramado", &"bento"]
-## Fase cinza com todas as peças, só para teste. O jogador nunca chega nela.
+const CITIES: Array[StringName] = [&"torres", &"gramado", &"bento", &"sao_miguel"]
+## Fase cinza com as peças que mexem, só para teste. O jogador nunca chega nela.
 const GRAY: StringName = &"gray"
 
 @export var start: Vector3

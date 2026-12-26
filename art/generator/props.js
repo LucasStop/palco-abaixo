@@ -188,3 +188,44 @@ await prop('tina', (g,cs) => { const aduela=(f,x,y)=>x%4===3?mul(P.madeira,.72):
 // As caixas de som, empilhadas.
 await prop('caixas_som', (g,cs) => { const cone=(x,y,cx,cy,r)=>{ const d=Math.hypot(x-cx+.5,y-cy+.5); return d<r*.35?P.amarelo:d<r*.8?'#6E6878':d<r?P.metal:null; }, frente=(f,x,y,w,h)=>f!=='south'?shade('#3A3346')(f,x,y,w,h):x===0||y===0||x===w-1||y===h-1?P.vermelho:cone(x,y,w/2,h*.66,w*.36)||cone(x,y,w/2,h*.22,w*.2)||P.tinta;
   cs.push(cube(g,'a',[-19,0,-8],[18,26,16],frente,[0,8,0],[-10,0,0]), cube(g,'b',[1,0,-8],[18,26,16],frente,[0,-7,0],[10,0,0]), cube(g,'c',[-9,26,-8],[18,24,15],frente,[0,3,4],[0,26,0])); cacho(cs,g,'s',14,34,2); });
+
+// Cenário de São Miguel das Missões. A fachada segue a da igreja de verdade, com a torre à
+// esquerda de quem olha: ela é só paisagem, inteira e parada.
+const ARENITO='#B5603F', ARENITO2='#93482F', ARENITO3='#CF8258';
+const pedraria=(f,x,y,w,h)=>f==='down'?mul(ARENITO2,.6):f==='up'?ARENITO3:y%5===4||(x+(y/5|0)*4)%9===0?ARENITO2:rnd(x>>2,y/5|0,21)>.8?ARENITO3:ARENITO;
+// Vãos pintados na frente (sul): cada um é [x, y, largura, altura], com arco em cima.
+const vaos=lista=>(f,x,y,w,h)=>{ if(f==='south') for(const [vx,vy,vw,vh] of lista){ const dx=Math.min(x-vx,vx+vw-1-x), dy=y-vy; if(dx>=0&&dy>=0&&dy<vh&&dx+dy>=2) return P.tinta; if(dx>=-1&&dy>=-1&&dy<vh) return ARENITO3; } return pedraria(f,x,y,w,h); };
+await prop('ruina', (g,cs) => { const cornija=(n,x,y,z,w,d)=>cs.push(cube(g,n,[x,y,z],[w,3,d],()=>ARENITO3));
+  cs.push(cube(g,'corpo',[-20,0,-6],[80,54,12],vaos([[36,14,8,12]])), cube(g,'fronte_a',[-14,54,-5],[68,6,10],pedraria), cube(g,'fronte_b',[-2,60,-5],[44,6,10],pedraria), cube(g,'fronte_c',[10,66,-5],[20,5,10],pedraria), cube(g,'ponta',[17,71,-3],[6,8,6],()=>ARENITO3));
+  cs.push(cube(g,'portico',[-22,0,6],[84,30,8],vaos([[37,8,10,22],[14,13,7,17],[63,13,7,17]]))); cornija('corn_a',-23,30,5,86,11); cornija('corn_b',-21,52,-7,82,15);
+  for(const x of [-20,-2,8,28,38,56]) cs.push(cube(g,'coluna'+x,[x,0,13],[4,30,4],shade(ARENITO3)));
+  for(const x of [-18,54]) cs.push(cube(g,'pinaculo'+x,[x,55,-3],[4,11,6],()=>ARENITO3));
+  cs.push(cube(g,'torre',[-52,0,-14],[30,82,28],vaos([[11,10,8,16],[11,60,8,18]]))); cornija('corn_c',-54,30,-16,34,32); cornija('corn_d',-54,54,-16,34,32); cornija('corn_e',-54,80,-16,34,32);
+  for(const [x,z,h] of [[-52,-14,8],[-32,-14,5],[-52,4,4],[-32,4,9]]) cs.push(cube(g,'topo'+x+z,[x,83,z],[10,h,10],pedraria));
+  cs.push(cube(g,'anexo',[60,0,-6],[26,24,12],vaos([[9,9,8,15]])), cube(g,'anexo_b',[60,24,-6],[12,8,12],pedraria), cube(g,'nave_a',[-20,0,-64],[8,40,58],pedraria), cube(g,'nave_b',[52,0,-64],[8,34,58],pedraria), cube(g,'nave_c',[-20,0,-70],[80,26,8],pedraria)); });
+
+// Arcos das naves laterais.
+await prop('arcada', (g,cs) => { for(const x of [-44,-16,12,40]) cs.push(cube(g,'pilar'+x,[x-4,0,-5],[8,30,10],pedraria), cube(g,'capitel'+x,[x-5,26,-6],[10,3,12],()=>ARENITO3));
+  for(const x of [-30,-2,26]) cs.push(cube(g,'arco_a'+x,[x-10,30,-5],[20,4,10],pedraria), cube(g,'canto_a'+x,[x-10,25,-4.5],[4,5,9],pedraria), cube(g,'canto_b'+x,[x+6,25,-4.5],[4,5,9],pedraria));
+  cs.push(cube(g,'topo_a',[-48,34,-5],[62,6,10],pedraria), cube(g,'topo_b',[-48,40,-5],[26,5,10],pedraria)); });
+
+// Cruz missioneira, de dois braços.
+await prop('cruz', (g,cs) => { const c=shade(ARENITO3); cs.push(cube(g,'base_a',[-10,0,-10],[20,5,20],pedraria), cube(g,'base_b',[-6,5,-6],[12,6,12],pedraria), cube(g,'haste',[-2.5,11,-2.5],[5,46,5],c), cube(g,'braco_a',[-9,46,-2.4],[18,5,4.8],c), cube(g,'braco_b',[-13,35,-2.4],[26,5,4.8],c)); });
+
+await prop('ipe', (g,cs) => { const flor=(f,x,y,w,h)=>f==='down'?'#A8407A':(x*3+y)%7===0?'#F7B6D8':(x+y*2)%5===0?'#C9578F':'#E584B8'; octagon(cs,g,'tronco',3,0,24,shade(P.madeira2)); cs.push(cube(g,'galho',[-1.5,18,-1.5],[3,14,3],shade(P.madeira2),[0,0,28],[0,18,0]));
+  octagon(cs,g,'copa_a',17,22,10,flor); octagon(cs,g,'copa_b',21,28,9,flor); octagon(cs,g,'copa_c',13,36,8,flor); octagon(cs,g,'copa_d',6,43,4,flor); });
+
+// Pedaços do palco: torre de luz tombada e a pilha de tábuas do tablado.
+await prop('torre_luz', (g,cs) => { const aco=shade(P.metal), a=group('torre',[0,0,0],g);
+  for(const y of [2,14]) for(const z of [-6,4]) cs.push(cube(a,'trave'+y+z,[-34,y,z],[68,2,2],aco));
+  for(let i=0;i<6;i++) cs.push(cube(a,'pe'+i,[-33+i*13,3,-6],[2,12,2],aco), cube(a,'pt'+i,[-33+i*13,3,4],[2,12,2],aco), cube(a,'tr'+i,[-33+i*13,14.4,-5],[2,1.4,10],aco));
+  for(const [x,c] of [[-24,P.vermelho],[-4,P.amarelo],[16,P.azul]]) cs.push(cube(g,'refletor'+x,[x,3,6],[11,10,9],(f,u,v,w,h)=>f==='south'?(Math.hypot(u-w/2+.5,v-h/2+.5)<4?'#FFE9A8':P.tinta):c)); });
+await prop('tablado', (g,cs) => { const t=(f,x,y,w,h)=>f==='down'?mul(P.madeira2,.6):f==='up'?(y%4===3?P.madeira2:mul(P.madeira,1.08)):shade(P.madeira)(f,x,y,w,h);
+  [[-20,0,-9,40,18,0],[-18,3,-8,38,16,5],[-21,6,-8,40,16,-4],[-17,9,-7,36,14,8]].forEach(([x,y,z,w,d,r],i)=>cs.push(cube(g,'tabua'+i,[x,y,z],[w,3,d],t,[0,r,0]))); cs.push(cube(g,'laco_a',[-9,-.2,-9.6],[3,12.6,19.2],()=>P.vermelho), cube(g,'laco_b',[8,-.2,-9.6],[3,12.6,19.2],()=>P.amarelo)); });
+
+// Cavalete de obra sobre um pilar de pedra: o eixo da gangorra onde não passa trem. O topo
+// fica em y = 0, como no truque.
+await prop('cavalete', (g,cs) => { const pau=shade(P.madeira2), pedra=(f,x,y,w,h)=>f==='up'?'#8B8594':y%6===5||(x+(y/6|0)*5)%10===0?'#4F4658':'#6E6878';
+  cs.push(cube(g,'pino',[-2.5,-3,-24],[5,3,48],()=>P.amarelo), cube(g,'viga',[-3,-7,-24],[6,4,48],shade(P.vermelho)));
+  for(const z of [-22,18]) cs.push(cube(g,'perna_a'+z,[-2,-22,z],[4,18,4],pau,[0,0,28],[0,-5,z]), cube(g,'perna_b'+z,[-2,-22,z+.1],[4,18,3.8],pau,[0,0,-28],[0,-5,z]), cube(g,'trava'+z,[-7,-15,z+.5],[14,2.4,3],pau));
+  cs.push(cube(g,'pilar',[-14,-100,-26],[28,80,52],pedra)); });

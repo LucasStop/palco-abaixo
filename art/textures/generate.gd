@@ -23,6 +23,7 @@ func _init() -> void:
 	_paint("ladrilho", _tile)
 	_paint("vagao", _wagon)
 	_paint("parreiral", _vineyard)
+	_paint("rachada", _cracked)
 	quit()
 
 
@@ -155,3 +156,13 @@ func _vineyard(x: int, y: int) -> Color:
 	if y % 16 < 5:
 		return Color("#6B3A8C") if _chance(x, y, 13) > 0.92 else _grass(x, y)
 	return Color("#A8714A") if _chance(x / 3, y, 14) > 0.75 else Color("#B98256")
+
+
+## Tábua velha, mais clara que o tablado e com rachaduras escuras em zigue-zague.
+func _cracked(x: int, y: int) -> Color:
+	var bend: int = absi(posmod(x, 8) - 4)
+	if y == 4 + bend or (x > 12 and y == 20 - bend) or (posmod(x - y, SIDE) == 9 and y > 6):
+		return Color("#4A2C28")
+	if y % 16 == 15 or (x == 16 and y > 15):
+		return Color("#8F6A4A")
+	return Color("#D3B083") if _chance(x / 5, y, 15) > 0.8 else Color("#E3C79C")

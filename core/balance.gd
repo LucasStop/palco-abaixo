@@ -98,6 +98,10 @@ enum Thing { SACK, BOX, BARREL, BALLOON, CORN }
 ## Metros por segundo com que a passagem aberta desce.
 @export var gate_speed: float
 
+@export_group("Tábua frágil")
+## Quanto fica quebrada.
+@export var plank_back_after: float
+
 @export_group("Apontar")
 ## Quanto o lugar apontado fica à vista e quanto esperar para apontar de novo.
 @export var ping_seconds: float

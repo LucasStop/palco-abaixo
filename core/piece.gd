@@ -2,7 +2,8 @@ class_name Piece
 extends RefCounted
 
 ## Uma caixa da fase em jogo. `value` é todo o estado: altura em metros na boia e
-## no elevador, graus na gangorra, 0 ou 1 na trava, metros descidos na passagem.
+## no elevador, graus na gangorra, 0 ou 1 na trava, metros descidos na passagem e segundos que
+## faltam para a tábua quebrada voltar.
 
 var data: SolidData
 var value: float = 0.0
@@ -46,6 +47,18 @@ func step(delta: float, linked: Piece, stiffness: float, balance: Balance) -> vo
 		SolidData.Kind.GATE:
 			if linked.value > 0.0:
 				value = move_toward(value, data.size.y, balance.gate_speed * delta)
+		SolidData.Kind.PLANK:
+			value = maxf(0.0, value - delta)
+
+
+## Tábua quebrada não segura ninguém até voltar.
+func is_broken() -> bool:
+	return data.kind == SolidData.Kind.PLANK and value > 0.0
+
+
+func snap(balance: Balance) -> void:
+	if data.kind == SolidData.Kind.PLANK and value == 0.0:
+		value = balance.plank_back_after
 
 
 ## Do lugar em repouso para o lugar de agora.
@@ -74,6 +87,8 @@ func is_strained(balance: Balance) -> bool:
 
 ## Altura do chão desta peça sob um ponto do mundo, ou `-INF` fora dela.
 func surface_at(at: Vector3, margin: float = 0.0) -> float:
+	if is_broken():
+		return -INF
 	var spot: Vector3 = rest_of(at)
 	if absf(spot.x - data.top.x) > data.size.x / 2.0 + margin:
 		return -INF
@@ -90,6 +105,10 @@ func rest_of(at: Vector3) -> Vector3:
 	return Vector3(data.top.x + along, data.top.y, at.z)
 
 
-## Gangorra é tábua fina e trava é placa rasa: nenhuma segura o corpo de lado.
+## Gangorra e tábua são finas e trava é placa rasa: nenhuma segura o corpo de lado.
+## Assim a tábua que volta não prende quem está embaixo.
 func is_wall() -> bool:
-	return data.kind != SolidData.Kind.SEESAW and data.kind != SolidData.Kind.PLATE
+	return (
+		data.kind
+		in [SolidData.Kind.FIXED, SolidData.Kind.BUOY, SolidData.Kind.LIFT, SolidData.Kind.GATE]
+	)

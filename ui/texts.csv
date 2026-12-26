@@ -263,6 +263,7 @@ HELP_COPIED,Endereço copiado
 HELP_PRIVACY,Só o nome e a versão do jogo vão junto. Deixar contato é opcional.
 HELP_RETRY,Tentar abrir de novo
 CAP_CREAK,madeira rangendo
+CAP_SNAP,tábua quebrando
 CAP_GATE,passagem abrindo
 CAP_PIECE,pedaço da festa encontrado
 CAP_FALL,alguém caiu

@@ -168,6 +168,10 @@ func _watch_pieces(now: Dictionary[StringName, Variant], delta: float) -> void:
 			noted.emit("CAP_GATE")
 		elif piece.data.kind == SolidData.Kind.LIFT and moved:
 			lifting = _nearer(top, lifting)
+		elif piece.is_broken() and now[&"values"][index] > _was[&"values"][index]:
+			ring(&"board_snap", top)
+			puff(top, [DUST], 18, 4.0)
+			noted.emit("CAP_SNAP")
 		if piece.is_strained(stage.balance):
 			creaking = _nearer(top, creaking)
 			if _dust_in <= 0.0:
