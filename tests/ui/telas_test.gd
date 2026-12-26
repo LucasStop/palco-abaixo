@@ -186,7 +186,7 @@ func test_the_lock_shows_the_missing_weight() -> void:
 	_hud()._process(0.0)
 	assert_array(_hud().signs.keys()).contains_exactly([index])
 	var line: Node = _hud().signs[index].get_child(0)
-	assert_str((line.get_child(1) as UiLabel).text).is_equal("1 de 2")
+	assert_str((line.get_child(1) as UiLabel).text).is_equal("1 de 3")
 	stage.walkers[0].on = -1
 	_hud()._process(0.0)
 	assert_dict(_hud().signs).is_empty()
@@ -250,3 +250,50 @@ func test_the_guest_sees_the_difficulty_but_cannot_change_it() -> void:
 	for option: Button in levels.get_children():
 		assert_bool(option.disabled).is_equal(option != levels.selected())
 	assert_bool(levels.selected().button_pressed).is_true()
+
+
+## US-08: o código entra só pelo teclado, sem mouse e sem as letras da tela.
+func test_a_room_code_is_typed_with_the_keyboard_alone() -> void:
+	_open(false)
+	_main._enet = "127.0.0.1"
+	_main.ui.go(&"friends")
+	var form: FriendsScreen = _main.ui.screen as FriendsScreen
+	await _press(KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT)
+	await _press(KEY_UP, JOY_BUTTON_DPAD_UP)
+	assert_object(get_viewport().gui_get_focus_owner()).is_same(form.field)
+	for letter: String in "k7m2q":
+		await _type(letter)
+	assert_str(form.field.text).is_equal("K7M2Q")
+	await _accept()
+	assert_bool(form.waiting).is_true()
+	await _back()
+	assert_bool(form.waiting).is_false()
+
+
+## GDD §5: o clique do meio passa pela tela da fase e aponta o chão.
+func test_a_middle_click_points_through_the_hud() -> void:
+	_open(false)
+	_main.play()
+	assert_str(_id()).is_equal("hud")
+	await get_tree().process_frame
+	for pressed: bool in [true, false]:
+		var click: InputEventMouseButton = InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_MIDDLE
+		click.pressed = pressed
+		click.position = Vector2(get_window().size) / 2.0
+		Input.parse_input_event(click)
+		Input.flush_buffered_events()
+		await get_tree().process_frame
+	assert_dict(_main.pings.spots).contains_keys([1])
+
+
+func _type(letter: String) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(letter.to_upper())
+		event.physical_keycode = event.keycode
+		event.unicode = letter.unicode_at(0)
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await get_tree().process_frame

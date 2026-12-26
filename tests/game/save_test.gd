@@ -162,11 +162,11 @@ func test_only_a_victory_is_saved_with_its_difficulty() -> void:
 	main.play()
 	main.arena.stage.result = Stage.Result.LOST
 	main._process(0.01)
-	assert_int(ProgressFile.best(&"gray")).is_equal(-1)
+	assert_int(ProgressFile.best(main.level)).is_equal(-1)
 	main.play()
 	main.arena.stage.result = Stage.Result.WON
 	main._process(0.01)
-	assert_int(ProgressFile.best(&"gray")).is_equal(HARD)
+	assert_int(ProgressFile.best(main.level)).is_equal(HARD)
 
 
 func _write(to: String, text: String) -> void:

@@ -2,7 +2,7 @@
 
 Jogo de plataforma 3D para 1 a 4 pessoas, sozinho ou online, em que o peso de cada uma muda a fase. Em inglês, Stage Down. Do estúdio Draft Take.
 
-Estado: protótipo cinza jogável, sozinho ou online. Faltam arte, som, telas e fases.
+Estado: protótipo cinza jogável, sozinho ou online. Torres já se joga em blocos, com menu e sala. Faltam arte, som e as outras fases.
 
 ## Documentação
 | Documento | Para quê |

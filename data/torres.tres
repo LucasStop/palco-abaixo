@@ -1,0 +1,360 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://core/level_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/solid_data.gd" id="2"]
+[ext_resource type="Script" path="res://core/passage_data.gd" id="3"]
+
+[sub_resource type="Resource" id="beach"]
+script = ExtResource("2")
+id = &"beach"
+kind = 0
+top = Vector3(1, 0, 0)
+size = Vector3(18, 4, 8)
+
+[sub_resource type="Resource" id="sandbar"]
+script = ExtResource("2")
+id = &"sandbar"
+kind = 0
+top = Vector3(15, 0, 0)
+size = Vector3(6, 4, 6)
+
+[sub_resource type="Resource" id="buoy_1"]
+script = ExtResource("2")
+id = &"buoy_1"
+kind = 1
+top = Vector3(21.5, 0, 0)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="buoy_2"]
+script = ExtResource("2")
+id = &"buoy_2"
+kind = 1
+top = Vector3(26.5, 0, 1)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="pier"]
+script = ExtResource("2")
+id = &"pier"
+kind = 0
+top = Vector3(37, 0, 0)
+size = Vector3(14, 4, 6)
+
+[sub_resource type="Resource" id="latch_1"]
+script = ExtResource("2")
+id = &"latch_1"
+kind = 4
+top = Vector3(38, 0.1, 0)
+size = Vector3(1.6, 0.1, 1.6)
+need = 3
+
+[sub_resource type="Resource" id="gate_1"]
+script = ExtResource("2")
+id = &"gate_1"
+kind = 5
+top = Vector3(41.3, 3, 0)
+size = Vector3(0.6, 3, 5.96)
+link = &"latch_1"
+
+[sub_resource type="Resource" id="buoy_3"]
+script = ExtResource("2")
+id = &"buoy_3"
+kind = 1
+top = Vector3(47.5, 0, -1)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="buoy_4"]
+script = ExtResource("2")
+id = &"buoy_4"
+kind = 1
+top = Vector3(52.5, 0, 1)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="cliff_1"]
+script = ExtResource("2")
+id = &"cliff_1"
+kind = 0
+top = Vector3(59, 0, 0)
+size = Vector3(6, 4, 6)
+
+[sub_resource type="Resource" id="cliff_2"]
+script = ExtResource("2")
+id = &"cliff_2"
+kind = 0
+top = Vector3(65, 1.2, 0)
+size = Vector3(6, 5.2, 6)
+
+[sub_resource type="Resource" id="cliff_3"]
+script = ExtResource("2")
+id = &"cliff_3"
+kind = 0
+top = Vector3(71.5, 2.4, 0)
+size = Vector3(7, 6.4, 6)
+
+[sub_resource type="Resource" id="cliff_4"]
+script = ExtResource("2")
+id = &"cliff_4"
+kind = 0
+top = Vector3(80.75, 2.4, 0)
+size = Vector3(6.5, 6.4, 6)
+
+[sub_resource type="Resource" id="cove"]
+script = ExtResource("2")
+id = &"cove"
+kind = 0
+top = Vector3(89.5, 0, 0)
+size = Vector3(7, 4, 6)
+
+[sub_resource type="Resource" id="buoy_5"]
+script = ExtResource("2")
+id = &"buoy_5"
+kind = 1
+top = Vector3(97, 0, 0)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="buoy_6"]
+script = ExtResource("2")
+id = &"buoy_6"
+kind = 1
+top = Vector3(102.5, 0, -1)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="buoy_7"]
+script = ExtResource("2")
+id = &"buoy_7"
+kind = 1
+top = Vector3(108, 0, 1)
+size = Vector3(3, 3, 4)
+
+[sub_resource type="Resource" id="quay"]
+script = ExtResource("2")
+id = &"quay"
+kind = 0
+top = Vector3(118.75, 0.2, 0)
+size = Vector3(14.5, 4.2, 6)
+
+[sub_resource type="Resource" id="latch_2"]
+script = ExtResource("2")
+id = &"latch_2"
+kind = 4
+top = Vector3(120, 0.3, 0)
+size = Vector3(1.6, 0.1, 1.6)
+need = 4
+
+[sub_resource type="Resource" id="gate_2"]
+script = ExtResource("2")
+id = &"gate_2"
+kind = 5
+top = Vector3(123.3, 3.2, 0)
+size = Vector3(0.6, 3, 5.96)
+link = &"latch_2"
+
+[sub_resource type="Resource" id="hill_1"]
+script = ExtResource("2")
+id = &"hill_1"
+kind = 0
+top = Vector3(130.5, 0.6, 0)
+size = Vector3(5, 4.6, 6)
+
+[sub_resource type="Resource" id="hill_2"]
+script = ExtResource("2")
+id = &"hill_2"
+kind = 0
+top = Vector3(138.5, 1.8, 0)
+size = Vector3(11, 5.8, 8)
+
+[sub_resource type="Resource" id="rock_beach"]
+script = ExtResource("2")
+id = &"rock_beach"
+kind = 0
+top = Vector3(4, 2, -2.2)
+size = Vector3(3, 6, 1.2)
+
+[sub_resource type="Resource" id="buoy_low"]
+script = ExtResource("2")
+id = &"buoy_low"
+kind = 1
+top = Vector3(35.5, 0, -6)
+size = Vector3(3, 3, 3)
+
+[sub_resource type="Resource" id="shelf"]
+script = ExtResource("2")
+id = &"shelf"
+kind = 0
+top = Vector3(65.25, 2.4, -5.5)
+size = Vector3(3.5, 6.4, 2)
+
+[sub_resource type="Resource" id="stack_1"]
+script = ExtResource("2")
+id = &"stack_1"
+kind = 0
+top = Vector3(79.5, 3.6, -4.6)
+size = Vector3(3, 7.6, 2.4)
+
+[sub_resource type="Resource" id="stack_2"]
+script = ExtResource("2")
+id = &"stack_2"
+kind = 0
+top = Vector3(83.5, 4.8, -4.6)
+size = Vector3(3, 8.8, 2.4)
+
+[sub_resource type="Resource" id="buoy_far"]
+script = ExtResource("2")
+id = &"buoy_far"
+kind = 1
+top = Vector3(90.5, 0, 6)
+size = Vector3(3, 3, 3)
+
+[sub_resource type="Resource" id="islet"]
+script = ExtResource("2")
+id = &"islet"
+kind = 0
+top = Vector3(90.5, 0, 10.5)
+size = Vector3(3, 4, 3)
+
+[sub_resource type="Resource" id="wall_beach"]
+script = ExtResource("2")
+id = &"wall_beach"
+kind = 0
+top = Vector3(7, 0.8, 0)
+size = Vector3(0.5, 0.8, 8)
+since = 0
+
+[sub_resource type="Resource" id="wall_sandbar"]
+script = ExtResource("2")
+id = &"wall_sandbar"
+kind = 0
+top = Vector3(15, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_pier"]
+script = ExtResource("2")
+id = &"wall_pier"
+kind = 0
+top = Vector3(34.5, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_cliff"]
+script = ExtResource("2")
+id = &"wall_cliff"
+kind = 0
+top = Vector3(71, 3.2, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_cove"]
+script = ExtResource("2")
+id = &"wall_cove"
+kind = 0
+top = Vector3(90, 0.8, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 1
+
+[sub_resource type="Resource" id="wall_start"]
+script = ExtResource("2")
+id = &"wall_start"
+kind = 0
+top = Vector3(0, 0.8, 0)
+size = Vector3(0.5, 0.8, 8)
+since = 2
+
+[sub_resource type="Resource" id="wall_step"]
+script = ExtResource("2")
+id = &"wall_step"
+kind = 0
+top = Vector3(65.5, 2, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
+[sub_resource type="Resource" id="wall_quay"]
+script = ExtResource("2")
+id = &"wall_quay"
+kind = 0
+top = Vector3(114.5, 1, 0)
+size = Vector3(0.5, 0.8, 6)
+since = 2
+
+[sub_resource type="Resource" id="wall_hill"]
+script = ExtResource("2")
+id = &"wall_hill"
+kind = 0
+top = Vector3(137, 2.6, 0)
+size = Vector3(0.5, 0.8, 8)
+since = 2
+
+[sub_resource type="Resource" id="pass_buoy_1"]
+script = ExtResource("3")
+piece = &"buoy_1"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_buoy_2"]
+script = ExtResource("3")
+piece = &"buoy_2"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_gate_1"]
+script = ExtResource("3")
+piece = &"gate_1"
+min_weight = 3
+max_weight = 4
+loose = 2
+
+[sub_resource type="Resource" id="pass_buoy_3"]
+script = ExtResource("3")
+piece = &"buoy_3"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_buoy_4"]
+script = ExtResource("3")
+piece = &"buoy_4"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_buoy_5"]
+script = ExtResource("3")
+piece = &"buoy_5"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_buoy_6"]
+script = ExtResource("3")
+piece = &"buoy_6"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_buoy_7"]
+script = ExtResource("3")
+piece = &"buoy_7"
+min_weight = 1
+max_weight = 4
+loose = 0
+
+[sub_resource type="Resource" id="pass_gate_2"]
+script = ExtResource("3")
+piece = &"gate_2"
+min_weight = 4
+max_weight = 4
+loose = 3
+
+[resource]
+script = ExtResource("1")
+start = Vector3(-5, 0, 0)
+goal = Vector3(141, 1.8, 0)
+goal_radius = 1.5
+fall_line = -3.5
+flags = PackedVector3Array(32, 0, 0, 58, 0, 0, 87.5, 0, 0, 113, 0.2, 0)
+shards = PackedVector3Array(4, 0, -3.4, 35.5, -1.4, -7.9, 65.5, 2.4, -5.9, 84, 4.8, -4.6, 90.5, 0, 11)
+things = Array[Vector4]([Vector4(-2, 0, 2.5, 0), Vector4(36, 0, 2, 1), Vector4(117, 0.2, 2, 2), Vector4(17, 0, -2, 3), Vector4(92, 0, -2, 3), Vector4(43.5, 0, 2, 4)])
+solids = Array[ExtResource("2")]([SubResource("beach"), SubResource("sandbar"), SubResource("buoy_1"), SubResource("buoy_2"), SubResource("pier"), SubResource("latch_1"), SubResource("gate_1"), SubResource("buoy_3"), SubResource("buoy_4"), SubResource("cliff_1"), SubResource("cliff_2"), SubResource("cliff_3"), SubResource("cliff_4"), SubResource("cove"), SubResource("buoy_5"), SubResource("buoy_6"), SubResource("buoy_7"), SubResource("quay"), SubResource("latch_2"), SubResource("gate_2"), SubResource("hill_1"), SubResource("hill_2"), SubResource("rock_beach"), SubResource("buoy_low"), SubResource("shelf"), SubResource("stack_1"), SubResource("stack_2"), SubResource("buoy_far"), SubResource("islet"), SubResource("wall_beach"), SubResource("wall_sandbar"), SubResource("wall_pier"), SubResource("wall_cliff"), SubResource("wall_cove"), SubResource("wall_start"), SubResource("wall_step"), SubResource("wall_quay"), SubResource("wall_hill")])
+path = Array[StringName]([&"beach", &"sandbar", &"buoy_1", &"buoy_2", &"pier", &"buoy_3", &"buoy_4", &"cliff_1", &"cliff_2", &"cliff_3", &"cliff_4", &"cove", &"buoy_5", &"buoy_6", &"buoy_7", &"quay", &"hill_1", &"hill_2"])
+passages = Array[ExtResource("3")]([SubResource("pass_buoy_1"), SubResource("pass_buoy_2"), SubResource("pass_gate_1"), SubResource("pass_buoy_3"), SubResource("pass_buoy_4"), SubResource("pass_buoy_5"), SubResource("pass_buoy_6"), SubResource("pass_buoy_7"), SubResource("pass_gate_2")])

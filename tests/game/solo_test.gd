@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## Para provar sem internet: `tests/offline.sh`.
 
 const DELTA: float = 1.0 / 30.0
-const LIMIT: int = 1800
+const LIMIT: int = 5400
 
 
 func test_each_character_wins_alone() -> void:

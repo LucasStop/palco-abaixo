@@ -16,6 +16,8 @@ MENU_QUIT,Sair do jogo
 MENU_VERSION,Versão {0}
 CITY_GRAY,Fase de teste
 CITY_GRAY_WON,Fase vencida!
+CITY_TORRES,Torres
+CITY_TORRES_WON,Torres vencida!
 WHO_SEAMSTRESS,Costureira
 WHO_ACCORDIONIST,Sanfoneiro
 WHO_VENDOR,Feirante

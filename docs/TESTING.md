@@ -16,6 +16,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 |---|---|---|---|---|---|
 | Regras (`core/`) | Peso, vidas, chefe ou coroa errados | estático, unitário | gdUnit4 | local, PR | |
 | Dados das fases (`data/`) | Fase impossível para alguém | unitário | gdUnit4 (`rotas_test.gd`): cada passagem obrigatória aceita os 15 grupos possíveis de personagens, nas 3 dificuldades; na gangorra, confere peso vezes distância e o contrapeso disponível | local, PR | Mede peso, vão (livre e carregando) e degrau; se o pulo é justo, o playtest diz |
+| Percurso das fases (`data/`) | Números certos numa fase que mesmo assim trava alguém | unitário | gdUnit4 (`percurso_test.gd`): sem cena, um robô por pessoa vence cada cidade com os 15 grupos nas 3 dificuldades, e uma trava impossível reprova; o teste de cada cidade prova que cada personagem pega os 5 pedaços sozinho e volta | local, PR | Não mede se a fase é divertida nem se o caminho é fácil de entender |
 | Cenas, personagens e objetos (`game/`) | Atravessar o chão, controle quebrado, caminho bloqueado | componente, integração | gdUnit4 scene runner; roteiro automático percorre cada fase com cada personagem sozinho, nas 3 dificuldades | PR | Sensação de controle fica com o playtest |
 | Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`); três instâncias percorrem a sala só pelos botões (`tests/e2e/rooms.sh`); quatro entram na issue #9 | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
@@ -66,10 +67,10 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-07 | Jogar sozinho sem internet | `tests/core/rotas_test.gd`, `tests/game/solo_test.gd`, `tests/ui/telas_test.gd`, `tests/offline.sh` | unitário, integração e componente |
 | US-08 | Jogar com amigos pela internet | `tests/e2e/two_players.sh`, `tests/e2e/rooms.sh`, `tests/game/{lobby,pings,online}_test.gd` e roteiro manual | integração, E2E e manual |
 | US-09 | Empurrão, pedaços e coroa | `tests/core/coroa_test.gd`, `tests/game/empurrao_test.gd` | unitário e integração |
-| US-10 | Fase Torres | `tests/core/rotas_test.gd`, `tests/game/torres_test.gd` | unitário e integração |
-| US-11 | Fase Gramado | `tests/core/rotas_test.gd`, `tests/game/gramado_test.gd` | unitário e integração |
-| US-12 | Fase Bento Gonçalves | `tests/core/rotas_test.gd`, `tests/game/bento_test.gd` | unitário e integração |
-| US-13 | Fase São Miguel das Missões | `tests/core/rotas_test.gd`, `tests/game/sao_miguel_test.gd`, revisão manual | unitário, integração e manual |
+| US-10 | Fase Torres | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/torres_test.gd` | unitário e integração |
+| US-11 | Fase Gramado | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/gramado_test.gd` | unitário e integração |
+| US-12 | Fase Bento Gonçalves | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/bento_test.gd` | unitário e integração |
+| US-13 | Fase São Miguel das Missões | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/sao_miguel_test.gd`, revisão manual | unitário, integração e manual |
 | US-14 | Fase Porto Alegre e chefe | `tests/core/chefe_test.gd`, `tests/game/porto_alegre_test.gd` | unitário e integração |
 | US-15 | Mapa com caminho | `tests/ui/mapa_test.gd` | componente |
 | US-16 | História em cenas curtas | `tests/ui/cenas_test.gd` | componente |

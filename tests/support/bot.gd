@@ -2,7 +2,8 @@ class_name Bot
 extends RefCounted
 
 ## Joga a fase sozinho, com os mesmos comandos de uma pessoa: anda pelo caminho
-## escrito em `LevelData.path` e abre as travas no meio dele.
+## escrito em `LevelData.path` e abre as travas no meio dele. Em grupo, passa um por
+## vez em peça que mexe, e só um busca o peso que falta.
 
 var stage: Stage
 var walker: Walker
@@ -28,6 +29,9 @@ func think() -> void:
 	move = Vector2.ZERO
 	if walker.is_out():
 		return
+	if walker.held_by != 0:
+		jump = _tap()
+		return
 	var at: Vector3 = stage.world_of(walker)
 	if walker.on == Body.AIR:
 		move = _toward(at, _next_top())
@@ -38,15 +42,19 @@ func think() -> void:
 	var gate: Piece = _closed_gate(at)
 	if gate != null:
 		var latch: SolidData = stage.level.solid(gate.data.link)
-		var missing: int = latch.need - stage.weight_of(walker)
-		var thing: Prop = _loose_near(latch.top) if missing > 0 else null
+		var team: Array[Walker] = _team()
+		var missing: int = latch.need
+		for mate: Walker in team:
+			missing -= stage.weight_of(mate)
+		var is_mine: bool = missing > 0 and team[0] == walker
+		var thing: Prop = _loose_near(latch.top) if is_mine else null
 		if thing == null:
 			move = _toward(at, latch.top)
 		else:
 			move = _toward(at, thing.pos)
 			# Um passo sim, outro não: o que vale é o toque.
-			_tapped = not _tapped and at.distance_to(thing.pos) < 1.0
-			act = _tapped
+			act = at.distance_to(thing.pos) < 1.0 and _tap()
+		jump = _wall_ahead(at)
 		return
 	if _reached == stage.level.path.size() - 1:
 		if not stage.is_home(walker):
@@ -54,7 +62,47 @@ func think() -> void:
 			jump = _wall_ahead(at)
 		return
 	move = _toward(at, _next_top())
-	jump = at.x > _edge() - 0.35 or _wall_ahead(at)
+	var at_edge: bool = at.x > _edge() - 0.35
+	if at_edge and not _is_my_turn(at):
+		move = Vector2.ZERO
+		return
+	jump = at_edge or _wall_ahead(at)
+
+
+## Um passo sim, outro não: o que vale é o toque.
+func _tap() -> bool:
+	_tapped = not _tapped
+	return _tapped
+
+
+## Quem está no mesmo trecho do caminho, na ordem da fila.
+func _team() -> Array[Walker]:
+	var here: SolidData = stage.level.solid(stage.level.path[_reached])
+	var reach: float = here.size.x / 2.0 + Stage.FOOTING
+	return stage.walkers.filter(
+		func(mate: Walker) -> bool:
+			var off: float = stage.world_of(mate).x - here.top.x
+			return mate.on != Body.AIR and absf(off) <= reach
+	)
+
+
+## Falso enquanto houver alguém em cima, ou a caminho, de uma peça que mexe, ou outra
+## pessoa na frente na fila.
+func _is_my_turn(at: Vector3) -> bool:
+	var next: SolidData = stage.level.solid(stage.level.path[_reached + 1])
+	if next.kind == SolidData.Kind.FIXED:
+		return true
+	var team: Array[Walker] = _team()
+	for mate: Walker in stage.walkers:
+		if mate == walker or mate.is_out() or mate.held_by != 0:
+			continue
+		var x: float = stage.world_of(mate).x
+		if mate in team:
+			if x > at.x + 0.01 or (absf(x - at.x) <= 0.01 and mate.order < walker.order):
+				return false
+		elif x > at.x and x <= next.top.x + next.size.x / 2.0 + Stage.FOOTING:
+			return false
+	return true
 
 
 func _loose_near(at: Vector3) -> Prop:
