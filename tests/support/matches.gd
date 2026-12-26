@@ -31,6 +31,7 @@ static func play(stage: Stage, mask: int) -> void:
 			bots.append(Bot.new(stage, walker))
 	var still: int = 0
 	var farthest: float = -INF
+	var turned: int = 0
 	while still < STUCK:
 		for bot: Bot in bots:
 			bot.think()
@@ -51,6 +52,10 @@ static func play(stage: Stage, mask: int) -> void:
 		still += 1
 		if sum > farthest + 0.1:
 			farthest = sum
+			still = 0
+		# No chefe se vai e volta: avançar é virar a grelha.
+		if stage.boss != null and stage.boss.turned > turned:
+			turned = stage.boss.turned
 			still = 0
 
 

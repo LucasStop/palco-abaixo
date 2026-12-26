@@ -49,7 +49,8 @@ func _process(delta: float) -> void:
 	var folder: String = OS.get_cmdline_user_args()[0]
 	get_viewport().get_texture().get_image().save_png("%s/shot_%02d.png" % [folder, _shots])
 	_shots += 1
-	if _shots >= 40 or _main.arena.stage.is_home(_bot.walker):
+	var is_over: bool = _main.arena.stage.result != Stage.Result.NONE
+	if _shots >= 60 or is_over or _main.arena.stage.is_home(_bot.walker):
 		_report()
 		get_tree().quit()
 

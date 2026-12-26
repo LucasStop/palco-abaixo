@@ -102,6 +102,16 @@ enum Thing { SACK, BOX, BARREL, BALLOON, CORN }
 ## Quanto fica quebrada.
 @export var plank_back_after: float
 
+@export_group("Chefe")
+## Distância da borda ao centro da grelha, em metros.
+@export var boss_arm: float
+## Peso vezes distância que vira a grelha, na ordem de `Difficulty`, e por quanto tempo.
+@export var boss_need: PackedInt32Array
+@export var boss_hold: float
+## Quanto o espeto arrasta quem pisa nele, em metros por segundo. Um por virada: a
+## quantidade é a de vezes que a grelha precisa virar.
+@export var spit_speed: PackedFloat32Array
+
 @export_group("Apontar")
 ## Quanto o lugar apontado fica à vista e quanto esperar para apontar de novo.
 @export var ping_seconds: float

@@ -100,14 +100,8 @@ func _states() -> Dictionary[String, Callable]:
 			_main.ui.go(&"map"),
 		"t06-grupo": _story_group.bind(false),
 		"t06-esperando": _story_group.bind(true),
-		"t05-chefe":
-		func() -> void:
-			_level(Balance.Who.VENDOR)
-			_hud().show_boss(1, 0.0),
-		"t05-chefe-virando":
-		func() -> void:
-			_level(Balance.Who.MASON)
-			_hud().show_boss(2, 0.6),
+		"t05-chefe": _boss.bind(Balance.Who.VENDOR, 1, 0.0),
+		"t05-chefe-virando": _boss.bind(Balance.Who.MASON, 2, 1.2),
 		"t07-venceu": _won.bind([Balance.Who.VENDOR], [1, 1, 0, 1, 1]),
 		"t07-grupo": _won.bind([0, 1, 2, 3], [1, 2, 2, 2, 4]),
 		"t07-empate": _won.bind([0, 1, 2], [1, 1, 2, 2, 0]),
@@ -244,6 +238,23 @@ func _level(who: Balance.Who) -> Stage:
 	_main.arena.halted = true
 	_main.arena.stage.taken[1] = 1
 	return _main.arena.stage
+
+
+## Na churrasqueira, com `turned` viradas e a pessoa na borda pedida se já segura peso.
+func _boss(who: Balance.Who, turned: int, held: float) -> void:
+	_main.level = &"porto_alegre"
+	var stage: Stage = _level(who)
+	stage.boss.turned = turned
+	stage.boss.held = held
+	stage.walkers[0].flag = stage.level.flags.size() - 1
+	_hud()._flag = stage.walkers[0].flag
+	var rim: Piece = stage.boss.asked() if held > 0.0 else stage.boss.rims[1]
+	stage.place(stage.walkers[0], rim.data.top)
+	_main.arena.players[0].snap()
+	_main.arena.players[0].position = rim.data.top
+	_main._aim = _main._focus()
+	if held > 0.0:
+		_hud().show_caption("CAP_GRILL")
 
 
 func _hud() -> HudScreen:

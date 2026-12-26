@@ -4,7 +4,7 @@ extends Resource
 ## Uma fase inteira: chão, peças, objetos, bandeiras e chegada. Corre em +x.
 
 ## As cidades, na ordem do mapa. O jogo e as provas de rota leem esta lista.
-const CITIES: Array[StringName] = [&"torres", &"gramado", &"bento", &"sao_miguel"]
+const CITIES: Array[StringName] = [&"torres", &"gramado", &"bento", &"sao_miguel", &"porto_alegre"]
 ## Fase cinza com as peças que mexem, só para teste. O jogador nunca chega nela.
 const GRAY: StringName = &"gray"
 
@@ -29,6 +29,10 @@ func solid(id: StringName) -> SolidData:
 		if data.id == id:
 			return data
 	return null
+
+
+func has_boss() -> bool:
+	return solids.any(func(data: SolidData) -> bool: return data.kind == SolidData.Kind.RIM)
 
 
 static func path_of(level: StringName) -> String:

@@ -12,6 +12,7 @@ const DIR: String = "res://assets/audio/sfx/%s.wav"
 const STEPS: Array[String] = ["seamstress", "accordionist", "vendor", "builder"]
 const DUST: Color = Color("#E8D6B0")
 const SPRAY: Color = Color("#FFFAF0")
+const EMBERS: Array[Color] = [Color("#F9B233"), Color("#E8742C"), Color("#D7263D")]
 const PARTY: Array[Color] = [Color("#D7263D"), Color("#F9B233"), Color("#1F6F54")]
 ## Volume cai 1,2 dB por metro até quem joga; além de `EARSHOT`, silêncio.
 const FALLOFF: float = 1.2
@@ -46,6 +47,8 @@ func _init(arena: Arena) -> void:
 
 func _ready() -> void:
 	_voices.play()
+	if _arena.players.any(func(player: Player) -> bool: return player.crown.visible):
+		ring(&"crown")
 
 
 ## Toca uma vez, mais baixo quanto mais longe de quem joga.
@@ -122,7 +125,10 @@ func _on_did(what: StringName, player: Player) -> void:
 
 func _splash(at: Vector3) -> void:
 	noted.emit("CAP_FALL")
-	if _arena.has_sea():
+	var boss: Boss = _arena.stage.boss
+	if boss != null and at.x > boss.rims[0].data.top.x:
+		puff(at, EMBERS, 18, 5.0)
+	elif _arena.has_sea():
 		ring(&"splash", at)
 		puff(at, [SPRAY], 18, 5.0)
 
@@ -136,14 +142,22 @@ func _process(delta: float) -> void:
 		&"lives": stage.lives,
 		&"home": stage.walkers.filter(stage.is_home).size(),
 		&"props": stage.props.map(_state_of),
+		&"turned": 0 if stage.boss == null else stage.boss.turned,
+		&"held": 0.0 if stage.boss == null else stage.boss.held,
 	}
 	if not _was.is_empty():
 		_watch_pieces(now, delta)
 		_watch_party(now)
 		_watch_props(now)
+		_watch_boss(now)
 	_was = now
 	hum(&"glide_loop", _is_anyone(&"glide"))
 	hum(&"slide_loop", _is_anyone(&"slide"))
+	var spinning: Vector3 = Vector3.INF
+	for piece: Piece in stage.pieces:
+		if piece.data.kind == SolidData.Kind.SPIT and piece.value != 0.0:
+			spinning = _nearer(piece.data.top, spinning)
+	hum(&"skewer_loop", spinning.is_finite(), spinning)
 
 
 func _is_anyone(doing: StringName) -> bool:
@@ -186,6 +200,21 @@ func _watch_pieces(now: Dictionary[StringName, Variant], delta: float) -> void:
 	hum(&"creak_loop", creaking.is_finite(), creaking)
 	if not was_creaking and creaking.is_finite() and _away(creaking) <= EARSHOT:
 		noted.emit("CAP_CREAK")
+
+
+## A grelha range quando o peso certo chega, e derruba brasa quando vira.
+func _watch_boss(now: Dictionary[StringName, Variant]) -> void:
+	var boss: Boss = _arena.stage.boss
+	if boss == null:
+		return
+	if now[&"held"] > 0.0 and _was[&"held"] == 0.0:
+		noted.emit("CAP_GRILL")
+	if now[&"turned"] > _was[&"turned"]:
+		var tipped: Vector3 = boss.middle()
+		tipped.x += boss.side_at(now[&"turned"] - 1) * 2.5
+		ring(&"grill_tip", tipped)
+		puff(tipped + Vector3.DOWN, EMBERS, 36, 7.0)
+		noted.emit("CAP_GRILL_TIP")
 
 
 func _nearer(one: Vector3, two: Vector3) -> Vector3:

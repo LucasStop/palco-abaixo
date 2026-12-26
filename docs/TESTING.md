@@ -71,7 +71,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-11 | Fase Gramado | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/gramado_test.gd` | unitário e integração |
 | US-12 | Fase Bento Gonçalves | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/bento_test.gd` | unitário e integração |
 | US-13 | Fase São Miguel das Missões | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/sao_miguel_test.gd`, revisão manual | unitário, integração e manual |
-| US-14 | Fase Porto Alegre e chefe | `tests/core/chefe_test.gd`, `tests/game/porto_alegre_test.gd` | unitário e integração |
+| US-14 | Fase Porto Alegre e chefe | `tests/core/chefe_test.gd`, `tests/game/porto_alegre_test.gd`, `tests/game/som_test.gd` | unitário e integração |
 | US-15 | Mapa com caminho | `tests/ui/mapa_test.gd` e `tests/e2e/rooms.sh` | componente e E2E |
 | US-16 | História em cenas curtas | `tests/ui/mapa_test.gd` e `tests/e2e/rooms.sh` | componente e E2E |
 | US-17 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |

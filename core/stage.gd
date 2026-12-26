@@ -41,6 +41,9 @@ var send_order: Callable = obey
 ## arremessa e não é agarrado.
 var order_wait: int = 0
 
+## A churrasqueira, ou nulo nas fases sem chefe.
+var boss: Boss
+
 ## Outro lado do elevador ou trava da passagem, por índice; nulo nas outras peças.
 var _links: Array[Piece] = []
 ## Passos que faltam para cada pessoa ficar livre da última ordem.
@@ -69,6 +72,8 @@ func _init(
 			pieces.append(Piece.new(data))
 	for piece: Piece in pieces:
 		_links.append(piece_named(piece.data.link) if piece.data.link != &"" else null)
+	if level.has_boss():
+		boss = Boss.new(pieces, balance, difficulty)
 	for thing: Vector4 in level.things:
 		var prop: Prop = Prop.new(int(thing.w), Vector3(thing.x, thing.y, thing.z))
 		props.append(prop)
@@ -164,7 +169,10 @@ func load_on(index: int) -> int:
 	return total
 
 
+## Com chefe não há chegada: a fase acaba quando ele cai.
 func is_home(walker: Walker) -> bool:
+	if boss != null:
+		return false
 	return walker.on != Body.AIR and world_of(walker).distance_to(level.goal) <= level.goal_radius
 
 
@@ -192,11 +200,26 @@ func step_world(delta: float) -> void:
 		_step_prop(prop, delta)
 	_tell_burdens()
 	_step_pieces(delta)
+	_step_boss(delta)
 	_raise_flag()
 	_take_shards()
 	_count_falls()
-	if result == Result.NONE and not walkers.is_empty() and walkers.all(is_home):
+	var is_won: bool = boss.is_down() if boss != null else walkers.all(is_home)
+	if result == Result.NONE and not walkers.is_empty() and is_won:
 		result = Result.WON
+
+
+## O que estava solto na borda cai na brasa quando a grelha vira, para um objeto
+## esquecido não fazer a virada seguinte sozinho.
+func _step_boss(delta: float) -> void:
+	if boss == null:
+		return
+	var rim: int = pieces.find(boss.asked())
+	if boss.step(delta):
+		for prop: Prop in props:
+			if prop.on == rim:
+				prop.on = Body.AIR
+				prop.out_for = delta
 
 
 ## A bandeira vale para o grupo assim que uma pessoa encosta, e nunca volta atrás.
@@ -530,6 +553,8 @@ func _walk(body: Body, velocity: Vector2, delta: float) -> void:
 	var along: Vector3 = Vector3(velocity.x, 0, velocity.y)
 	if piece.data.kind == SolidData.Kind.SEESAW:
 		along.x += balance.slide_at(piece.value)
+	elif piece.data.kind == SolidData.Kind.SPIT:
+		along.x += piece.value
 	var from: Vector3 = world_of(body)
 	body.pos += along * delta
 	var to: Vector3 = _out_of_walls(world_of(body), from)

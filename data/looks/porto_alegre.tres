@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CityLook" format=3]
+
+[ext_resource type="Script" path="res://game/city_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+paint = "basalto/cais"
+paints = Dictionary[StringName, String]({
+&"rim_near": "aco/tijolo",
+&"rim_far": "aco/tijolo",
+&"raft": "madeira/madeira",
+&"crate_1": "madeira/madeira",
+&"crate_2": "madeira/madeira",
+&"crate_3": "madeira/madeira",
+&"crate_4": "madeira/madeira",
+&"wall_quay": "madeira/madeira",
+&"wall_deck_5": "madeira/madeira",
+&"wall_yard": "madeira/madeira",
+&"wall_deck_2": "madeira/madeira",
+&"wall_deck_4": "madeira/madeira",
+&"wall_start": "madeira/madeira",
+&"wall_deck_3": "madeira/madeira",
+&"wall_deck_6": "madeira/madeira",
+&"wall_deck_7": "madeira/madeira",
+&"gate_1": "lona/lona",
+&"gate_2": "lona/lona"
+})
+sea = -2.9
+sea_colors = PackedColorArray(0.310, 0.498, 0.573, 1, 0.451, 0.624, 0.671, 1, 0.937, 0.890, 0.796, 1)
+models = Dictionary[StringName, PackedVector4Array]({
+&"usina": PackedVector4Array(4, -1.4, -12, 0),
+&"mercado": PackedVector4Array(78, -1.4, -12.5, 0),
+&"predio_a": PackedVector4Array(44, -1.4, -13.5, 0, 112, -1.4, -13.5, 0, 131, -1.4, -13.5, 0),
+&"predio_b": PackedVector4Array(50.5, -1.4, -12.8, 0, 106, -1.4, -13, 0, 124.6, -1.4, -13, 0, 148.5, -1.4, -13, 0),
+&"jacaranda": PackedVector4Array(-6.4, -1.4, -9.4, 0, 12.2, -1.4, -10, 0, 40.2, -1.4, -9.8, 0, 55, -1.4, -10, 0, 69.5, -1.4, -9.8, 0, 86.8, -1.4, -9.8, 0, 102, -1.4, -10, 0, 117, -1.4, -10, 0, 137, -1.4, -11, 0, 143, -1.4, -11.4, 0),
+&"barco": PackedVector4Array(22, -2.9, -10, 20, 93, -2.9, -10, -15, 60, -2.9, 8, 160, 118, -2.9, 8.5, 10),
+&"cisne": PackedVector4Array(29, -2.9, -9.5, 0),
+&"poste": PackedVector4Array(-2.5, 0, -3.6, 0, 15, 0, -2.6, 0, 45, 1.2, -2.6, 0, 75, 0, -2.6, 0, 110, 1.2, -2.6, 0, 135.3, 0.2, -3.6, 0),
+&"gaivota": PackedVector4Array(9.4, 0, -3.4, 30, 36.4, 0, -2.5, -30, 86.4, 0, 2.5, 200),
+&"caixa": PackedVector4Array(9, 0, 3.2, 10, 126.6, 0.2, -3.2, 20)
+})
+hills = Dictionary[String, PackedVector3Array]({
+"basalto/cais": PackedVector3Array(4, -1.4, -12.6, 26, 6, 8, 47.5, -1.4, -12.8, 20, 6, 8, 78, -1.4, -12.6, 22, 6, 8, 109, -1.4, -13, 18, 6, 8, 135, -1.4, -13.2, 32, 6, 8)
+})
+bunting = PackedVector3Array(-7.4, 0, -3.8, 8, 0, -3.8, 127, 0.2, -3.8, 134.6, 0.2, -3.8)
