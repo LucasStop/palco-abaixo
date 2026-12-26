@@ -5,6 +5,7 @@ extends UiScreen
 ## nada aqui pega o mouse.
 
 const FLAG_SECONDS: float = 4.0
+const LEFT_SECONDS: float = 5.0
 const CAPTION_SECONDS: float = 3.0
 const NOTICES_WIDTH: float = 820.0
 const MARGIN: int = 48
@@ -14,6 +15,8 @@ const BOSS_WIDTH: float = 720.0
 const BOSS_TURNS: int = 3
 ## Altura da placa sobre a trava, em metros.
 const SIGN_LIFT: float = 2.2
+## Folga entre a borda da tela e a placa de um lugar apontado fora dela.
+const PIN_EDGE: float = 24.0
 const JUMP_TIPS: Array[String] = [
 	"TIP_JUMP_SEAMSTRESS", "TIP_JUMP_ACCORDIONIST", "TIP_JUMP", "TIP_JUMP"
 ]
@@ -36,6 +39,8 @@ var caption_text: UiLabel
 var notices: Dictionary[StringName, PanelContainer] = {}
 ## Placas à vista, pelo índice da peça.
 var signs: Dictionary[int, PanelContainer] = {}
+## Lugares apontados à vista, por quem apontou.
+var pins: Dictionary[int, PanelContainer] = {}
 
 var _lives_word: UiLabel
 var _pieces: HBoxContainer
@@ -56,6 +61,7 @@ func build() -> void:
 	if mine != null:
 		_flag = mine.walker.flag
 		_build_me(mine)
+	ui.main.pings.pinged.connect(_on_pinged)
 	_build_boss()
 	caption = _box(&"CaptionPanel", Control.PRESET_BOTTOM_RIGHT)
 	caption_text = UiKit.one_line("", [""])
@@ -79,6 +85,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		UiSound.ring(&"confirm")
 		PauseDialog.open(ui)
+
+
+func show_left(who: Balance.Who) -> void:
+	_flash(&"left", LEFT_SECONDS, "HUD_LEFT", [WhoCard.called_first(who)], Notice.Kind.WARNING)
+
+
+func _on_pinged(id: int) -> void:
+	# Quem apontou já sabe.
+	if not is_inside_tree() or id == multiplayer.get_unique_id():
+		return
+	var arena: Arena = ui.main.arena
+	var called: String = WhoCard.called_first(arena.player_with(id).walker.who)
+	_flash(&"ping", arena.stage.balance.ping_seconds, "HUD_PING", [called])
 
 
 ## Som importante, em texto (US-19).
@@ -111,6 +130,7 @@ func _process(delta: float) -> void:
 	var stage: Stage = arena.stage
 	_show_team(stage)
 	_place_signs(arena)
+	_place_pins(arena)
 	var mine: Player = _mine()
 	if mine != null:
 		_show_me(stage, mine.walker)
@@ -234,6 +254,41 @@ func _place_signs(arena: Arena) -> void:
 		signs[index].position = to_here * spot - Vector2(box.x / 2.0, box.y)
 
 
+## Placa em cima de cada lugar apontado. Fora da tela, ela para na borda.
+func _place_pins(arena: Arena) -> void:
+	var spots: Dictionary[int, Vector3] = ui.main.pings.spots
+	for id: int in pins.keys():
+		if not spots.has(id):
+			pins[id].queue_free()
+			pins.erase(id)
+	var to_here: Transform2D = get_global_transform_with_canvas().affine_inverse()
+	for id: int in spots:
+		if arena.player_with(id) == null:
+			continue
+		if not pins.has(id):
+			pins[id] = _new_pin(arena.player_with(id).walker.who)
+		var box: Vector2 = pins[id].get_combined_minimum_size()
+		var spot: Vector2 = to_here * ui.main.view.on_screen(spots[id])
+		var edge: Vector2 = Vector2(PIN_EDGE, PIN_EDGE)
+		pins[id].size = box
+		pins[id].position = (spot - Vector2(box.x / 2.0, box.y + PIN_EDGE)).clamp(
+			edge, size - box - edge
+		)
+
+
+func _new_pin(who: Balance.Who) -> PanelContainer:
+	var made: PanelContainer = PanelContainer.new()
+	made.theme_type_variation = &"SignOk"
+	add_child(made)
+	move_child(made, 0)
+	var line: HBoxContainer = HBoxContainer.new()
+	made.add_child(line)
+	line.add_child(PixelIcon.new(WhoCard.ICONS[who]))
+	line.add_child(UiKit.one_line("HUD_HERE"))
+	_let_clicks_through(made)
+	return made
+
+
 func _new_sign() -> PanelContainer:
 	var made: PanelContainer = PanelContainer.new()
 	add_child(made)
@@ -277,8 +332,14 @@ func _drop_notice(id: StringName) -> void:
 		notices.erase(id)
 
 
-func _flash(id: StringName, seconds: float, key: String, args: Array = []) -> void:
-	_toggle(id, true, Notice.Kind.INFO, key, args)
+func _flash(
+	id: StringName,
+	seconds: float,
+	key: String,
+	args: Array = [],
+	kind: Notice.Kind = Notice.Kind.INFO
+) -> void:
+	_toggle(id, true, kind, key, args)
 	_left[id] = seconds
 
 

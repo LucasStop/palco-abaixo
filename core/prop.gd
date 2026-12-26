@@ -6,7 +6,7 @@ extends Body
 var kind: Balance.Thing
 var home: Vector3
 ## Poder: segundos que restam, ou 0 se ninguém o pegou, e quem o arremessou, até
-## ele pousar. Só quem hospeda sabe.
+## ele pousar. Pela rede vão só os segundos inteiros, para a tela de quem o usa.
 var left: float = 0.0
 var thrown_by: int = 0
 
@@ -21,7 +21,7 @@ func is_power() -> bool:
 
 
 func pack() -> Array:
-	return [pos, on, held_by, out_for]
+	return [pos, on, held_by, out_for, ceilf(left)]
 
 
 func unpack(state: Array) -> void:
@@ -29,3 +29,4 @@ func unpack(state: Array) -> void:
 	on = state[1]
 	held_by = state[2]
 	out_for = state[3]
+	left = state[4]

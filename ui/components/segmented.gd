@@ -9,6 +9,7 @@ signal chosen(value: Variant)
 var value: Variant
 
 var _values: Array = []
+var _locked: bool = false
 
 
 ## `items` é uma lista de pares `[valor, rótulo]`.
@@ -22,6 +23,24 @@ func _init(items: Array, current: Variant) -> void:
 		option.set_pressed_no_signal(item[0] == current)
 		_values.append(item[0])
 		add_child(option)
+
+
+## Mostra a escolha que outra pessoa fez, sem avisar ninguém.
+func show_value(picked: Variant) -> void:
+	value = picked
+	selected().set_pressed_no_signal(true)
+	_disable_others()
+
+
+## Só para olhar. A escolhida continua acesa: apagada, não se vê qual é.
+func lock() -> void:
+	_locked = true
+	_disable_others()
+
+
+func _disable_others() -> void:
+	for option: Button in get_children():
+		option.disabled = _locked and option != selected()
 
 
 ## O botão escolhido, para começar o foco nele.

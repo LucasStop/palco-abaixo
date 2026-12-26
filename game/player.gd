@@ -54,6 +54,7 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	sync.state_properties = [":state"]
 	for command: String in ["move", "jump", "act", "skill", "push"]:
 		sync.input_properties.append("Input:" + command)
+	arena.only_for_players(sync.visibility_filter)
 	add_child(sync)
 
 
@@ -86,10 +87,13 @@ func _obey_until(tick: int) -> void:
 ## Quem hospeda mexe em outra pessoa por aqui. O passo marcado ainda não chegou em
 ## nenhum computador, então todos aplicam no mesmo e a rede pode repeti-lo.
 func order(what: Array) -> void:
-	_obey_at.rpc(NetworkTime.tick + ORDER_DELAY, what)
+	var tick: int = NetworkTime.tick + ORDER_DELAY
+	for id: int in arena.guests():
+		_obey_at.rpc_id(id, tick, what)
+	_obey_at(tick, what)
 
 
-@rpc("authority", "call_local", "reliable")
+@rpc("authority", "call_remote", "reliable")
 func _obey_at(tick: int, what: Array) -> void:
 	for old: int in _orders.keys():
 		if old < tick - NetworkRollback.history_limit:

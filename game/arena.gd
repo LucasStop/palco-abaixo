@@ -69,6 +69,8 @@ var _things_now: PackedVector3Array = []
 var _things_out: Array[bool] = []
 var _noted_tick: int = 0
 var _shards: Array[MeshInstance3D] = []
+## Quem começou esta fase.
+var _crew: Array[int] = []
 
 
 ## `crew` é o personagem de cada pessoa, pelo id dela na rede; `crowned`, quem entra
@@ -86,6 +88,7 @@ func _init(
 	_add_goal()
 	for prop: Prop in stage.props:
 		_add_thing(prop)
+	_crew = crew.keys()
 	for id: int in crew:
 		var walker: Walker = Walker.new(id, crew[id])
 		stage.add_walker(walker)
@@ -93,9 +96,13 @@ func _init(
 		player.crown.visible = crowned.has(id)
 		players.append(player)
 		add_child(player)
+	# Atrás do menu não há o que mandar.
+	if crew.is_empty():
+		return
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
 	sync.properties = [":pieces", ":things", ":standing"]
+	only_for_players(sync.visibility_filter)
 	add_child(sync)
 
 
@@ -145,6 +152,20 @@ func remove_player(id: int) -> void:
 	players.erase(player)
 	stage.walkers.erase(player.walker)
 	player.queue_free()
+
+
+## Quem espera na sala não tem esta fase, e a rede não deve mandá-la a ele.
+func only_for_players(filter: PeerVisibilityFilter) -> void:
+	filter.add_visibility_filter(_crew.has)
+
+
+## Os outros computadores que jogam esta fase.
+func guests() -> Array[int]:
+	var ids: Array[int] = []
+	for id: int in multiplayer.get_peers():
+		if player_with(id) != null:
+			ids.append(id)
+	return ids
 
 
 func _on_tick(delta: float, _tick: int) -> void:

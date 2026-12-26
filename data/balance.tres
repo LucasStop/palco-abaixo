@@ -47,3 +47,7 @@ slide_base = 1.0
 slide_per_degree = 0.5
 slide_max = 8.0
 gate_speed = 2.0
+ping_seconds = 4.0
+ping_every = 1.0
+ping_distance = 3.0
+ping_reach = 30.0

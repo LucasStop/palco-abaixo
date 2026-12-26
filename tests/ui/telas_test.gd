@@ -129,9 +129,9 @@ func test_the_pause_stops_the_level_and_leaving_asks_first(
 
 func test_the_difficulty_changes_the_lives_on_screen() -> void:
 	_open(false)
-	_main.ui.go(&"pick")
-	var pick: PickScreen = _main.ui.screen as PickScreen
 	for level: int in [Balance.Difficulty.EASY, Balance.Difficulty.HARD]:
+		_main.ui.go(&"pick")
+		var pick: PickScreen = _main.ui.screen as PickScreen
 		pick.levels.chosen.emit(level)
 		assert_int(_main.difficulty).is_equal(level)
 		var expected: int = _main.arena.stage.balance.lives[level]
@@ -239,3 +239,14 @@ func test_every_text_exists() -> void:
 				if key.ends_with("_WON"):
 					continue
 				assert_str(tr(key)).override_failure_message(key + " em " + file).is_not_equal(key)
+
+
+## US-04: o convidado vê a dificuldade da sala, mas não muda.
+func test_the_guest_sees_the_difficulty_but_cannot_change_it() -> void:
+	var levels: Segmented = auto_free(Segmented.new(PickScreen.LEVELS, Balance.Difficulty.EASY))
+	add_child(levels)
+	levels.lock()
+	levels.show_value(Balance.Difficulty.HARD)
+	for option: Button in levels.get_children():
+		assert_bool(option.disabled).is_equal(option != levels.selected())
+	assert_bool(levels.selected().button_pressed).is_true()

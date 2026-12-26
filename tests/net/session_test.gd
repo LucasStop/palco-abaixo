@@ -113,7 +113,7 @@ func test_a_silent_host_is_given_up_with_time_to_spare() -> void:
 	await _saw(guest, ["joined", 1])
 	var from: int = Time.get_ticks_msec()
 	host.set_process(false)
-	await _saw(guest, ["ended", Session.Reason.HOST_LEFT])
+	await _saw(guest, ["ended", Session.Reason.DROPPED])
 	assert_int(Time.get_ticks_msec() - from).is_between(3500, 7500)
 	assert_array(_ended(guest)).has_size(1)
 

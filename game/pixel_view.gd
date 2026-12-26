@@ -47,6 +47,12 @@ func on_screen(at: Vector3) -> Vector2:
 	return camera.unproject_position(at) * stretch_shrink
 
 
+## De onde sai e para onde vai a linha de visão de um pixel da janela.
+func ray_at(pixel: Vector2) -> Array[Vector3]:
+	var at: Vector2 = pixel / stretch_shrink
+	return [camera.project_ray_origin(at), camera.project_ray_normal(at)]
+
+
 ## A última coluna e a última linha podem passar da janela: melhor que esticar.
 func _fit() -> void:
 	var window: Vector2i = get_window().size

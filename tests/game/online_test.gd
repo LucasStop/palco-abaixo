@@ -85,3 +85,34 @@ func test_quitting_without_a_room_is_immediate() -> void:
 	NetworkTime.stop()
 	main.quit()
 	assert_int(main.quits).is_equal(1)
+
+
+## US-08, T11: pelo menu, o fim da sala volta ao menu e diz o que houve.
+func test_the_end_of_the_menu_room_goes_back_to_the_menu() -> void:
+	var titles: Dictionary[Session.Reason, String] = {
+		Session.Reason.HOST_LEFT: "ENDED_HOST_TITLE", Session.Reason.DROPPED: "ENDED_DROP_TITLE"
+	}
+	for reason: Session.Reason in titles:
+		var main: Main = _main_in_room()
+		main.direct = false
+		main.session.ended.connect(main._on_ended)
+		main._on_ended(reason)
+		assert_object(main.session).is_null()
+		assert_str(main.ui.screen_id).is_equal("menu")
+		assert_str(main.ui.dialog.title.key).is_equal(titles[reason])
+
+
+## Toda falha tem frase no formulário, que guarda o código digitado.
+func test_every_failure_is_explained_on_the_form() -> void:
+	var main: Main = _main_in_room()
+	for failure: EosRoom.Failure in EosRoom.Failure.values():
+		if failure == EosRoom.Failure.NONE:
+			continue
+		main.ui.go(&"friends")
+		var form: FriendsScreen = main.ui.screen as FriendsScreen
+		form._code = "K7M2Q"
+		form._wait(true)
+		main.ui.room_ended(failure, Session.Reason.CONNECT_FAILED)
+		assert_str(tr(form.error_key)).is_not_equal(form.error_key)
+		assert_str(form.field.text).is_equal("K7M2Q")
+		assert_object(main.ui.dialog).is_null()

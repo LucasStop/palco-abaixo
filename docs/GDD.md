@@ -182,6 +182,8 @@ No difícil o pedreiro escorrega se parar na ponta, e um saco do outro lado reso
 | Apontar um lugar | Botão do meio | Direcional para cima |
 | Pausar | Esc | Start |
 
+O lugar apontado aparece para a equipe por 4 s, com o ícone de quem apontou. Dá para apontar uma vez por segundo, até 30 m do personagem. No controle, o lugar fica 3 m à frente (proposta; números em `data/balance.tres`).
+
 Toda tecla pode ser trocada. Não há voz no jogo.
 
 ## 6. Personagens

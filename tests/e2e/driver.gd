@@ -50,6 +50,12 @@ var _code: String = ""
 
 
 func _ready() -> void:
+	# O pacote só abre esta cena; a sala pelos botões é outro robô.
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--role="):
+			set_process(false)
+			add_child((load("res://tests/e2e/room_driver.tscn") as PackedScene).instantiate())
+			return
 	# Um arquivo por instância, nunca o de quem joga.
 	ProgressFile.path = OS.get_temp_dir().path_join("palco_e2e_%d.json" % OS.get_process_id())
 	_main = load("res://game/main.tscn").instantiate()

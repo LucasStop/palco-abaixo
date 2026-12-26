@@ -23,7 +23,10 @@ func main_focus() -> Control:
 
 ## Esc ou B fazem o que o botão de sair faz.
 func back() -> bool:
-	ui.main.leave_level()
+	if _is_guest():
+		ui.main.leave_level()
+	else:
+		ui.main.next()
 	return true
 
 
@@ -42,9 +45,23 @@ func _build_won(stage: Stage) -> void:
 		_add_team(inside, stage)
 	var actions: HFlowContainer = UiKit.row()
 	inside.add_child(actions)
-	main_button = UiKit.button("COMMON_CONTINUE", ui.main.leave_level, &"PrimaryButton")
+	if _is_guest():
+		_add_waiting(actions)
+		return
+	main_button = UiKit.button("COMMON_CONTINUE", ui.main.next, &"PrimaryButton")
 	actions.add_child(main_button)
 	actions.add_child(UiKit.button("RESULT_AGAIN", ui.main.retry))
+
+
+func _is_guest() -> bool:
+	return ui.main.session != null and not multiplayer.is_server()
+
+
+## Quem criou a sala decide o que vem depois.
+func _add_waiting(actions: HFlowContainer) -> void:
+	actions.add_child(UiKit.one_line("RESULT_WAIT", [], &"MutedLabel"))
+	main_button = UiKit.button("ROOM_LEAVE", back)
+	actions.add_child(main_button)
 
 
 func _add_team(inside: VBoxContainer, stage: Stage) -> void:
@@ -88,7 +105,10 @@ func _build_lost() -> void:
 	inside.add_child(UiLabel.new("RESULT_LOST_TEXT"))
 	var actions: HFlowContainer = UiKit.row()
 	inside.add_child(actions)
+	if _is_guest():
+		_add_waiting(actions)
+		return
 	main_button = UiKit.button("RESULT_RETRY", ui.main.retry, &"PrimaryButton")
 	actions.add_child(main_button)
-	actions.add_child(UiKit.button("RESULT_CHANGE", ui.main.leave_level))
+	actions.add_child(UiKit.button("RESULT_CHANGE", ui.main.next))
 	inside.add_child(UiLabel.new("RESULT_HARD", [], &"MutedLabel"))
