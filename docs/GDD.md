@@ -143,6 +143,7 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 | Boia | desce e sobe a 1 m/s; afunda no máximo 2,5 m |
 | Elevador | cada lado anda 1,2 m para cima ou para baixo do meio, a 1 m/s; pesos iguais voltam ao meio |
 | Gangorra | gira a 30 graus por segundo |
+| Desnível que se sobe andando | 0,25 m |
 | Escorregar | 1 m/s ao passar de 20 graus, mais 0,5 m/s por grau, até 8 m/s |
 | Passagem da trava | desce a 2 m/s |
 
@@ -172,6 +173,8 @@ No difícil o pedreiro escorrega se parar na ponta, e um saco do outro lado reso
 | Pausar | Esc | Start |
 
 Toda tecla pode ser trocada. Não há voz no jogo.
+
+No protótipo cinza, 1 a 4 trocam o personagem e F1 a F3 a dificuldade. As duas trocas recomeçam a fase e saem quando houver menu.
 
 ## 6. Personagens
 Uma turma de pessoas estilizadas. Peso e habilidade mudam; velocidade e pulo são iguais para todos (proposta).

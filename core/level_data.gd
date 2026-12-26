@@ -1,0 +1,24 @@
+class_name LevelData
+extends Resource
+
+## Uma fase inteira: chão, peças, objetos, bandeiras e chegada. Corre em +x.
+
+@export var start: Vector3
+@export var goal: Vector3
+@export var goal_radius: float
+## Abaixo desta altura, caiu da fase.
+@export var fall_line: float
+@export var flags: PackedVector3Array
+## Objetos soltos: x, y, z e o tipo (`Balance.Thing`).
+@export var things: Array[Vector4]
+@export var solids: Array[SolidData]
+## Caminho obrigatório, na ordem em que se pisa.
+@export var path: Array[StringName]
+@export var passages: Array[PassageData]
+
+
+func solid(id: StringName) -> SolidData:
+	for data: SolidData in solids:
+		if data.id == id:
+			return data
+	return null

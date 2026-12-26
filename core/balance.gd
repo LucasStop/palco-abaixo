@@ -14,6 +14,17 @@ enum Thing { SACK, BOX, BARREL }
 ## Por objeto, na ordem de `Thing`.
 @export var thing_weight: PackedInt32Array
 
+@export_group("Movimento")
+@export var walk_speed: float
+## Quanto cada unidade de peso carregada tira da velocidade.
+@export var speed_per_weight: float
+@export var min_speed: float
+@export var gravity: float
+@export var jump_height: float
+@export var respawn_after: float
+## Desnível que se sobe andando.
+@export var step_up: float
+
 @export_group("Boia")
 @export var buoy_sink: float
 @export var buoy_max: float
@@ -38,6 +49,15 @@ enum Thing { SACK, BOX, BARREL }
 @export_group("Trava")
 ## Metros por segundo com que a passagem aberta desce.
 @export var gate_speed: float
+
+
+func speed_with(carried: int) -> float:
+	return maxf(min_speed, walk_speed - speed_per_weight * carried)
+
+
+## Velocidade para cima que alcança `height`.
+func rise_for(height: float) -> float:
+	return sqrt(2.0 * gravity * height)
 
 
 ## Velocidade de quem escorrega, para o lado baixo. Ângulo positivo desce em +x.

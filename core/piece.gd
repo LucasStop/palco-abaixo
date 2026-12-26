@@ -59,3 +59,26 @@ func frame() -> Transform3D:
 			var turn: Basis = Basis(Vector3.BACK, -deg_to_rad(value))
 			return Transform3D(turn, data.top - turn * data.top)
 	return Transform3D.IDENTITY
+
+
+## Altura do chão desta peça sob um ponto do mundo, ou `-INF` fora dela.
+func surface_at(at: Vector3, margin: float = 0.0) -> float:
+	var spot: Vector3 = rest_of(at)
+	if absf(spot.x - data.top.x) > data.size.x / 2.0 + margin:
+		return -INF
+	if absf(spot.z - data.top.z) > data.size.z / 2.0 + margin:
+		return -INF
+	return (frame() * spot).y
+
+
+## O ponto da face de cima, em repouso, que está agora na vertical de `at`.
+func rest_of(at: Vector3) -> Vector3:
+	var along: float = at.x - data.top.x
+	if data.kind == SolidData.Kind.SEESAW:
+		along /= cos(deg_to_rad(value))
+	return Vector3(data.top.x + along, data.top.y, at.z)
+
+
+## Gangorra é tábua fina e trava é placa rasa: nenhuma segura o corpo de lado.
+func is_wall() -> bool:
+	return data.kind != SolidData.Kind.SEESAW and data.kind != SolidData.Kind.PLATE
