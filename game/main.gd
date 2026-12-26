@@ -12,6 +12,13 @@ extends Node
 const END_SECONDS: float = 1.5
 const LEVEL: String = "res://data/gray.tres"
 const WHO_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
+## Texto de depuração, na ordem de `Balance.Who` e das teclas 1 a 4.
+const WHO_NOTES: Array[String] = [
+	"1 Costureira: segure pular no ar para planar",
+	"2 Sanfoneiro: pule de novo no ar",
+	"3 Feirante: arremessa mais longe",
+	"4 Pedreiro: Ctrl ou B no chão dá a pancada que afunda",
+]
 const DIFFICULTY_KEYS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3]
 
 var arena: Arena
@@ -187,7 +194,11 @@ func _describe() -> String:
 	var flag: int = 0 if mine == null else mine.walker.flag + 1
 	var numbers: Array[int] = [stage.lives, flag, stage.level.flags.size()]
 	numbers.append_array([stage.found_shards().size(), stage.taken.size()])
-	return "Vidas %d   Bandeira %d de %d   Pedaços %d de %d" % numbers
+	var text: String = "Vidas %d   Bandeira %d de %d   Pedaços %d de %d" % numbers
+	if mine == null:
+		return text
+	var kind: int = mine.walker.who
+	return "%s\n%s (peso %d)" % [text, WHO_NOTES[kind], stage.balance.who_weight[kind]]
 
 
 ## Um pouco à frente de quem joga, para ver onde vai pousar.
