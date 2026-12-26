@@ -1,0 +1,48 @@
+class_name Balance
+extends Resource
+
+## Números do jogo, seção 4 do GDD. Os valores moram em `data/balance.tres`.
+## Ângulos em graus, distâncias em metros, tempo em segundos.
+
+enum Difficulty { EASY, MEDIUM, HARD }
+enum Who { SEAMSTRESS, ACCORDIONIST, VENDOR, MASON }
+enum Thing { SACK, BOX, BARREL }
+
+@export_group("Peso")
+## Por personagem, na ordem de `Who`.
+@export var who_weight: PackedInt32Array
+## Por objeto, na ordem de `Thing`.
+@export var thing_weight: PackedInt32Array
+
+@export_group("Boia")
+@export var buoy_sink: float
+@export var buoy_max: float
+@export var buoy_speed: float
+
+@export_group("Elevador")
+## Quanto cada lado sobe ou desce a partir do meio.
+@export var lift_travel: float
+@export var lift_speed: float
+
+@export_group("Gangorra")
+## Graus por unidade de peso e metro, na ordem de `Difficulty`.
+@export var seesaw_stiffness: PackedFloat32Array
+@export var seesaw_speed: float
+@export var seesaw_max: float
+@export var slip_angle: float
+## Velocidade ao passar do ângulo de escorregar, mais um tanto por grau acima.
+@export var slide_base: float
+@export var slide_per_degree: float
+@export var slide_max: float
+
+@export_group("Trava")
+## Metros por segundo com que a passagem aberta desce.
+@export var gate_speed: float
+
+
+## Velocidade de quem escorrega, para o lado baixo. Ângulo positivo desce em +x.
+func slide_at(angle: float) -> float:
+	var over: float = absf(angle) - slip_angle
+	if over <= 0.0:
+		return 0.0
+	return signf(angle) * minf(slide_max, slide_base + slide_per_degree * over)
