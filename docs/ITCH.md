@@ -74,4 +74,4 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 3. Conferir a versão mínima do macOS com a exportação final.
 4. Pesquisar "Palco Abaixo" e "Stage Down" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
 5. Fazer a capa e as cinco capturas com o jogo pronto.
-6. Pôr em cada pacote a licença e o `AVISOS-DE-TERCEIROS.txt` de `tests/notices.sh`. O acordo da Epic exige os dois.
+6. Rodar `tests/notices.sh` antes de exportar e pôr em cada pacote a licença e o `AVISOS-DE-TERCEIROS.txt`. O acordo da Epic exige os dois. O jogo mostra os mesmos textos em Opções, Sobre.

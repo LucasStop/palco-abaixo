@@ -56,6 +56,17 @@ func _states() -> Dictionary[String, Callable]:
 		func() -> void:
 			_level(Balance.Who.SEAMSTRESS)
 			PauseDialog.ask_leave(_main.ui),
+		"t08-som": _options.bind("sound"),
+		"t08-jogo": _options.bind("game"),
+		"t08-teclado": _options.bind("keyboard"),
+		"t08-ouvindo": func() -> void: _options("keyboard").listen(&"jump"),
+		"t08-conflito": _clash,
+		"t08-controle": _options.bind("pad"),
+		"t08-sobre": _options.bind("about"),
+		"t08-licenca": func() -> void: _main.ui.go(&"read", {"file": "license_pt.txt"}),
+		"t08-avisos": func() -> void: _main.ui.go(&"read", {"file": "notices.txt"}),
+		"t10-abriu": _support.bind(OK),
+		"t10-nao-abriu": _support.bind(ERR_CANT_OPEN),
 	}
 
 
@@ -82,6 +93,11 @@ func _ready() -> void:
 	for id: String in states:
 		if args["only"] == "" or id.contains(args["only"]):
 			await _shoot(id, states[id], args["out"], wanted)
+	# Uma função deste arquivo guardada em `static` derruba a Godot na saída.
+	SupportScreen.opener = OS.shell_open
+	# A thread de áudio solta o último som só depois de a cena sair.
+	_main.queue_free()
+	await get_tree().create_timer(SETTLE_SECONDS).timeout
 	get_tree().quit(mini(_failures, 1))
 
 
@@ -90,7 +106,8 @@ func _shoot(id: String, prepare: Callable, folder: String, wanted: Vector2i) -> 
 	LastDevice.last_used = InputDevice.Kind.KEYBOARD
 	prepare.call()
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
-	await RenderingServer.frame_post_draw
+	# O macOS não desenha janela coberta por outra: esperar o quadro travaria aqui.
+	RenderingServer.force_draw(false)
 	var image: Image = get_window().get_texture().get_image()
 	image.save_png(folder.path_join(id + ".png"))
 	if image.get_size() != wanted:
@@ -139,6 +156,26 @@ func _level(who: Balance.Who) -> Stage:
 
 func _hud() -> HudScreen:
 	return _main.ui.screen as HudScreen
+
+
+func _options(tab: String) -> OptionsScreen:
+	_main.ui.go(&"options", {"tab": tab})
+	return _main.ui.screen as OptionsScreen
+
+
+func _clash() -> void:
+	var screen: OptionsScreen = _options("keyboard")
+	screen.listen(&"jump")
+	var tap: InputEventKey = InputEventKey.new()
+	tap.physical_keycode = KEY_E
+	tap.pressed = true
+	screen._input(tap)
+
+
+## Sem abrir o navegador de verdade.
+func _support(answer: Error) -> void:
+	SupportScreen.opener = func(_address: String) -> Error: return answer
+	_main.ui.go(&"support")
 
 
 func _tip(who: Balance.Who, known: Array) -> void:

@@ -112,7 +112,8 @@ func test_the_pause_stops_the_level_and_leaving_asks_first(
 	assert_object(_main.ui.dialog).is_null()
 	assert_bool(_main.arena.halted).is_false()
 	await _pause()
-	await _press(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
+	for step: int in 3:
+		await _press(KEY_DOWN, JOY_BUTTON_DPAD_DOWN)
 	await _accept()
 	# A confirmação começa no botão que não perde nada.
 	assert_str(_main.ui.dialog.title.key).is_equal("LEAVE_TITLE")

@@ -9,6 +9,8 @@ LICENSE_ONLINE,"O jogo online usa os serviços da Epic. Para achar a sala, a Epi
 LICENSE_AS_IS,"O jogo vem como está, sem garantia. O texto completo fica em Opções, Sobre."
 LICENSE_ACCEPT,Aceitar e jogar
 MENU_ALONE,Jogar sozinho
+MENU_OPTIONS,Abrir opções
+MENU_HELP,Falar com a gente
 MENU_QUIT,Sair do jogo
 MENU_VERSION,Versão {0}
 CITY_GRAY,Fase de teste
@@ -91,3 +93,53 @@ INPUT_MOUSE_LEFT,Botão esquerdo
 INPUT_MOUSE_RIGHT,Botão direito
 INPUT_MOUSE_BACK,Botão lateral 1
 INPUT_MOUSE_FORWARD,Botão lateral 2
+COMMON_ON,Ligado
+COMMON_OFF,Desligado
+OPT_TITLE,Opções
+OPT_TAB_SOUND,Som
+OPT_TAB_GAME,Jogo
+OPT_TAB_KEYBOARD,Teclado
+OPT_TAB_PAD,Controle
+OPT_TAB_ABOUT,Sobre
+OPT_VOL_ALL,Volume geral
+OPT_VOL_FX,Efeitos
+OPT_VOL_MUSIC,Música
+OPT_CAPTIONS,Legendas de sons importantes
+OPT_TEXT_SIZE,Tamanho do texto
+OPT_REDUCE,Reduzir movimento
+OPT_FULL,Tela cheia
+OPT_GRAB,Agarrar
+OPT_GRAB_TAP,"Um toque pega, outro arremessa"
+OPT_GRAB_HOLD,Segurar e soltar
+OPT_ABOUT_NAME,Palco Abaixo {0}
+OPT_ABOUT,"Feito pela Draft Take. Arte, som e código feitos com ajuda de IA."
+OPT_READ_LICENSE,Ler a licença
+OPT_READ_NOTICES,Ler avisos de terceiros
+OPT_NO_FILE,Os avisos vêm com o pacote do jogo e não estão nesta cópia.
+OPT_WALK,Andar
+OPT_LISTENING,Aperte uma tecla
+OPT_LISTENING_PAD,Aperte um botão
+OPT_LISTEN_HELP,Ouvindo: aperte a tecla nova. Esc cancela.
+OPT_LISTEN_HELP_PAD,Ouvindo: aperte o botão novo. {0} cancela.
+OPT_CONFLICT,A tecla {0} já está em “{1}”. Troque as duas ou cancele.
+OPT_CONFLICT_PAD,Esse botão já está em “{0}”. Troque os dois ou cancele.
+OPT_SWAP,Trocar as duas
+OPT_RESTORE,Restaurar padrão
+OPT_RESTORED,Padrão restaurado.
+ACTION_UP,Andar para cima
+ACTION_DOWN,Andar para baixo
+ACTION_LEFT,Andar à esquerda
+ACTION_RIGHT,Andar à direita
+ACTION_JUMP,Pular
+ACTION_ACT,Agarrar e arremessar
+ACTION_SKILL,Habilidade
+ACTION_PUSH,Empurrar
+ACTION_POINT,Apontar um lugar
+ACTION_PAUSE,Pausar
+HELP_TITLE,Fale com a gente
+HELP_OPENED,"O formulário abriu no seu navegador. Serve para pedir ajuda, avisar de erro ou mandar ideia."
+HELP_FAILED,O navegador não abriu. Copie o endereço e abra você.
+HELP_COPY,Copiar endereço
+HELP_COPIED,Endereço copiado
+HELP_PRIVACY,Só o nome e a versão do jogo vão junto. Deixar contato é opcional.
+HELP_RETRY,Tentar abrir de novo
