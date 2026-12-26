@@ -25,4 +25,6 @@ mkdir -p build
 for text in "GODOT ENGINE" "Mozilla Public License" "Delano Lourenco" "CityHash" "Bowlby" "Nunito" "Tamás"; do
 	grep -qF "$text" "$out" || { echo "avisos sem $text" >&2; exit 1; }
 done
+# O jogo mostra o mesmo texto em Opções, Sobre.
+cp "$out" ui/legal/notices.txt
 echo "pronto: $out"

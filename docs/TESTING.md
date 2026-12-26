@@ -95,7 +95,7 @@ tests/epic_keys.sh          # uma vez: guarda as chaves do .env em .export/, for
 tests/online_build.sh       # pacotes de teste para Mac e Windows, com as chaves e o robô; não distribuir
 python3 tests/e2e/online.py USUARIO@WINDOWS cross   # cinco travessias pela Epic; `swap` inverte quem hospeda, `drops` prova as quedas
 tests/offline.sh            # sozinho com a rede negada pelo sistema (só no Mac)
-tests/notices.sh            # avisos de terceiros em build/AVISOS-DE-TERCEIROS.txt; falha se faltar algum componente
+tests/notices.sh            # avisos de terceiros em build/AVISOS-DE-TERCEIROS.txt e dentro do jogo; rodar antes de exportar; falha se faltar algum componente
 tests/linux_window.sh       # pacote de Linux numa janela virtual: passa pelo menu, anda e pula pelo teclado (roda no CI)
 tests/visual/capturas.sh PASTA [NOME]   # cada tela em três janelas, texto a 100% e 150% (cerca de 40 s); falha se algo sair da tela ou cortar
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático

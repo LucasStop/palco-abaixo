@@ -16,6 +16,9 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"menu": "res://ui/screens/menu_screen.gd",
 	&"pick": "res://ui/screens/pick_screen.gd",
 	&"hud": "res://ui/screens/hud_screen.gd",
+	&"options": "res://ui/screens/options_screen.gd",
+	&"read": "res://ui/screens/read_screen.gd",
+	&"support": "res://ui/screens/support_screen.gd",
 	&"result": "res://ui/screens/result_screen.gd",
 }
 ## Teto do texto dos cartões, que não têm para onde crescer.

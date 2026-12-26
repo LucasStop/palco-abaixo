@@ -41,3 +41,6 @@ reports/
 export_credentials.cfg
 *.tmp
 __pycache__/
+
+# Avisos de terceiros, montados por tests/notices.sh
+ui/legal/notices.txt
