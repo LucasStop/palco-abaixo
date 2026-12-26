@@ -8,6 +8,8 @@ extends RefCounted
 const RADIUS: float = 0.3
 const FOOTING: float = 0.2
 const HEIGHT: float = 1.5
+## Altura de quem é carregado, acima do pé de quem carrega.
+const CARRY: float = 1.5
 ## Passos que `landing_of` olha à frente, a 30 por segundo.
 const LOOK_AHEAD: int = 90
 
@@ -16,6 +18,12 @@ var level: LevelData
 var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
 var pieces: Array[Piece] = []
 var walkers: Array[Walker] = []
+var props: Array[Prop] = []
+## Quem apertou agarrar desde o último passo. Só vale em quem hospeda.
+var acts: Array[int] = []
+## Como uma ordem chega a uma pessoa. Sozinho ela vale na hora; na rede, `Arena`
+## marca um passo adiante para todos aplicarem no mesmo.
+var send_order: Callable = obey
 
 ## Outro lado do elevador ou trava da passagem, por índice; nulo nas outras peças.
 var _links: Array[Piece] = []
@@ -28,6 +36,10 @@ func _init(in_level: LevelData, in_balance: Balance) -> void:
 		pieces.append(Piece.new(data))
 	for piece: Piece in pieces:
 		_links.append(piece_named(piece.data.link) if piece.data.link != &"" else null)
+	for thing: Vector4 in level.things:
+		var prop: Prop = Prop.new(int(thing.w), Vector3(thing.x, thing.y, thing.z))
+		props.append(prop)
+		place(prop, prop.home)
 
 
 func add_walker(walker: Walker) -> void:
@@ -48,9 +60,31 @@ func spawn_of(order: int) -> Vector3:
 	return level.start + Vector3(0, 0, [0.0, 1.0, -1.0, 2.0][order % 4])
 
 
+func walker_with(id: int) -> Walker:
+	for walker: Walker in walkers:
+		if walker.id == id:
+			return walker
+	return null
+
+
+## O que a pessoa carrega, ou nulo.
+func load_of(id: int) -> Body:
+	for body: Body in _bodies():
+		if body.held_by == id:
+			return body
+	return null
+
+
 ## Peso do que a pessoa carrega.
-func carried_by(_id: int) -> int:
-	return 0
+func carried_by(id: int) -> int:
+	var body: Body = load_of(id)
+	return 0 if body == null else weight_alone(body)
+
+
+func weight_alone(body: Body) -> int:
+	if body is Prop:
+		return balance.thing_weight[(body as Prop).kind]
+	return balance.who_weight[(body as Walker).who]
 
 
 ## Peso que a pessoa põe no chão, com o que carrega.
@@ -59,6 +93,9 @@ func weight_of(walker: Walker) -> int:
 
 
 func world_of(body: Body) -> Vector3:
+	var carrier: Walker = walker_with(body.held_by) if body.held_by != 0 else null
+	if carrier != null:
+		return world_of(carrier) + Vector3.UP * CARRY
 	return body.pos if body.on == Body.AIR else pieces[body.on].frame() * body.pos
 
 
@@ -77,6 +114,12 @@ func step_walker(walker: Walker, delta: float) -> void:
 
 
 func step_world(delta: float) -> void:
+	_drop_lost()
+	for id: int in acts:
+		_act(walker_with(id))
+	acts.clear()
+	for prop: Prop in props:
+		_step_prop(prop, delta)
 	_step_pieces(delta)
 
 
@@ -86,6 +129,9 @@ func _step_pieces(delta: float) -> void:
 	for walker: Walker in walkers:
 		if walker.on != Body.AIR:
 			pieces[walker.on].add_load(weight_of(walker), walker.pos)
+	for prop: Prop in props:
+		if prop.on != Body.AIR:
+			pieces[prop.on].add_load(weight_alone(prop), prop.pos)
 	for index: int in pieces.size():
 		pieces[index].step(delta, _links[index], balance.seesaw_stiffness[difficulty], balance)
 
@@ -97,7 +143,96 @@ func place(body: Body, at: Vector3) -> void:
 	body.rise = 0.0
 	body.drift = Vector2.ZERO
 	body.out_for = 0.0
+	body.held_by = 0
 	_stand(body, at)
+
+
+## Aplica uma ordem de quem hospeda: um id é quem passa a carregar a pessoa; uma
+## velocidade é o arremesso.
+func obey(walker: Walker, order: Variant) -> void:
+	if order is int:
+		walker.held_by = order
+		walker.on = Body.AIR
+		walker.drift = Vector2.ZERO
+	elif order is Vector3:
+		launch(walker, order.y, Vector2(order.x, order.z))
+
+
+## Solta no ar com uma velocidade, de onde o corpo estiver.
+func launch(body: Body, rise: float, drift: Vector2) -> void:
+	lift_off(body, rise)
+	body.held_by = 0
+	body.drift = drift
+
+
+## Quem carrega larga tudo ao cair da fase, ao ser agarrado ou ao sair do jogo.
+func _drop_lost() -> void:
+	for body: Body in _bodies():
+		if body.held_by == 0:
+			continue
+		var carrier: Walker = walker_with(body.held_by)
+		if carrier == null or carrier.is_out() or carrier.held_by != 0:
+			_release(body, Vector3.ZERO)
+
+
+## Um toque agarra o que estiver mais perto; o seguinte arremessa.
+func _act(walker: Walker) -> void:
+	if walker == null or walker.is_out() or walker.held_by != 0:
+		return
+	var held: Body = load_of(walker.id)
+	if held == null:
+		var found: Body = _nearest_to(walker)
+		if found is Prop:
+			found.held_by = walker.id
+			found.on = Body.AIR
+		elif found is Walker:
+			send_order.call(found, walker.id)
+		return
+	var rise: float = balance.rise_for(balance.throw_height)
+	# Tempo da mão até o chão de quem arremessa: assim cai na distância da tabela.
+	var fall: float = sqrt(2.0 * balance.gravity * (balance.throw_height + CARRY))
+	var seconds: float = (rise + fall) / balance.gravity
+	var drift: Vector2 = walker.facing * balance.throw_distance[walker.who] / seconds
+	_release(held, Vector3(drift.x, rise, drift.y))
+
+
+func _release(body: Body, velocity: Vector3) -> void:
+	if body is Walker:
+		send_order.call(body, velocity)
+	else:
+		launch(body, velocity.y, Vector2(velocity.x, velocity.z))
+
+
+func _nearest_to(walker: Walker) -> Body:
+	var from: Vector3 = world_of(walker)
+	var best: Body = null
+	var distance: float = balance.grab_reach
+	for body: Body in _bodies():
+		if body == walker or body.held_by != 0 or body.is_out():
+			continue
+		var away: float = world_of(body).distance_to(from)
+		if away <= distance:
+			best = body
+			distance = away
+	return best
+
+
+func _bodies() -> Array[Body]:
+	var bodies: Array[Body] = []
+	bodies.append_array(props)
+	bodies.append_array(walkers)
+	return bodies
+
+
+func _step_prop(prop: Prop, delta: float) -> void:
+	if prop.held_by != 0:
+		return
+	if prop.is_out():
+		prop.out_for += delta
+		if prop.out_for >= balance.thing_back_after:
+			place(prop, prop.home)
+		return
+	move_body(prop, prop.drift, delta)
 
 
 func lift_off(body: Body, rise: float) -> void:
@@ -153,7 +288,7 @@ func _fly(body: Body, velocity: Vector2, delta: float) -> void:
 	# Pouso antes da parede: numa queda rápida o pé passa do topo num passo só, e a
 	# parede jogaria para fora quem já tinha chegado.
 	body.pos = to
-	if to.y < from.y and _land(body, from.y):
+	if to.y < from.y and _land(body, from):
 		return
 	var free: Vector3 = _out_of_walls(to, from)
 	if not is_equal_approx(free.x, to.x):
@@ -162,22 +297,29 @@ func _fly(body: Body, velocity: Vector2, delta: float) -> void:
 		body.drift.y = 0.0
 	body.pos = free
 	if to.y < from.y:
-		_land(body, from.y)
+		_land(body, from)
 
 
-func _land(body: Body, from_height: float) -> bool:
+func _land(body: Body, from: Vector3) -> bool:
 	var best: int = Body.AIR
 	var height: float = -INF
 	for index: int in pieces.size():
 		var surface: float = pieces[index].surface_at(body.pos, FOOTING)
-		var crossed: bool = from_height >= surface - balance.step_up and body.pos.y <= surface
+		var crossed: bool = from.y >= surface - balance.step_up and body.pos.y <= surface
 		if crossed and surface > height:
 			best = index
 			height = surface
 	if best == Body.AIR:
 		return false
+	# O ponto em que o pé cruzou o chão, e não o fim do passo: um arremesso anda
+	# quase 40 cm por passo.
+	var touch: Vector3 = from.lerp(
+		body.pos, clampf((from.y - height) / (from.y - body.pos.y), 0.0, 1.0)
+	)
+	if pieces[best].surface_at(touch, FOOTING) == -INF:
+		touch = body.pos
 	body.on = best
-	body.pos = pieces[best].rest_of(body.pos)
+	body.pos = pieces[best].rest_of(touch)
 	body.rise = 0.0
 	body.drift = Vector2.ZERO
 	return true

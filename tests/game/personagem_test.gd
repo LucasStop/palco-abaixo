@@ -13,8 +13,7 @@ func after_test() -> void:
 
 
 func test_crosses_the_whole_level() -> void:
-	# A costureira precisa de um saco na trava: ver `agarrar_test.gd`.
-	for who: int in [Balance.Who.ACCORDIONIST, Balance.Who.VENDOR, Balance.Who.MASON]:
+	for who: int in Balance.Who.values():
 		for difficulty: int in Balance.Difficulty.values():
 			_open(who, difficulty)
 			var seconds: float = _cross(60.0)
@@ -87,7 +86,9 @@ func _step(bot: Bot) -> void:
 	bot.think()
 	arena.players[0].input.move = bot.move
 	arena.players[0].input.jump = bot.jump
+	arena.players[0].input.act = bot.act
 	arena.players[0].simulate(DELTA)
+	arena.players[0].note_act()
 	arena.stage.step_world(DELTA)
 
 

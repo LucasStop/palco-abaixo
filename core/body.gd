@@ -14,6 +14,8 @@ var on: int = AIR
 var rise: float = 0.0
 ## Velocidade de quem foi arremessado: vale até pousar.
 var drift: Vector2 = Vector2.ZERO
+## Id de quem carrega este corpo, ou 0. Enquanto isso, o lugar vem de quem carrega.
+var held_by: int = 0
 ## Segundos desde que caiu da fase.
 var out_for: float = 0.0
 

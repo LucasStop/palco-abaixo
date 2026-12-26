@@ -26,7 +26,7 @@ func _init(in_id: int = 1, in_who: Balance.Who = Balance.Who.SEAMSTRESS) -> void
 
 ## Tudo que muda num passo, num valor só: lugar e apoio nunca chegam separados.
 func pack() -> Array:
-	return [pos, on, rise, drift, out_for, facing, returns, _jump_was]
+	return [pos, on, rise, drift, out_for, facing, returns, _jump_was, held_by]
 
 
 func unpack(state: Array) -> void:
@@ -38,6 +38,7 @@ func unpack(state: Array) -> void:
 	facing = state[5]
 	returns = state[6]
 	_jump_was = state[7]
+	held_by = state[8]
 
 
 func step(delta: float, stage: Stage) -> void:
@@ -45,6 +46,9 @@ func step(delta: float, stage: Stage) -> void:
 	_jump_was = jump
 	if is_out():
 		_wait_outside(delta, stage)
+		return
+	if held_by != 0:
+		_wait_in_arms(pressed, stage)
 		return
 	var wish: Vector2 = move.limit_length(1.0) if move.is_finite() else Vector2.ZERO
 	if not wish.is_zero_approx():
@@ -55,6 +59,14 @@ func step(delta: float, stage: Stage) -> void:
 	if pressed and on != AIR:
 		stage.lift_off(self, stage.balance.rise_for(stage.balance.jump_height))
 	stage.move_body(self, velocity, delta)
+
+
+## Guarda o lugar a cada passo: se quem carrega sumir, é dali que se cai.
+func _wait_in_arms(pressed: bool, stage: Stage) -> void:
+	if pressed:
+		stage.launch(self, stage.balance.rise_for(stage.balance.jump_height), Vector2.ZERO)
+	else:
+		pos = stage.world_of(self)
 
 
 func _wait_outside(delta: float, stage: Stage) -> void:

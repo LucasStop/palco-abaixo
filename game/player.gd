@@ -8,6 +8,9 @@ const COLORS: Array[Color] = [
 	Color(0.85, 0.85, 0.85), Color(0.68, 0.68, 0.68), Color(0.5, 0.5, 0.5), Color(0.32, 0.32, 0.32)
 ]
 
+## Passos de folga de uma ordem: 130 ms, mais que o atraso de ida do teste de rede.
+const ORDER_DELAY: int = 4
+
 var walker: Walker
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
@@ -20,6 +23,9 @@ var state: Array:
 	set(value):
 		walker.unpack(value)
 
+## Ordens de quem hospeda, pelo passo em que valem.
+var _orders: Dictionary[int, Array] = {}
+var _acting: bool = false
 ## Lugar no mundo no passo anterior e neste, só para desenhar.
 var _before: Vector3
 var _now: Vector3
@@ -40,7 +46,7 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	sync.state_properties = [":state"]
-	sync.input_properties = ["Input:move", "Input:jump"]
+	sync.input_properties = ["Input:move", "Input:jump", "Input:act"]
 	add_child(sync)
 
 
@@ -48,8 +54,35 @@ func _ready() -> void:
 	snap()
 
 
-func _rollback_tick(delta: float, _tick: int, _is_fresh: bool) -> void:
+func _rollback_tick(delta: float, tick: int, is_fresh: bool) -> void:
+	for order: Variant in _orders.get(tick, []):
+		arena.stage.obey(walker, order)
 	simulate(delta)
+	if is_fresh and is_multiplayer_authority():
+		note_act()
+
+
+## Quem hospeda mexe em outra pessoa por aqui. O passo marcado ainda não chegou em
+## nenhum computador, então todos aplicam no mesmo e a rede pode repeti-lo.
+func order(what: Variant) -> void:
+	_obey_at.rpc(NetworkTime.tick + ORDER_DELAY, what)
+
+
+@rpc("authority", "call_local", "reliable")
+func _obey_at(tick: int, what: Variant) -> void:
+	for old: int in _orders.keys():
+		if old < tick - NetworkRollback.history_limit:
+			_orders.erase(old)
+	if not _orders.has(tick):
+		_orders[tick] = []
+	_orders[tick].append(what)
+
+
+## Fora de `simulate` porque a rede repete passos e cada toque vale uma vez.
+func note_act() -> void:
+	if input.act and not _acting:
+		arena.stage.acts.append(walker.id)
+	_acting = input.act
 
 
 func simulate(delta: float) -> void:
@@ -108,13 +141,19 @@ func _add_body() -> void:
 	ring.inner_radius = Stage.RADIUS
 	ring.outer_radius = Stage.RADIUS + 0.12
 	_mark = _add_mesh(ring, Color.WHITE)
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.no_depth_test = true
-	_label.font_size = 96
-	_label.outline_size = 24
-	_label.position.y = Stage.HEIGHT + 0.4
+	_label = weight_label(Stage.HEIGHT + 0.4, 0)
 	add_child(_label)
+
+
+static func weight_label(height: float, weight: int) -> Label3D:
+	var label: Label3D = Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.font_size = 96
+	label.outline_size = 24
+	label.position.y = height
+	label.text = str(weight)
+	return label
 
 
 func _add_mesh(mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:

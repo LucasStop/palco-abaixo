@@ -73,6 +73,7 @@ Regra decidida: toda fase é possível sozinho, com qualquer personagem, nas tr�
 1. Dá para agarrar objetos e também colegas (colegas: proposta). Serve para mover peso de um lugar para outro.
 2. Quem está carregado se solta apertando pular (proposta).
 3. Carregando, a pessoa anda mais devagar, conforme o peso (proposta).
+4. O mesmo botão agarra e arremessa. Quem é agarrado larga o que carregava, e quem carrega larga tudo ao cair (a confirmar). Não há como só soltar sem arremessar (a confirmar).
 
 ### Empurrão
 Um toque empurra quem está na frente (proposta). Tem intervalo de 1 segundo e não vale para quem acabou de voltar de uma queda (proposta). Fora do empurrão, os corpos não se bloqueiam (proposta), para ninguém travar passagem estreita nem depender da rede para andar.
@@ -146,6 +147,8 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 | Desnível que se sobe andando | 0,25 m |
 | Escorregar | 1 m/s ao passar de 20 graus, mais 0,5 m/s por grau, até 8 m/s |
 | Passagem da trava | desce a 2 m/s |
+| Alcance de agarrar | 1,6 m |
+| Arremesso | sobe 1 m acima da mão; a distância conta do chão de quem arremessa |
 
 ### Conta da gangorra
 Uma pessoa parada na ponta, a 3 m do centro:
