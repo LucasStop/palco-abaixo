@@ -86,3 +86,14 @@ await prop('coroa', (g,cs) => { cs.push(cube(g,'aro',[-4.5,0,-4.5],[9,2.4,9],(f,
 // Coluna que segura o tablado da boia: 3 m, listrada, com o pé largo na água.
 await prop('flutuador', (g,cs) => { const c=(f,x,y,w,h)=>{ const v=f==='up'||f==='down'?P.creme:(y>>3)%2?P.creme:P.vermelho; return f==='down'?mul(v,.6):v; };
   octagon(cs,g,'coluna',10,0,43,c); octagon(cs,g,'pe',15,0,6,(f,x,y,w,h)=>x%8<4?P.vermelho:P.creme); });
+
+// O palco da festa, desabado: o tablado partido em V, uma torre torta e outra no chão.
+await prop('palco_caido', (g,cs) => { const tab=planks(P.madeira), aco=(f,x,y,w,h)=>(x+y)%6<2||x===0||x===w-1?P.metal:'#4A4452', caixa=(f,x,y,w,h)=>f!=='north'?P.tinta:Math.hypot(x-w/2+.5,y-h*.64)<w*.36?'#6E6878':Math.hypot(x-w/2+.5,y-h*.2)<w*.17?'#6E6878':P.tinta;
+  cs.push(cube(g,'meia_l',[-50,4,-30],[48,5,60],tab,[0,0,-11],[-50,4,0]), cube(g,'meia_r',[2,4,-30],[48,5,60],tab,[0,0,9],[50,4,0]));
+  for(const [i,x,z] of [[0,-46,-27],[1,-46,23],[2,42,-27],[3,42,23]]) cs.push(cube(g,'pe'+i,[x,-6,z],[4,11,4],()=>P.madeira2));
+  cs.push(cube(g,'torre_l',[-44,8,20],[6,74,6],aco,[0,0,9],[-44,8,20]), cube(g,'torre_r',[50,2,-6],[6,70,6],aco,[0,0,-82],[50,2,-6]), cube(g,'viga',[-38,58,20],[66,5,5],aco,[0,0,-36],[-38,58,20]));
+  cs.push(cube(g,'caixa_a',[-24,1,-16],[16,24,14],caixa,[0,24,-12],[-16,1,-9]), cube(g,'caixa_b',[12,2,-24],[16,24,14],caixa,[0,-14,78],[20,2,-17])); });
+
+// A lona do toldo, embolada.
+await prop('lona', (g,cs) => { const pano=(f,x,y,w,h)=>{ const v=Math.floor(x/6)%2?P.creme:P.vermelho; return f==='down'?mul(v,.6):f==='up'?v:mul(v,.86); };
+  cs.push(cube(g,'aba',[-30,0,-17],[60,2,34],pano,[0,6,0],[0,0,0]), cube(g,'monte',[-18,2,-11],[36,6,22],pano,[0,-10,3],[0,2,0]), cube(g,'dobra',[-13,7,-8],[24,5,15],pano,[0,16,-5],[0,7,0]), cube(g,'ponta',[14,1,-6],[18,4,12],pano,[0,-24,-6],[14,1,0])); });

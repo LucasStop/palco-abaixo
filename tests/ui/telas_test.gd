@@ -78,6 +78,10 @@ func test_from_the_license_to_the_end_with_one_device(
 	assert_str(Options.current.license).is_equal(LicenseScreen.VERSION)
 	assert_str(_id()).is_equal("menu")
 	await _accept()
+	assert_str(_id()).is_equal("map")
+	# Escolher a cidade leva ao botão de jogar.
+	await _accept()
+	await _accept()
 	assert_str(_id()).is_equal("pick")
 	# De "Começar" até o cartão do Pedreiro, que fica logo acima.
 	await _press(KEY_UP, JOY_BUTTON_DPAD_UP)
@@ -85,6 +89,10 @@ func test_from_the_license_to_the_end_with_one_device(
 	assert_int(_main.who).is_equal(Balance.Who.MASON)
 	(_main.ui.screen as PickScreen).start_button.grab_focus()
 	await _accept()
+	assert_str(_id()).is_equal("before")
+	# Uma página por vez; a última entra na fase.
+	for page: int in CityStory.of(&"torres").before.size():
+		await _accept()
 	assert_str(_id()).is_equal("hud")
 	assert_int(_main.arena.players[0].walker.who).is_equal(Balance.Who.MASON)
 	_main.arena.stage.result = Stage.Result.LOST
@@ -122,7 +130,7 @@ func test_the_pause_stops_the_level_and_leaving_asks_first(
 	PauseDialog.ask_leave(_main.ui)
 	await _press(KEY_RIGHT, JOY_BUTTON_DPAD_RIGHT)
 	await _accept()
-	assert_str(_id()).is_equal("pick")
+	assert_str(_id()).is_equal("map")
 	await _back()
 	assert_str(_id()).is_equal("menu")
 

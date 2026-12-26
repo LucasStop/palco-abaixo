@@ -22,14 +22,18 @@ class Member:
 	var ready: bool = false
 	## Está na fase de agora.
 	var playing: bool = false
+	## Aceitou pular a cena de agora.
+	var skipping: bool = false
 
 
 ## Em ordem de entrada. Vazia fora de sala.
 var members: Array[Member] = []
-## Tela de quem hospeda: `room`, `pick` ou `level`.
+## Tela de quem hospeda: `room`, `map`, `pick`, `before`, `level` ou `after`.
 var place: StringName = &"room"
 var level: StringName = &""
 var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
+## As cidades vencidas por quem abriu a sala, como em `Journey.saved`.
+var won: Dictionary[StringName, Vector2i] = {}
 
 
 func _init() -> void:
@@ -62,6 +66,11 @@ func owner_of(who: Balance.Who) -> Member:
 ## Quantas pessoas entram na próxima fase.
 func count_ready() -> int:
 	return members.filter(func(member: Member) -> bool: return member.ready).size()
+
+
+## Quantas dessas aceitaram pular a cena.
+func count_skipping() -> int:
+	return members.filter(func(one: Member) -> bool: return one.ready and one.skipping).size()
 
 
 ## Quem já acertou o relógio e ainda não confirmou o personagem.
@@ -120,6 +129,7 @@ func go_to(where: StringName) -> void:
 	place = where
 	for member: Member in members:
 		member.playing = false
+		member.skipping = false
 	share()
 
 
@@ -134,6 +144,11 @@ func begin(which: StringName) -> Dictionary[int, int]:
 			crew[member.id] = member.who
 	share()
 	return crew
+
+
+func set_level(which: StringName) -> void:
+	level = which
+	share()
 
 
 func set_difficulty(how_hard: Balance.Difficulty) -> void:
@@ -175,6 +190,29 @@ func _give(id: int, who: int) -> void:
 	share()
 
 
+## Aceita pular a cena, ou volta atrás.
+func skip(on: bool) -> void:
+	if multiplayer.is_server():
+		_mark_skip(1, on)
+	else:
+		_ask_skip.rpc_id(1, on)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_skip(on: bool) -> void:
+	if multiplayer.is_server():
+		_mark_skip(multiplayer.get_remote_sender_id(), on)
+
+
+## O pedido pode chegar com a cena já acabada.
+func _mark_skip(id: int, on: bool) -> void:
+	var member: Member = find(id)
+	if member == null or not place in [&"before", &"after"] or member.skipping == on:
+		return
+	member.skipping = on
+	share()
+
+
 @rpc("authority", "call_remote", "reliable")
 func _refuse() -> void:
 	refused.emit()
@@ -182,16 +220,24 @@ func _refuse() -> void:
 
 func share() -> void:
 	if multiplayer.is_server():
+		won = Journey.saved()
 		var rows: Array[Array] = []
 		for member: Member in members:
-			rows.append([member.id, member.who, member.chosen, member.ready, member.playing])
+			var state: Array = [member.chosen, member.ready, member.playing, member.skipping]
+			rows.append([member.id, member.who] + state)
 		for peer: int in multiplayer.get_peers():
-			_receive.rpc_id(peer, rows, place, level, difficulty)
+			_receive.rpc_id(peer, rows, place, level, difficulty, won)
 	changed.emit()
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive(rows: Array, where: StringName, which: StringName, how_hard: int) -> void:
+func _receive(
+	rows: Array,
+	where: StringName,
+	which: StringName,
+	how_hard: int,
+	done: Dictionary[StringName, Vector2i]
+) -> void:
 	members.clear()
 	for row: Array in rows:
 		var member: Member = Member.new()
@@ -200,8 +246,10 @@ func _receive(rows: Array, where: StringName, which: StringName, how_hard: int) 
 		member.chosen = row[2]
 		member.ready = row[3]
 		member.playing = row[4]
+		member.skipping = row[5]
 		members.append(member)
 	place = where
 	level = which
+	won = done
 	difficulty = clampi(how_hard, 0, 2) as Balance.Difficulty
 	changed.emit()

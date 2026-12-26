@@ -25,7 +25,7 @@ func build() -> void:
 	var inside: VBoxContainer = UiKit.poster(line)
 	(inside.get_parent() as Control).custom_minimum_size.x = PANEL_WIDTH
 	(inside.get_parent() as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	alone_button = UiKit.button("MENU_ALONE", ui.go.bind(&"pick"), &"PrimaryButton")
+	alone_button = UiKit.button("MENU_ALONE", ui.main.open_map, &"PrimaryButton")
 	inside.add_child(alone_button)
 	inside.add_child(UiKit.button("MENU_FRIENDS", ui.go.bind(&"friends")))
 	inside.add_child(UiKit.button("MENU_OPTIONS", ui.go.bind(&"options")))

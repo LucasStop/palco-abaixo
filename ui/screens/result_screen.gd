@@ -25,6 +25,8 @@ func main_focus() -> Control:
 func back() -> bool:
 	if _is_guest():
 		ui.main.leave_level()
+	elif ui.main.arena.stage.result == Stage.Result.LOST:
+		ui.main.open_place(&"map")
 	else:
 		ui.main.next()
 	return true
@@ -110,5 +112,6 @@ func _build_lost() -> void:
 		return
 	main_button = UiKit.button("RESULT_RETRY", ui.main.retry, &"PrimaryButton")
 	actions.add_child(main_button)
-	actions.add_child(UiKit.button("RESULT_CHANGE", ui.main.next))
+	actions.add_child(UiKit.button("RESULT_CHANGE", ui.main.open_place.bind(&"pick")))
+	actions.add_child(UiKit.button("MAP_BACK", back))
 	inside.add_child(UiLabel.new("RESULT_HARD", [], &"MutedLabel"))

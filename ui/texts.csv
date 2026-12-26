@@ -18,6 +18,60 @@ CITY_GRAY,Fase de teste
 CITY_GRAY_WON,Fase vencida!
 CITY_TORRES,Torres
 CITY_TORRES_WON,Torres vencida!
+CITY_TORRES_LOST,Aqui caiu a lona do toldo.
+CITY_TORRES_BACK,A lona voltou.
+CITY_TORRES_BEFORE_1,"O maior palco de festa do país desabou. Motivo: gente demais, caixa de som demais, bom senso de menos."
+CITY_TORRES_BEFORE_2,"O vento levou a lona até Torres. Ela está na praia, tomando sol."
+CITY_TORRES_BEFORE_3,A festa é logo ali. Bora buscar pedaço por pedaço.
+CITY_TORRES_AFTER_1,A lona voltou. Tem areia até na costura.
+CITY_TORRES_AFTER_2,O cordão de luzes foi visto subindo a serra.
+CITY_GRAMADO,Gramado
+CITY_GRAMADO_WON,Gramado vencida!
+CITY_GRAMADO_LOST,Aqui caiu o cordão de luzes.
+CITY_GRAMADO_BACK,As luzes voltaram.
+CITY_GRAMADO_BEFORE_1,Gramado cheira a chocolate o ano inteiro. Hoje cheira a curto-circuito.
+CITY_GRAMADO_BEFORE_2,"As luzes se enrolaram nos telhados, e os elevadores da fábrica só andam com contrapeso."
+CITY_GRAMADO_AFTER_1,Luzes recuperadas. Três voltaram mordidas: alguém achou que eram bombons.
+CITY_GRAMADO_AFTER_2,Lá de Bento vem som de baile. Sem banda nenhuma.
+CITY_BENTO,Bento Gonçalves
+CITY_BENTO_WON,Bento Gonçalves vencida!
+CITY_BENTO_LOST,Aqui caiu as caixas de som.
+CITY_BENTO_BACK,O som voltou.
+CITY_BENTO_BEFORE_1,As caixas de som caíram no trem da uva. O baile anda sozinho pelos trilhos.
+CITY_BENTO_BEFORE_2,Cada vagão pende para o lado mais pesado. A uva já escolheu o dela.
+CITY_BENTO_AFTER_1,"O som voltou, com um leve sotaque de uva."
+CITY_BENTO_AFTER_2,Já dá para tocar. Falta onde pisar.
+CITY_SAO_MIGUEL,São Miguel das Missões
+CITY_SAO_MIGUEL_WON,São Miguel das Missões vencida!
+CITY_SAO_MIGUEL_LOST,Aqui caiu o tablado.
+CITY_SAO_MIGUEL_BACK,O tablado voltou.
+CITY_SAO_MIGUEL_BEFORE_1,"O tablado caiu em volta das ruínas de São Miguel, erguidas pelo povo Guarani nas missões."
+CITY_SAO_MIGUEL_BEFORE_2,Elas estão de pé há quase trezentos anos. A bagunça é nossa: a gente recolhe e pisa com cuidado.
+CITY_SAO_MIGUEL_AFTER_1,"Tábua por tábua, o tablado voltou."
+CITY_SAO_MIGUEL_AFTER_2,As ruínas ficaram como estavam. Do jeito certo.
+CITY_PORTO_ALEGRE,Porto Alegre
+CITY_PORTO_ALEGRE_WON,Porto Alegre vencida!
+CITY_PORTO_ALEGRE_LOST,Aqui caiu o letreiro da festa.
+CITY_PORTO_ALEGRE_BACK,O letreiro voltou.
+CITY_PORTO_ALEGRE_BEFORE_1,O letreiro caiu dentro da maior churrasqueira de Porto Alegre.
+CITY_PORTO_ALEGRE_BEFORE_2,"O churrasqueiro foi buscar sal. A grelha ficou sozinha, e não gosta de visita."
+CITY_PORTO_ALEGRE_AFTER_1,"Letreiro recuperado, entre ao ponto e bem passado."
+CITY_PORTO_ALEGRE_AFTER_2,O palco está de pé de novo. Quase reto.
+CITY_PORTO_ALEGRE_AFTER_3,O Rio Grande do Sul está completo. Ainda falta muito Brasil.
+MAP_STEP,Rio Grande do Sul · cidade {0} de {1}
+MAP_PIECES,Pedaços achados
+MAP_BEST,Melhor vitória
+MAP_NOT_YET,Ainda não vencida.
+MAP_WHOLE,Estado completo. A festa do Rio Grande do Sul está de pé!
+MAP_PLAY,Jogar aqui
+MAP_BACK,Voltar ao mapa
+MAP_GUEST,{0} escolhe a cidade. Vale o mapa de quem criou a sala.
+SCENE_STEP,{0} · {1} de {2}
+SCENE_ENTER,Entrar na fase
+SCENE_SKIP,Pular cena
+SCENE_STAY,Desistir de pular
+SCENE_VOTES,Pular: {0} de {1} aceitaram.
+SCENE_WAIT,Pular: {0} de {1} aceitaram. Esperando a turma.
 WHO_SEAMSTRESS,Costureira
 WHO_ACCORDIONIST,Sanfoneiro
 WHO_VENDOR,Feirante
