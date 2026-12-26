@@ -180,6 +180,29 @@ func play() -> void:
 		_begin_with_room()
 
 
+## Da escolha para a fase, passando pela cena.
+func enter() -> void:
+	if lobby.is_open() and not can_start():
+		return
+	if CityStory.of(level) == null:
+		play()
+	else:
+		open_place(&"before")
+
+
+## A cena acabou. Em sala, só quem hospeda segue adiante e leva os outros.
+func end_scene() -> void:
+	if not multiplayer.is_server():
+		return
+	if ui.screen_id == &"after":
+		open_map()
+	elif lobby.is_open():
+		# Quem entrou durante a cena fica com o personagem que a sala deu.
+		_begin_with_room()
+	else:
+		play()
+
+
 func can_start() -> bool:
 	return multiplayer.is_server() and lobby.undecided() == null
 
@@ -189,6 +212,20 @@ func choose(wanted: Balance.Who) -> void:
 		lobby.choose(wanted)
 	else:
 		who = wanted
+
+
+## Só cidade livre no mapa de quem escolhe.
+func set_level(city: StringName) -> void:
+	if not Journey.is_free(city, progress()):
+		return
+	level = city
+	if lobby.is_open() and multiplayer.is_server():
+		lobby.set_level(city)
+
+
+## As cidades vencidas que valem agora: em sala, as de quem a abriu.
+func progress() -> Dictionary[StringName, Vector2i]:
+	return lobby.won if lobby.is_open() else Journey.saved()
 
 
 func set_difficulty(how_hard: Balance.Difficulty) -> void:
@@ -282,18 +319,23 @@ func leave_room() -> void:
 
 ## Muda a tela de quem hospeda e leva os convidados junto.
 func open_place(place: StringName) -> void:
-	if not arena.players.is_empty():
-		_show_backdrop()
+	_clear_level()
 	lobby.go_to(place)
 	ui.go(place)
 
 
-## Depois do fim da fase: sozinho ou hospedando, escolhe a próxima.
+## O mapa, já na próxima cidade a vencer.
+func open_map() -> void:
+	set_level(Journey.next(progress()))
+	open_place(&"map")
+
+
+## Depois da vitória: a cena de depois, que termina no mapa.
 func next() -> void:
-	if session != null:
-		open_place(&"pick")
+	if CityStory.of(level) == null:
+		open_map()
 	else:
-		leave_level()
+		open_place(&"after")
 
 
 ## A mesma fase com as mesmas pessoas, do começo e com as vidas cheias.
@@ -307,14 +349,13 @@ func retry() -> void:
 	_begin.rpc(crew, level, difficulty, rounds + 1, _crowned)
 
 
-## Da fase para a escolha ou, em grupo, para fora da sala.
+## Da fase para o mapa ou, em grupo, para fora da sala.
 func leave_level() -> void:
 	if session != null:
 		leave_room()
 		ui.go(&"menu")
 		return
-	_show_backdrop()
-	ui.go(&"pick")
+	open_place(&"map")
 
 
 ## Com menu por cima, sozinho, a fase para.
@@ -328,11 +369,23 @@ func level_key() -> String:
 	return "CITY_" + level.to_upper()
 
 
-## A fase sem ninguém, atrás do menu.
+## Para onde a câmera aponta sem ninguém jogando; sem argumento, a vista do menu.
+func look(at: Vector3 = Vector3.INF) -> void:
+	if arena.players.is_empty():
+		_aim = at if at.is_finite() else arena.stage.level.start + MENU_AIM
+
+
+## A fase sem ninguém, atrás do menu e das cenas.
 func _show_backdrop() -> void:
 	_set_arena(Arena.new(_load_level(), Balance.Difficulty.EASY, {}))
-	_aim = arena.stage.level.start + MENU_AIM
+	look()
 	music.change(&"menu")
+
+
+## Tira quem jogava e mostra a cidade escolhida, se já não for ela.
+func _clear_level() -> void:
+	if not arena.players.is_empty() or arena.stage.level != _load_level():
+		_show_backdrop()
 
 
 func _set_arena(next: Arena) -> void:
@@ -399,14 +452,13 @@ func _follow() -> void:
 	var to: StringName = lobby.place
 	if to == &"level" and not me.playing:
 		to = &"room"
-	elif not to in [&"level", &"room", &"pick"]:
+	elif not to in [&"level", &"room", &"map", &"pick", &"before", &"after"]:
 		return
 	if to == _followed:
 		return
 	_followed = to
 	if to != &"level":
-		if not arena.players.is_empty():
-			_show_backdrop()
+		_clear_level()
 		ui.go(to)
 
 

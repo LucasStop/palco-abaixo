@@ -120,7 +120,7 @@ func _hosting() -> bool:
 
 func _pick() -> void:
 	if _hosting():
-		ui.main.open_place(&"pick")
+		ui.main.open_map()
 	else:
 		ui.go(&"pick")
 

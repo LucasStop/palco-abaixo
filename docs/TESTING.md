@@ -72,8 +72,8 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-12 | Fase Bento Gonçalves | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/bento_test.gd` | unitário e integração |
 | US-13 | Fase São Miguel das Missões | `tests/core/rotas_test.gd`, `tests/core/percurso_test.gd`, `tests/game/sao_miguel_test.gd`, revisão manual | unitário, integração e manual |
 | US-14 | Fase Porto Alegre e chefe | `tests/core/chefe_test.gd`, `tests/game/porto_alegre_test.gd` | unitário e integração |
-| US-15 | Mapa com caminho | `tests/ui/mapa_test.gd` | componente |
-| US-16 | História em cenas curtas | `tests/ui/cenas_test.gd` | componente |
+| US-15 | Mapa com caminho | `tests/ui/mapa_test.gd` e `tests/e2e/rooms.sh` | componente e E2E |
+| US-16 | História em cenas curtas | `tests/ui/mapa_test.gd` e `tests/e2e/rooms.sh` | componente e E2E |
 | US-17 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
 | US-18 | Progresso guardado | `tests/game/save_test.gd`, `tests/e2e/two_players.sh` (gravado nos dois) | integração, migração e E2E |
 | US-19 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd` | integração e componente |

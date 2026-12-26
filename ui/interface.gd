@@ -16,12 +16,15 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"menu": "res://ui/screens/menu_screen.gd",
 	&"friends": "res://ui/screens/friends_screen.gd",
 	&"room": "res://ui/screens/room_screen.gd",
+	&"map": "res://ui/screens/map_screen.gd",
 	&"pick": "res://ui/screens/pick_screen.gd",
+	&"before": "res://ui/screens/scene_screen.gd",
 	&"hud": "res://ui/screens/hud_screen.gd",
 	&"options": "res://ui/screens/options_screen.gd",
 	&"read": "res://ui/screens/read_screen.gd",
 	&"support": "res://ui/screens/support_screen.gd",
 	&"result": "res://ui/screens/result_screen.gd",
+	&"after": "res://ui/screens/scene_screen.gd",
 }
 ## Teto do texto dos cartões, que não têm para onde crescer.
 const CARD_TEXT_MAX: float = 1.1

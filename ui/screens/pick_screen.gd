@@ -57,7 +57,7 @@ func build() -> void:
 	actions.size_flags_vertical = Control.SIZE_SHRINK_END
 	bottom.add_child(actions)
 	actions.add_child(UiKit.button("COMMON_BACK", back))
-	start_button = UiKit.button("PICK_START", ui.main.play, &"PrimaryButton")
+	start_button = UiKit.button("PICK_START", ui.main.enter, &"PrimaryButton")
 	actions.add_child(start_button)
 	_waiting = UiKit.one_line("PICK_WAIT", [], &"MutedLabel")
 	actions.add_child(_waiting)
@@ -73,12 +73,10 @@ func main_focus() -> Control:
 
 
 func back() -> bool:
-	if not _lobby.is_open():
-		ui.go(&"menu")
-	elif _is_guest():
+	if _is_guest():
 		ui.go(&"room")
 	else:
-		ui.main.open_place(&"room")
+		ui.main.open_place(&"map")
 	return true
 
 

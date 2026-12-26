@@ -27,8 +27,8 @@ case "$corner" in 000000* | 242424*) echo "o jogo não apareceu"; exit 1 ;; esac
 sleep 3
 window="$(xdotool search --onlyvisible --name 'Palco Abaixo' | head -1)"
 xdotool windowfocus "$window" || true
-# Licença, menu e escolha de personagem: Enter no botão em foco leva até a fase.
-for screen in licenca menu escolha; do
+# Enter no botão em foco leva até a fase: no mapa, a cidade e depois o botão de jogar.
+for screen in licenca menu mapa mapa-jogar escolha cena-1 cena-2 cena-3; do
 	import -window root "$out/$screen.png"
 	xdotool key Return
 	sleep 2

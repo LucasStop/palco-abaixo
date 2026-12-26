@@ -89,6 +89,14 @@ func _states() -> Dictionary[String, Callable]:
 			_hud()._flash(&"flag", 9.0, "HUD_FLAG"),
 		"t05-esperando-chegada": _waiting,
 		"t05-coroa": _crowned,
+		"t02-comeco": _map.bind(0),
+		"t02-vencida": _map.bind(1),
+		"t02-convidado":
+		func() -> void:
+			_fill_room(GUEST, [1, GUEST], &"map")
+			_main.ui.go(&"map"),
+		"t06-grupo": _story_group.bind(false),
+		"t06-esperando": _story_group.bind(true),
 		"t05-chefe":
 		func() -> void:
 			_level(Balance.Who.VENDOR)
@@ -150,9 +158,11 @@ func _ready() -> void:
 	for failure: EosRoom.Failure in FriendsScreen.FAILURES:
 		var called: String = FriendsScreen.FAILURES[failure].trim_prefix("ROOM_ERROR_").to_lower()
 		states["t04-erro-" + called] = _form_error.bind(failure)
+	_add_stories(states)
 	for id: String in states:
 		if args["only"] == "" or id.contains(args["only"]):
 			await _shoot(id, states[id], args["out"], wanted)
+	_forget()
 	# Uma função deste arquivo guardada em `static` derruba a Godot na saída.
 	SupportScreen.opener = OS.shell_open
 	# A thread de áudio solta o último som só depois de a cena sair.
@@ -164,6 +174,7 @@ func _ready() -> void:
 func _shoot(id: String, prepare: Callable, folder: String, wanted: Vector2i) -> void:
 	HudScreen.learned = {&"jump": true, &"act": true, &"skill": true}
 	LastDevice.last_used = InputDevice.Kind.KEYBOARD
+	_forget()
 	_leave_room()
 	prepare.call()
 	await get_tree().create_timer(SETTLE_SECONDS).timeout
@@ -174,6 +185,22 @@ func _shoot(id: String, prepare: Callable, folder: String, wanted: Vector2i) -> 
 	if image.get_size() != wanted:
 		_fail(id, "imagem de %s, pedido %s" % [image.get_size(), wanted])
 	_check(id, Rect2(Vector2.ZERO, wanted))
+
+
+## Sem citar `CityStory`: um script de cena principal que a cita prende os scripts do
+## jogo até a saída, e a Godot acusa erro. No jogo não acontece.
+func _add_stories(states: Dictionary[String, Callable]) -> void:
+	for city: StringName in LevelData.CITIES:
+		for which: StringName in [&"before", &"after"]:
+			var story: Resource = load("res://data/stories/%s.tres" % city)
+			for page: int in (story.get(which) as Array).size():
+				states["t06-%s-%s-%d" % [city, which, page + 1]] = _story.bind(city, which, page)
+
+
+func _forget() -> void:
+	ProgressFile.path = ""
+	for suffix: String in ["", ".bak"]:
+		DirAccess.remove_absolute("user://captura.json" + suffix)
 
 
 ## Texto e botão inteiros dentro da janela, e nenhuma palavra maior que o seu lugar.
@@ -231,6 +258,32 @@ func _clash() -> void:
 	tap.physical_keycode = KEY_E
 	tap.pressed = true
 	screen._input(tap)
+
+
+## O mapa com as primeiras `count` cidades vencidas.
+func _map(count: int) -> void:
+	ProgressFile.path = "user://captura.json"
+	for index: int in count:
+		ProgressFile.record(Journey.STATE[index], Balance.Difficulty.MEDIUM, [0, 1, 3])
+	_main.open_map()
+
+
+func _story(city: StringName, which: StringName, page: int) -> void:
+	_main.level = city
+	_main.open_place(which)
+	for step: int in page:
+		(_main.ui.screen as SceneScreen).turn()
+	_main.ui.screen.set_process(false)
+
+
+func _story_group(waiting: bool) -> void:
+	_fill_room(1, [1, GUEST, 8], &"before")
+	_main.lobby.find(8).ready = true
+	_main.lobby.find(8).skipping = true
+	_main.lobby.find(1).skipping = waiting
+	_main._show_backdrop()
+	_main.ui.go(&"before")
+	_main.ui.screen.set_process(false)
 
 
 ## Sem abrir o navegador de verdade.
