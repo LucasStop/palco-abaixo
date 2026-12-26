@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Abre o pacote de Linux numa janela de verdade (Xvfb, sem placa de vídeo), anda e
 # pula pelo teclado e confere que a imagem mudou. As duas capturas ficam em build/janela/.
+# A máquina do CI não tem placa de som, daí o driver Dummy: som não é testado aqui.
 # Precisa de xvfb, xdotool, imagemagick e mesa-vulkan-drivers.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -9,7 +10,7 @@ if [ -z "${IN_XVFB:-}" ]; then
 fi
 out=build/janela
 mkdir -p "$out"
-build/linux/palco-abaixo.x86_64 --windowed --position 0,0 --resolution 1280x720 >"$out/jogo.log" 2>&1 </dev/null &
+build/linux/palco-abaixo.x86_64 --audio-driver Dummy --windowed --position 0,0 --resolution 1280x720 >"$out/jogo.log" 2>&1 </dev/null &
 game=$!
 trap 'kill "$game" 2>/dev/null || true' EXIT
 # Sem placa, compilar os shaders demora: espera a tela deixar de ser uma cor só.
