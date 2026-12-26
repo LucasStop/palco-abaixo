@@ -19,7 +19,7 @@ const ORDER_WAIT: int = 12
 ## O máximo que um objeto no ar anda por segundo, no plano e na altura.
 const THING_SPEED: Vector2 = Vector2(12.0, 16.0)
 ## Quanto do que sobra de uma correção da rede aparece a cada passo.
-const CATCH_UP: float = 0.35
+const CATCH_UP: float = 0.2
 
 var stage: Stage
 var players: Array[Player] = []

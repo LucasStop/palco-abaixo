@@ -24,10 +24,12 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 - Regra do jogo não depende de cena nem de rede; efeito visual nunca altera o estado do jogo.
 
 ## Comandos
+- Online: `addons/epic-online-services-godot/download.sh` baixa a biblioteca da Epic; sem ela o jogo abre e joga sozinho
 - Instalar: `uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install`
 - Dev: `godot --path .`
 - Build: `tests/export.sh macOS` (ou `Windows`, `Linux`), em `build/`
 - Testes: `tests/run.sh` (ou `tests/run.sh res://tests/core`) · E2E: `tests/e2e/two_players.sh` (cinco travessias com dois jogadores a 100 ms; `jump` prova o medidor)
+- Online entre dois computadores: `tests/epic_keys.sh` (só o Lucas, porque lê o `.env`), `tests/online_build.sh` e `tests/e2e/online.py`
 - Lint/typecheck: `gdlint core net game ui tests && gdformat --check core net game ui tests`
 
 ## Convenções

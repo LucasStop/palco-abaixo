@@ -6,6 +6,7 @@ extends Node
 ## objeto, e depois todos vão à chegada.
 ## `--e2e-rounds=N` travessias. `--e2e-jump`, em quem hospeda, desloca um objeto 3 m
 ## para o lado e depois 3 m para cima, para provar que o medidor pega.
+## `--e2e-idle` não joga nem mede: só diz quantas pessoas há, para provar quedas.
 
 const SECONDS_PER_ROUND: float = 60.0
 ## Quando começa a vez de cada um no aquecimento, e quando começa a travessia.
@@ -43,6 +44,9 @@ var _way: Vector2 = Vector2.RIGHT
 var _tapped: bool = false
 var _was_shoved: bool = false
 var _jump_ticks: int = 0
+var _idle: bool = false
+var _crew: int = 0
+var _code: String = ""
 
 
 func _ready() -> void:
@@ -58,13 +62,20 @@ func _ready() -> void:
 			_rounds = argument.get_slice("=", 1).to_int()
 	if OS.get_cmdline_user_args().has("--e2e-jump"):
 		NetworkTime.on_tick.connect(_inject_jump)
-	NetworkTime.before_tick_loop.connect(_play)
+	_idle = OS.get_cmdline_user_args().has("--e2e-idle")
+	if not _idle:
+		NetworkTime.before_tick_loop.connect(_play)
+	if _main.session == null:
+		print("E2E FAIL sem sala: ", _main.notice)
+		get_tree().quit(1)
+		return
 	_main.session.ended.connect(_on_ended)
 	print("E2E up")
 
 
 func _on_ended(reason: Session.Reason) -> void:
 	print("E2E ended ", Session.Reason.keys()[reason])
+	print("E2E notice ", _main.notice)
 	if not _done:
 		get_tree().quit(1)
 
@@ -81,6 +92,18 @@ func _inject_jump(_delta: float, _tick: int) -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	if _main.room != null and _main.room.code != _code:
+		_code = _main.room.code
+		print("E2E code ", _code)
+	if _main.session == null and not _done:
+		print("E2E FAIL sem sala: ", _main.notice)
+		get_tree().quit(1)
+		return
+	if _idle:
+		if _main.arena != null and _main.arena.players.size() != _crew:
+			_crew = _main.arena.players.size()
+			print("E2E crew %d" % _crew)
+		return
 	if _done:
 		# Quem hospeda sai por último: quem ficasse sem a sala falharia.
 		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0

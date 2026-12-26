@@ -90,6 +90,9 @@ godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3
 tests/e2e/two_players.sh         # cinco travessias com dois jogadores a 100 ms: salto acima de 0,5 m reprova
 tests/e2e/two_players.sh jump    # salto proposital de 3 m: confere que o medidor pega
 tests/e2e/two_players.sh report  # o do CI: uma travessia, salto só é relatado
+tests/epic_keys.sh          # uma vez: guarda as chaves do .env em .export/, fora do git
+tests/online_build.sh       # pacotes de teste para Mac e Windows, com as chaves e o robô; não distribuir
+python3 tests/e2e/online.py USUARIO@WINDOWS cross   # cinco travessias pela Epic; `swap` inverte quem hospeda, `drops` prova as quedas
 tests/offline.sh            # sozinho com a rede negada pelo sistema (só no Mac)
 tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático

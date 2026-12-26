@@ -35,5 +35,11 @@ Copiados do Templo Torto, onde foram lidos antes de instalar.
 |---|---|---|
 | netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Aceita de qualquer um a ordem de acertar o relógio; `net/clock_guard.gd` confere o remetente. Rever ao atualizar |
 | gdUnit4 | 6.2.3 | Plugin do editor desligado e pasta fora dos builds |
+| EOSG (EOS SDK 1.20.1.2) | 3.1.0, MIT | Binários nativos para os três sistemas. Lido no Templo Torto antes de instalar |
 
-O EOSG não está instalado. Só entra na issue do online, e jogar sozinho não depende dele.
+### EOSG
+- **Fora do git:** `addons/epic-online-services-godot/download.sh` baixa a versão fixa e confere o SHA-256. Jogar sozinho não depende dele, e o CI roda a suíte antes de baixá-lo para provar isso.
+- **Plugin desligado:** ligado, ele criaria campos de credencial no `project.godot`. O commit local e o CI falham se isso acontecer. As chaves entram por variável `EOS_*` ou por `net/eos_credentials.gd`, gerado só na cópia do build.
+- **Uso:** só `net/eos.gd` o conhece, e o carrega na hora de abrir uma sala.
+- **Distribuição:** o acordo da Epic pede licença de usuário final e os avisos de terceiros do SDK dentro do pacote. Isso entra na issue #34; até lá, nenhum pacote com o SDK é distribuído, e por isso o CI não publica mais os builds como artefato.
+- **Windows por SSH:** a Epic não consegue guardar o identificador do aparelho num login por SSH (`UnexpectedError`, visto em 2026-12-26). Os testes no Windows rodam na sessão aberta.

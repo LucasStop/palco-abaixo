@@ -14,6 +14,10 @@ case "${1:?uso: tests/export.sh macOS|Windows|Linux}" in
 	Linux) files=(build/linux/palco-abaixo.x86_64 build/linux/palco-abaixo.pck) ;;
 	*) echo "sistema desconhecido: $1" >&2; exit 2 ;;
 esac
+# Chaves esquecidas iriam junto sem aviso. Só tests/online_build.sh as põe, numa cópia.
+if [ -e net/eos_credentials.gd ] && [ -z "${WITH_EPIC_KEYS:-}" ]; then
+	echo "net/eos_credentials.gd existe: apague, ou use tests/online_build.sh" >&2; exit 1
+fi
 rm -f "${files[@]}"
 mkdir -p "$(dirname "${files[0]}")"
 godot --headless --path . --import </dev/null

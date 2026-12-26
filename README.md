@@ -2,7 +2,7 @@
 
 Jogo de plataforma 3D para 1 a 4 pessoas, sozinho ou online, em que o peso de cada uma muda a fase. Em inglês, Stage Down. Do estúdio Draft Take.
 
-Estado: em planejamento, ainda sem código.
+Estado: protótipo cinza jogável, sozinho ou online. Faltam arte, som, telas e fases.
 
 ## Documentação
 | Documento | Para quê |
@@ -25,6 +25,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado)
 ```bash
 uv tool install --python 3.11 gdtoolkit==4.8.0 && lefthook install
 cp .env.example .env   # só para jogar online; nunca commitar .env
+addons/epic-online-services-godot/download.sh   # só para jogar online
 godot --path .
 ```
 
