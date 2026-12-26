@@ -8,19 +8,29 @@ const EASY: Balance.Difficulty = Balance.Difficulty.EASY
 const MEDIUM: Balance.Difficulty = Balance.Difficulty.MEDIUM
 const HARD: Balance.Difficulty = Balance.Difficulty.HARD
 
-var _path: String
+## Por processo: `create_temp_dir` é da máquina toda, e outra parte da suíte a apaga.
+var _folder: String = OS.get_temp_dir().path_join("palco_progress_%d" % OS.get_process_id())
+var _path: String = _folder + "/progress.json"
 
 
 func before_test() -> void:
-	_path = create_temp_dir("progress") + "/progress.json"
-	# A pasta temporária é a mesma para a suíte inteira.
-	for suffix: String in ["", ".bak", ".tmp"]:
-		DirAccess.remove_absolute(_path + suffix)
+	DirAccess.make_dir_recursive_absolute(_folder)
+	_clean()
 	ProgressFile.path = _path
 
 
 func after_test() -> void:
 	ProgressFile.path = ""
+
+
+func after() -> void:
+	_clean()
+	DirAccess.remove_absolute(_folder)
+
+
+func _clean() -> void:
+	for suffix: String in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(_path + suffix)
 
 
 func test_no_test_or_tool_touches_the_real_file() -> void:
