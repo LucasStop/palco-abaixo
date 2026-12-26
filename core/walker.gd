@@ -15,6 +15,9 @@ var returns: int = 0
 ## Peso que carrega, para a conta da velocidade. Fica aqui, e não é lido do objeto,
 ## para um passo repetido pela rede dar o mesmo resultado.
 var burden: int = 0
+## Última bandeira do grupo, ou -1. Fica aqui, e não só na fase, para todos os
+## computadores preverem a mesma volta.
+var flag: int = -1
 ## Passo da última ordem de quem hospeda que já valeu.
 var obeyed: int = -1
 
@@ -49,6 +52,7 @@ func pack() -> Array:
 		obeyed,
 		_jump_was,
 		_act_was,
+		flag,
 	]
 
 
@@ -65,6 +69,7 @@ func unpack(state: Array) -> void:
 	obeyed = state[9]
 	_jump_was = state[10]
 	_act_was = state[11]
+	flag = state[12]
 
 
 func step(delta: float, stage: Stage) -> void:
@@ -101,5 +106,5 @@ func _wait_outside(delta: float, stage: Stage) -> void:
 	out_for += delta
 	if out_for < stage.balance.respawn_after:
 		return
-	stage.place(self, stage.spawn_of(order))
+	stage.place(self, stage.spawn_of(order, flag))
 	returns += 1

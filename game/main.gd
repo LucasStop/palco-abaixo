@@ -7,8 +7,8 @@ extends Node
 ## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
 ## `-- --join=ENDEREÇO` nos outros. `--who=0..3` e `--port=N` são opcionais.
 
-## Quanto a chegada fica na tela antes de recomeçar.
-const HOME_SECONDS: float = 1.5
+## Quanto o resultado fica na tela antes de recomeçar.
+const END_SECONDS: float = 1.5
 const LEVEL: String = "res://data/gray.tres"
 const WHO_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
 const DIFFICULTY_KEYS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3]
@@ -22,7 +22,9 @@ var rounds: int = 0
 
 var _camera: Camera3D = Camera3D.new()
 var _players: int = 2
-var _home_for: float = 0.0
+var _ended_for: float = 0.0
+## Texto de depuração do protótipo, não é o HUD do jogo.
+var _notes: Label = Label.new()
 
 
 func _ready() -> void:
@@ -71,7 +73,7 @@ func _begin(crew: Dictionary[int, int], how_hard: Balance.Difficulty, number: in
 		# fora da árvore.
 		arena.free()
 	rounds = number
-	_home_for = 0.0
+	_ended_for = 0.0
 	arena = Arena.new(load(LEVEL), how_hard, crew)
 	arena.name = "Arena%d" % number
 	add_child(arena)
@@ -127,13 +129,12 @@ func _on_ended(reason: Session.Reason) -> void:
 	play_alone()
 
 
-## Todos na chegada: a fase recomeça. Quem está voltando de uma queda é esperado.
-func _watch_home(delta: float) -> void:
-	var is_over: bool = arena.players.all(
-		func(player: Player) -> bool: return arena.stage.is_home(player.walker)
-	)
-	_home_for = _home_for + delta if is_over else 0.0
-	if _home_for < HOME_SECONDS or not multiplayer.is_server():
+## Venceu ou acabaram as vidas: a fase recomeça, com as vidas cheias.
+func _watch_end(delta: float) -> void:
+	if arena.stage.result == Stage.Result.NONE or not multiplayer.is_server():
+		return
+	_ended_for += delta
+	if _ended_for < END_SECONDS:
 		return
 	var crew: Dictionary[int, int] = {}
 	for player: Player in arena.players:
@@ -144,9 +145,22 @@ func _watch_home(delta: float) -> void:
 func _process(delta: float) -> void:
 	if arena == null:
 		return
-	_watch_home(delta)
+	_watch_end(delta)
+	_notes.text = _describe()
 	var target: Vector3 = _focus()
 	_camera.position = _camera.position.lerp(target, 1.0 - exp(-8.0 * delta))
+
+
+func _describe() -> String:
+	var stage: Stage = arena.stage
+	match stage.result:
+		Stage.Result.WON:
+			return "Todos na chegada"
+		Stage.Result.LOST:
+			return "Acabaram as vidas"
+	var mine: Player = arena.player_with(multiplayer.get_unique_id())
+	var flag: int = 0 if mine == null else mine.walker.flag + 1
+	return "Vidas %d   Bandeira %d de %d" % [stage.lives, flag, stage.level.flags.size()]
 
 
 ## Um pouco à frente de quem joga, para ver onde vai pousar.
@@ -163,6 +177,8 @@ func _add_view() -> void:
 	_camera.size = 11.0
 	_camera.rotation_degrees = Vector3(-35, -20, 0)
 	add_child(_camera)
+	_notes.position = Vector2(16, 12)
+	add_child(_notes)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-60, -50, 0)
 	add_child(sun)
