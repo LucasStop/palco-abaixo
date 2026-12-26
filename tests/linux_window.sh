@@ -13,14 +13,18 @@ mkdir -p "$out"
 build/linux/palco-abaixo.x86_64 --audio-driver Dummy --windowed --position 0,0 --resolution 1280x720 >"$out/jogo.log" 2>&1 </dev/null &
 game=$!
 trap 'kill "$game" 2>/dev/null || true' EXIT
-# Sem placa, compilar os shaders demora: espera a tela deixar de ser uma cor só.
-for _ in $(seq 60); do
+# Sem placa, compilar os shaders demora. O canto da tela sai do preto do servidor, passa
+# pelo cinza da abertura da Godot (#242424) e só então fica na cor de fundo da fase.
+corner=""
+for _ in $(seq 90); do
 	sleep 1
 	kill -0 "$game" || { cat "$out/jogo.log"; exit 1; }
 	import -window root "$out/antes.png"
-	[ "$(identify -format %k "$out/antes.png")" -gt 50 ] && break
+	corner="$(convert "$out/antes.png" -format '%[hex:p{1270,710}]' info:)"
+	case "$corner" in 000000* | 242424*) ;; *) break ;; esac
 done
-sleep 5
+case "$corner" in 000000* | 242424*) echo "a fase não apareceu"; exit 1 ;; esac
+sleep 3
 import -window root "$out/antes.png"
 window="$(xdotool search --onlyvisible --name 'Palco Abaixo' | head -1)"
 xdotool windowfocus "$window" || true
