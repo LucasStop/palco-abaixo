@@ -5,8 +5,9 @@ extends RefCounted
 ## ser repetido pela rede; `step_world` roda uma vez por passo e só em quem hospeda.
 
 ## Ordens de quem hospeda a uma pessoa: [HOLD, quem carrega], [LAUNCH, quem
-## carregava, velocidade] e [BURDEN, peso carregado].
-enum Order { HOLD, LAUNCH, BURDEN }
+## carregava, velocidade], [BURDEN, peso carregado] e [FLAG, bandeira do grupo].
+enum Order { HOLD, LAUNCH, BURDEN, FLAG }
+enum Result { NONE, WON, LOST }
 
 ## Metade da largura do corpo, e quanto dela ainda apoia na beirada.
 const RADIUS: float = 0.3
@@ -23,6 +24,9 @@ var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
 var pieces: Array[Piece] = []
 var walkers: Array[Walker] = []
 var props: Array[Prop] = []
+## Quedas que a equipe ainda pode ter. Só quem hospeda conta.
+var lives: int = 0
+var result: Result = Result.NONE
 ## Quem apertou agarrar desde o último passo. Só vale em quem hospeda.
 var acts: Array[int] = []
 ## Como uma ordem chega a uma pessoa. Sozinho ela vale na hora; na rede, `Arena`
@@ -36,6 +40,9 @@ var order_wait: int = 0
 var _links: Array[Piece] = []
 ## Passos que faltam para cada pessoa ficar livre da última ordem.
 var _busy: Dictionary[int, int] = {}
+## Quem já teve a queda de agora descontada.
+var _fallen: Array[int] = []
+var _flag: int = -1
 ## Peso carregado que cada pessoa já foi avisada que tem.
 var _burdens: Dictionary[int, int] = {}
 
@@ -57,6 +64,7 @@ func add_walker(walker: Walker) -> void:
 	walker.order = walkers.size()
 	walkers.append(walker)
 	place(walker, spawn_of(walker.order))
+	lives = balance.lives[difficulty] + balance.lives_per_extra * (walkers.size() - 1)
 
 
 func piece_named(id: StringName) -> Piece:
@@ -66,9 +74,10 @@ func piece_named(id: StringName) -> Piece:
 	return null
 
 
-## Lado a lado em volta do ponto de partida.
-func spawn_of(order: int) -> Vector3:
-	return level.start + Vector3(0, 0, [0.0, 1.0, -1.0, 2.0][order % 4])
+## Lado a lado em volta da bandeira, ou do ponto de partida se `flag` for -1.
+func spawn_of(order: int, flag: int = -1) -> Vector3:
+	var base: Vector3 = level.start if flag == -1 else level.flags[flag]
+	return base + Vector3(0, 0, [0.0, 1.0, -1.0, 2.0][order % 4])
 
 
 func walker_with(id: int) -> Walker:
@@ -144,6 +153,39 @@ func step_world(delta: float) -> void:
 		_step_prop(prop, delta)
 	_tell_burdens()
 	_step_pieces(delta)
+	_raise_flag()
+	_count_falls()
+	if result == Result.NONE and not walkers.is_empty() and walkers.all(is_home):
+		result = Result.WON
+
+
+## A bandeira vale para o grupo assim que uma pessoa encosta, e nunca volta atrás.
+func _raise_flag() -> void:
+	for index: int in level.flags.size():
+		var spot: Vector3 = level.flags[index]
+		var is_reached: bool = walkers.any(
+			func(walker: Walker) -> bool:
+				var off: Vector3 = world_of(walker) - spot
+				var is_near: bool = Vector2(off.x, off.z).length() <= balance.flag_reach
+				return walker.on != Body.AIR and absf(off.y) < HEIGHT and is_near
+		)
+		if not is_reached or index <= _flag:
+			continue
+		_flag = index
+		for walker: Walker in walkers:
+			send_order.call(walker, [Order.FLAG, index])
+
+
+func _count_falls() -> void:
+	for walker: Walker in walkers:
+		if not walker.is_out():
+			_fallen.erase(walker.id)
+		elif not _fallen.has(walker.id):
+			_fallen.append(walker.id)
+			if result == Result.NONE:
+				lives -= 1
+				if lives <= 0:
+					result = Result.LOST
 
 
 func _step_pieces(delta: float) -> void:
@@ -189,6 +231,8 @@ func obey(walker: Walker, order: Array) -> void:
 				launch(walker, order[2].y, Vector2(order[2].x, order[2].z))
 		Order.BURDEN:
 			walker.burden = order[1]
+		Order.FLAG:
+			walker.flag = maxi(walker.flag, order[1])
 
 
 ## Solta no ar com uma velocidade, de onde o corpo estiver.

@@ -33,6 +33,8 @@ var _holders: Dictionary[Body, int] = {}
 ## Vez já cumprida no aquecimento, e desde quando carrega algo nela.
 var _turn_done: int = -1
 var _carried_for: float = 0.0
+## Resultado da travessia que acabou de sair de cena.
+var _last: Stage.Result = Stage.Result.NONE
 var _way: Vector2 = Vector2.RIGHT
 var _tapped: bool = false
 var _jump_ticks: int = 0
@@ -91,7 +93,9 @@ func _process(delta: float) -> void:
 
 
 func _enter() -> void:
-	if _main.rounds > 1:
+	if _main.rounds > 1 and _last != Stage.Result.WON:
+		print("E2E FAIL a travessia %d acabou sem chegada" % (_main.rounds - 1))
+	elif _main.rounds > 1:
 		print("E2E crossed %d" % (_main.rounds - 1))
 	if _main.rounds > _rounds:
 		_finish()
@@ -113,6 +117,7 @@ func _enter() -> void:
 
 func _watch(delta: float) -> void:
 	_round_age += delta
+	_last = _arena.stage.result
 	var now: int = Time.get_ticks_usec()
 	# O `delta` da Godot corta as travadas longas, e o medidor acusaria como salto o
 	# que se andou nelas.

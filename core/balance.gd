@@ -25,6 +25,13 @@ enum Thing { SACK, BOX, BARREL }
 ## Desnível que se sobe andando.
 @export var step_up: float
 
+@export_group("Vidas")
+## Da equipe com uma pessoa, na ordem de `Difficulty`.
+@export var lives: PackedInt32Array
+@export var lives_per_extra: int
+## Distância, no plano, em que se encosta numa bandeira.
+@export var flag_reach: float
+
 @export_group("Agarrar e arremessar")
 @export var grab_reach: float
 ## Por personagem, na ordem de `Who`, medido no chão de quem arremessa.

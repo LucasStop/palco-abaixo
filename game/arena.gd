@@ -47,6 +47,14 @@ var things: Array:
 		for index: int in values.size():
 			stage.props[index].unpack(values[index])
 
+## Vidas e resultado, para todos verem o mesmo.
+var standing: Array:
+	get:
+		return [stage.lives, stage.result]
+	set(values):
+		stage.lives = values[0]
+		stage.result = values[1]
+
 var _blocks: Array[MeshInstance3D] = []
 var _before: Array[Transform3D] = []
 var _now: Array[Transform3D] = []
@@ -76,7 +84,7 @@ func _init(level: LevelData, difficulty: Balance.Difficulty, crew: Dictionary[in
 		add_child(player)
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
-	sync.properties = [":pieces", ":things"]
+	sync.properties = [":pieces", ":things", ":standing"]
 	add_child(sync)
 
 
