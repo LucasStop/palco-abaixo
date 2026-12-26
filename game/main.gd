@@ -18,6 +18,8 @@ extends Node
 const END_SECONDS: float = 1.5
 ## Quanto o jogo espera a Epic apagar a sala antes de fechar assim mesmo.
 const CLOSE_SECONDS: float = 2.0
+## Do silêncio até sair.
+const HUSH_SECONDS: float = 0.2
 ## Código da sala do menu quando ela é na rede local.
 const ENET_CODE: String = "TESTE"
 ## O que a câmera mira atrás do menu, a partir do começo da fase.
@@ -157,6 +159,12 @@ func quit(code: int = 0) -> void:
 
 
 func _finish_quit(code: int) -> void:
+	# A thread de áudio leva um instante para soltar o que tocava; sair antes deixa
+	# recurso preso, e a Godot acusa erro.
+	process_mode = Node.PROCESS_MODE_DISABLED
+	for player: AudioStreamPlayer in find_children("*", "AudioStreamPlayer", true, false):
+		player.stop()
+	await get_tree().create_timer(HUSH_SECONDS).timeout
 	get_tree().quit(code)
 
 
