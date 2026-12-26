@@ -9,6 +9,8 @@ var move: Vector2 = Vector2.ZERO
 var jump: bool = false
 ## Agarrar e arremessar. `Player` percebe o toque.
 var act: bool = false
+## Pancada do pedreiro. As outras habilidades usam o pulo.
+var skill: bool = false
 
 var _tapped: Dictionary[StringName, bool] = {}
 
@@ -22,7 +24,7 @@ func _ready() -> void:
 
 ## Guarda o toque até o próximo passo da rede, que é mais lento que a tela.
 func _process(_delta: float) -> void:
-	for action: StringName in [&"jump", &"act"]:
+	for action: StringName in [&"jump", &"act", &"skill"]:
 		if Input.is_action_just_pressed(action):
 			_tapped[action] = true
 
@@ -31,6 +33,7 @@ func gather() -> void:
 	move = Input.get_vector(&"left", &"right", &"up", &"down")
 	jump = _is_down(&"jump")
 	act = _is_down(&"act")
+	skill = _is_down(&"skill")
 	_tapped.clear()
 
 

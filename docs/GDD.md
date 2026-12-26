@@ -148,6 +148,7 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 | Escorregar | 1 m/s ao passar de 20 graus, mais 0,5 m/s por grau, até 8 m/s |
 | Passagem da trava | desce a 2 m/s |
 | Alcance de agarrar | 1,6 m |
+| Pancada do pedreiro | soma 4 de peso por 1 s, só com o pé no chão; pode repetir em seguida |
 | Alcance da bandeira | 1,5 m, com o pé no chão |
 | Resultado na tela antes de recomeçar | 1,5 s |
 | Arremesso | sobe 1 m acima da mão; a distância conta do chão de quem arremessa |

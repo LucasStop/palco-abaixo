@@ -10,6 +10,8 @@ extends Node
 const SECONDS_PER_ROUND: float = 60.0
 ## Quando começa a vez de cada um no aquecimento, e quando começa a travessia.
 const TURNS: Array[float] = [0.5, 4.5, 8.5]
+## Quando cada um usa a habilidade: pulo segurado (a costureira plana) e pancada.
+const SKILLS_AT: float = 12.5
 const CROSSING_AT: float = 15.0
 
 var _main: Main
@@ -149,6 +151,7 @@ func _play() -> void:
 	_bot.move = Vector2.ZERO
 	_bot.jump = false
 	_bot.act = false
+	_bot.skill = false
 	if _round_age >= CROSSING_AT:
 		_bot.think()
 	else:
@@ -156,11 +159,16 @@ func _play() -> void:
 	me.input.move = _bot.move
 	me.input.jump = _bot.jump
 	me.input.act = _bot.act
+	me.input.skill = _bot.skill
 
 
 ## Primeiro quem hospeda arremessa o convidado, depois o contrário, e por fim quem
 ## hospeda arremessa a caixa.
 func _warm_up(me: Walker) -> void:
+	if _round_age >= SKILLS_AT:
+		_bot.jump = _round_age < SKILLS_AT + 1.2
+		_bot.skill = not _bot.jump
+		return
 	var turn: int = -1
 	for index: int in TURNS.size():
 		if _round_age >= TURNS[index]:

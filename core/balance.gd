@@ -25,6 +25,14 @@ enum Thing { SACK, BOX, BARREL }
 ## Desnível que se sobe andando.
 @export var step_up: float
 
+@export_group("Habilidades")
+@export var second_jump_height: float
+## Queda da costureira com o pano aberto, em metros por segundo.
+@export var glide_fall: float
+## Peso que a pancada do pedreiro soma, e por quanto tempo.
+@export var slam_weight: int
+@export var slam_seconds: float
+
 @export_group("Vidas")
 ## Da equipe com uma pessoa, na ordem de `Difficulty`.
 @export var lives: PackedInt32Array
