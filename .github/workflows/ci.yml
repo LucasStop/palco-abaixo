@@ -24,28 +24,38 @@ jobs:
       - name: Segredos
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
-      # Os passos da Godot só rodam quando o projeto existir (a fase de docs vem antes).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: hashFiles('project.godot') != ''
         with:
           python-version: '3.11'
 
       - name: Lint e formato
-        if: hashFiles('project.godot') != ''
         run: |
           pip install gdtoolkit==4.8.0
           gdlint core net game ui tests
           gdformat --check core net game ui tests
 
       - uses: chickensoft-games/setup-godot@669df51f7f4c210f0b1d58fde5dd0a1b0f031c63 # v2.5.0
-        if: hashFiles('project.godot') != ''
         with:
           version: 4.7.2
           use-dotnet: false
+          include-templates: true
 
       - name: Testes
-        if: hashFiles('project.godot') != ''
+        run: tests/run.sh
+
+      # No mesmo job porque só ele é obrigatório: num job à parte, o auto-merge não esperaria.
+      - name: Exportar para os três sistemas
+        run: for s in macOS Windows Linux; do tests/export.sh "$s"; done
+
+      - name: Build de Linux abre
         run: |
-          godot --headless --path . --import
-          godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
-      # Exportação para os três sistemas entra na fase do protótipo, junto com export_presets.cfg.
+          set -o pipefail
+          timeout 120 build/linux/palco-abaixo.x86_64 --headless --quit-after 300 </dev/null 2>&1 | tee linux.log
+          grep -q 'Palco Abaixo' linux.log
+          ! grep -qE "SCRIPT ERROR|ERROR:|Can't open" linux.log
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: palco-abaixo
+          path: build/
+          retention-days: 7

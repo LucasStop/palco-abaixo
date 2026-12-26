@@ -7,7 +7,7 @@
 Plataforma 3D em pixel art, sozinho ou com até 4 pessoas online, para Mac, Windows e Linux, feita por uma pessoa com ajuda de agentes de código e orçamento zero até a Steam. O Templo Torto já usa e testou este conjunto.
 
 ## Decisão
-Usar as mesmas ferramentas e versões do Templo Torto. As versões foram conferidas lá em 2026-12-22 e precisam de nova conferência ao começar o código.
+Usar as mesmas ferramentas e versões do Templo Torto. As versões foram conferidas lá em 2026-12-22 e de novo aqui em 2026-12-26, ao criar o projeto. Já existe a Godot 4.8, mas a 4.7.2 fica: o gdUnit4 6.2.3 declara suporte só até a 4.7.1 e roda bem na 4.7.2.
 
 | Camada | Escolha | Segunda opção | Motivo | Versão |
 |---|---|---|---|---|
@@ -27,3 +27,13 @@ Usar as mesmas ferramentas e versões do Templo Torto. As versões foram conferi
 - **Positivas:** custo zero, código e testes reaproveitados, uma só ferramenta para aprender.
 - **Negativas:** correção no código copiado precisa ser levada de um jogo para o outro; dependência de addons mantidos por poucas pessoas.
 - **Impacto em testes:** o CI não tem placa de vídeo, então visual e desempenho são conferidos em máquina real.
+
+## Addons instalados
+Copiados do Templo Torto, onde foram lidos antes de instalar.
+
+| Addon | Versão | Observação |
+|---|---|---|
+| netfox e netfox.internals | 1.49.12 | Não abre processo nem conexão própria. Aceita de qualquer um a ordem de acertar o relógio; `net/clock_guard.gd` confere o remetente. Rever ao atualizar |
+| gdUnit4 | 6.2.3 | Plugin do editor desligado e pasta fora dos builds |
+
+O EOSG não está instalado. Só entra na issue do online, e jogar sozinho não depende dele.
