@@ -12,7 +12,9 @@ const SECONDS_PER_ROUND: float = 60.0
 const TURNS: Array[float] = [0.5, 4.5, 8.5]
 ## Quando cada um usa a habilidade: pulo segurado (a costureira plana) e pancada.
 const SKILLS_AT: float = 12.5
-const CROSSING_AT: float = 15.0
+## Quando quem hospeda empurra o convidado, rumo ao meio do chão.
+const PUSH_AT: float = 15.0
+const CROSSING_AT: float = 18.0
 
 var _main: Main
 var _arena: Arena
@@ -39,6 +41,7 @@ var _carried_for: float = 0.0
 var _last: Stage.Result = Stage.Result.NONE
 var _way: Vector2 = Vector2.RIGHT
 var _tapped: bool = false
+var _was_shoved: bool = false
 var _jump_ticks: int = 0
 
 
@@ -145,6 +148,13 @@ func _watch(delta: float) -> void:
 			print("E2E %s %s" % ["agarrou" if body.held_by != 0 else "soltou", kind])
 		_holders[body] = body.held_by
 
+	var is_shoved: bool = _arena.stage.walkers.any(
+		func(walker: Walker) -> bool: return walker.shove_for > 0.0
+	)
+	if is_shoved and not _was_shoved:
+		print("E2E empurrou")
+	_was_shoved = is_shoved
+
 
 func _play() -> void:
 	if _arena == null or _arena != _main.arena or _done:
@@ -154,6 +164,7 @@ func _play() -> void:
 	_bot.jump = false
 	_bot.act = false
 	_bot.skill = false
+	_bot.push = false
 	if _round_age >= CROSSING_AT:
 		_bot.think()
 	else:
@@ -162,11 +173,16 @@ func _play() -> void:
 	me.input.jump = _bot.jump
 	me.input.act = _bot.act
 	me.input.skill = _bot.skill
+	me.input.push = _bot.push
 
 
 ## Primeiro quem hospeda arremessa o convidado, depois o contrário, e por fim quem
 ## hospeda arremessa a caixa.
 func _warm_up(me: Walker) -> void:
+	if _round_age >= PUSH_AT:
+		if multiplayer.is_server():
+			_go_push(me)
+		return
 	if _round_age >= SKILLS_AT:
 		_bot.jump = _round_age < SKILLS_AT + 1.2
 		_bot.skill = not _bot.jump
@@ -198,6 +214,19 @@ func _warm_up(me: Walker) -> void:
 	# A ordem leva alguns passos para valer: um toque a cada meio segundo.
 	_tapped = int(_round_age * 4.0) % 2 == 0
 	_bot.act = _tapped
+
+
+func _go_push(me: Walker) -> void:
+	var at: Vector3 = _arena.stage.world_of(me)
+	var target: Vector3 = _arena.stage.world_of(_arena.stage.walkers[1])
+	var side: float = 1.0 if target.x > 2.0 else -1.0
+	var spot: Vector3 = target + Vector3(side, 0, 0)
+	var off: Vector2 = Vector2(spot.x - at.x, spot.z - at.z)
+	if off.length() > 0.3:
+		_bot.move = off.normalized()
+		return
+	_bot.move = Vector2(-side, 0)
+	_bot.push = true
 
 
 func _finish() -> void:

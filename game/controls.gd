@@ -14,11 +14,13 @@ const KEYS: Dictionary[StringName, Key] = {
 	&"jump": KEY_SPACE,
 	&"act": KEY_E,
 	&"skill": KEY_CTRL,
+	&"push": KEY_F,
 }
 const BUTTONS: Dictionary[StringName, JoyButton] = {
 	&"jump": JOY_BUTTON_A,
 	&"act": JOY_BUTTON_X,
 	&"skill": JOY_BUTTON_B,
+	&"push": JOY_BUTTON_Y,
 }
 const STICK: Dictionary[StringName, Array] = {
 	&"left": [JOY_AXIS_LEFT_X, -1.0],

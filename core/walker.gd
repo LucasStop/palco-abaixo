@@ -20,6 +20,9 @@ var burden: int = 0
 var flag: int = -1
 ## Segundos que faltam para a pancada parar de pesar.
 var slam_for: float = 0.0
+## Empurrão que recebeu: velocidade, e quanto ainda dura.
+var shove: Vector2 = Vector2.ZERO
+var shove_for: float = 0.0
 ## Passo da última ordem de quem hospeda que já valeu.
 var obeyed: int = -1
 
@@ -28,12 +31,15 @@ var move: Vector2 = Vector2.ZERO
 var jump: bool = false
 var act: bool = false
 var skill: bool = false
-## Verdadeiro só no passo em que o botão de agarrar desceu.
+var push: bool = false
+## Verdadeiro só no passo em que o botão de agarrar desceu, e o de empurrar.
 var acted: bool = false
+var pushed: bool = false
 
 var _jump_was: bool = false
 var _act_was: bool = false
 var _skill_was: bool = false
+var _push_was: bool = false
 ## Já gastou o segundo pulo desde que saiu do chão.
 var _leapt: bool = false
 
@@ -62,6 +68,9 @@ func pack() -> Array:
 		slam_for,
 		_skill_was,
 		_leapt,
+		shove,
+		shove_for,
+		_push_was,
 	]
 
 
@@ -82,6 +91,9 @@ func unpack(state: Array) -> void:
 	slam_for = state[13]
 	_skill_was = state[14]
 	_leapt = state[15]
+	shove = state[16]
+	shove_for = state[17]
+	_push_was = state[18]
 
 
 func step(delta: float, stage: Stage) -> void:
@@ -92,6 +104,10 @@ func step(delta: float, stage: Stage) -> void:
 	var slammed: bool = skill and not _skill_was
 	_skill_was = skill
 	slam_for = maxf(0.0, slam_for - delta)
+	pushed = push and not _push_was
+	_push_was = push
+	var shoved: float = minf(shove_for, delta)
+	shove_for -= shoved
 	if is_out():
 		_wait_outside(delta, stage)
 		return
@@ -104,6 +120,9 @@ func step(delta: float, stage: Stage) -> void:
 	var velocity: Vector2 = wish * stage.balance.speed_with(burden)
 	if not drift.is_zero_approx():
 		velocity = drift
+	elif shoved > 0.0:
+		# O último pedaço de passo anda só o que falta, para a distância ser exata.
+		velocity = shove * shoved / delta
 	if on != AIR:
 		_leapt = false
 		if pressed:

@@ -9,6 +9,8 @@ extends Resource
 ## Abaixo desta altura, caiu da fase.
 @export var fall_line: float
 @export var flags: PackedVector3Array
+## Pedaços da festa, à altura do pé de quem os pega.
+@export var shards: PackedVector3Array
 ## Objetos soltos: x, y, z e o tipo (`Balance.Thing`).
 @export var things: Array[Vector4]
 @export var solids: Array[SolidData]

@@ -47,13 +47,15 @@ var things: Array:
 		for index: int in values.size():
 			stage.props[index].unpack(values[index])
 
-## Vidas e resultado, para todos verem o mesmo.
+## Vidas, resultado e pedaços, para todos verem o mesmo.
 var standing: Array:
 	get:
-		return [stage.lives, stage.result]
+		# Cópia: o netfox compara com o que guardou, e a lista muda no lugar.
+		return [stage.lives, stage.result, stage.taken.duplicate()]
 	set(values):
 		stage.lives = values[0]
 		stage.result = values[1]
+		stage.taken = values[2]
 
 var _blocks: Array[MeshInstance3D] = []
 var _before: Array[Transform3D] = []
@@ -64,10 +66,17 @@ var _things_now: PackedVector3Array = []
 ## Quais objetos estavam fora da fase quando os lugares foram guardados.
 var _things_out: Array[bool] = []
 var _noted_tick: int = 0
+var _shards: Array[MeshInstance3D] = []
 
 
-## `crew` é o personagem de cada pessoa, pelo id dela na rede.
-func _init(level: LevelData, difficulty: Balance.Difficulty, crew: Dictionary[int, int]) -> void:
+## `crew` é o personagem de cada pessoa, pelo id dela na rede; `crowned`, quem entra
+## de coroa.
+func _init(
+	level: LevelData,
+	difficulty: Balance.Difficulty,
+	crew: Dictionary[int, int],
+	crowned: PackedInt32Array = []
+) -> void:
 	name = "Arena"
 	stage = Stage.new(level, load("res://data/balance.tres"), difficulty)
 	for piece: Piece in stage.pieces:
@@ -79,6 +88,7 @@ func _init(level: LevelData, difficulty: Balance.Difficulty, crew: Dictionary[in
 		var walker: Walker = Walker.new(id, crew[id])
 		stage.add_walker(walker)
 		var player: Player = Player.new(self, walker)
+		player.crown.visible = crowned.has(id)
 		players.append(player)
 		add_child(player)
 	var sync: StateSynchronizer = StateSynchronizer.new()
@@ -111,6 +121,8 @@ func _process(_delta: float) -> void:
 	for index: int in _things.size():
 		_things[index].position = _things_before[index].lerp(_things_now[index], fraction)
 		_things[index].visible = not _things_out[index]
+	for index: int in _shards.size():
+		_shards[index].visible = stage.taken[index] == 0
 	for player: Player in players:
 		player.show_at(fraction)
 
@@ -231,9 +243,11 @@ func _add_goal() -> void:
 	for flag: Vector3 in stage.level.flags:
 		_add_post(flag, 0.08, 2.0)
 	_add_post(stage.level.goal, stage.level.goal_radius, 0.04)
+	for shard: Vector3 in stage.level.shards:
+		_shards.append(_add_post(shard, 0.25, 0.5))
 
 
-func _add_post(at: Vector3, radius: float, height: float) -> void:
+func _add_post(at: Vector3, radius: float, height: float) -> MeshInstance3D:
 	var mesh: CylinderMesh = CylinderMesh.new()
 	mesh.top_radius = radius
 	mesh.bottom_radius = radius
@@ -242,6 +256,7 @@ func _add_post(at: Vector3, radius: float, height: float) -> void:
 	post.mesh = mesh
 	post.position = at + Vector3.UP * height / 2.0
 	add_child(post)
+	return post
 
 
 func is_thing_shown(index: int) -> bool:

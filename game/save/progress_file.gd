@@ -1,9 +1,9 @@
 class_name ProgressFile
 extends RefCounted
 
-## Fases vencidas (US-18): JSON com `version` e, por fase, a melhor dificuldade,
-## com cópia `.bak`. O arquivo é editável por quem joga, então tudo o que vem dele
-## é conferido antes de usar.
+## Fases vencidas (US-18): JSON com `version` e, por fase, a melhor dificuldade e os
+## pedaços já achados, com cópia `.bak`. O arquivo é editável por quem joga, então
+## tudo o que vem dele é conferido antes de usar.
 
 const VERSION: int = 1
 ## Limite contra arquivo estragado, não de balanceamento.
@@ -16,24 +16,32 @@ static var path: String = "" if DisplayServer.get_name() == "headless" else "use
 
 ## Maior dificuldade em que a fase foi vencida, ou -1.
 static func best(level: StringName) -> int:
-	return _levels().get(String(level), -1)
+	return _levels().get(String(level), {}).get("difficulty", -1)
 
 
-## Guarda a vitória, se for a melhor até aqui. Falso se não gravou.
-static func record(level: StringName, difficulty: Balance.Difficulty) -> bool:
+## Índices dos pedaços já achados na fase, somando todas as vitórias.
+static func shards(level: StringName) -> Array:
+	return _levels().get(String(level), {}).get("shards", [])
+
+
+## Guarda a vitória, se trouxer algo novo. Falso se não gravou.
+static func record(
+	level: StringName, difficulty: Balance.Difficulty, found: PackedInt32Array = []
+) -> bool:
 	if path == "":
 		return false
 	var main: Dictionary = _read(path)
 	# Regravar um formato que este jogo não conhece apagaria o que veio depois.
 	if _is_newer(main) or _is_newer(_read(path + ".bak")):
 		return false
-	if best(level) >= difficulty:
+	var all: Array = shards(level)
+	for shard: int in found:
+		if not all.has(shard):
+			all.append(shard)
+	if best(level) >= difficulty and all.size() == shards(level).size():
 		return true
-	var levels: Dictionary = {}
-	var known: Dictionary = _levels()
-	for id: String in known:
-		levels[id] = {"difficulty": known[id]}
-	levels[String(level)] = {"difficulty": difficulty}
+	var levels: Dictionary = _levels()
+	levels[String(level)] = {"difficulty": maxi(best(level), difficulty), "shards": all}
 	return _store(levels, not main.is_empty())
 
 
@@ -77,7 +85,7 @@ static func _levels() -> Dictionary:
 	return data.get("levels", {})
 
 
-## A versão e a melhor dificuldade de cada fase. Vazio quando não abre ou o conteúdo
+## A versão e as fases, já com números inteiros. Vazio quando não abre ou o conteúdo
 ## não vale. De uma versão mais nova vem a versão e, se der para entender, as fases.
 static func _read(from: String) -> Dictionary:
 	if not FileAccess.file_exists(from):
@@ -101,7 +109,10 @@ static func _read(from: String) -> Dictionary:
 	if saved is Dictionary and saved.keys().all(_is_level.bind(saved)):
 		var levels: Dictionary = {}
 		for id: String in saved:
-			levels[id] = int(saved[id]["difficulty"])
+			var found: Array = saved[id].get("shards", []).map(
+				func(at: float) -> int: return int(at)
+			)
+			levels[id] = {"difficulty": int(saved[id]["difficulty"]), "shards": found}
 		return {"version": maxi(known, VERSION), "levels": levels}
 	return {"version": known} if known > VERSION else {}
 
@@ -110,7 +121,10 @@ static func _is_level(id: Variant, saved: Dictionary) -> bool:
 	if not (id is String and saved[id] is Dictionary):
 		return false
 	var difficulty: Variant = saved[id].get("difficulty")
-	return _is_count(difficulty) and difficulty <= Balance.Difficulty.HARD
+	if not _is_count(difficulty) or difficulty > Balance.Difficulty.HARD:
+		return false
+	var found: Variant = saved[id].get("shards", [])
+	return found is Array and found.all(_is_count)
 
 
 ## O JSON da Godot entrega todo número como `float`.
