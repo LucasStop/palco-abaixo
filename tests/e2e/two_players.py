@@ -113,6 +113,8 @@ def play(rounds, *extra):
         crossed = values(process, r"E2E crossed (\d+)")
         if crossed != [str(number) for number in range(1, rounds + 1)]:
             failures.append(f"{role}: travessias {crossed}, esperadas {rounds}")
+        if values(process, r"E2E saved (-?\d+)") != ["1"]:
+            failures.append(f"{role}: a vitória no médio não ficou gravada")
         # Sem isto, um robô que nunca agarrou ninguém passaria por prova.
         for kind, least in (("colega", 2 * rounds), ("objeto", rounds)):
             thrown = len(values(process, rf"E2E (soltou {kind})"))

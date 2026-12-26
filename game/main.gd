@@ -136,6 +136,8 @@ func _on_ended(reason: Session.Reason) -> void:
 func _watch_end(delta: float) -> void:
 	if arena.stage.result == Stage.Result.NONE or not multiplayer.is_server():
 		return
+	if _ended_for == 0.0 and arena.stage.result == Stage.Result.WON:
+		_save_victory.rpc()
 	_ended_for += delta
 	if _ended_for < END_SECONDS:
 		return
@@ -143,6 +145,17 @@ func _watch_end(delta: float) -> void:
 	for player: Player in arena.players:
 		crew[player.walker.id] = player.walker.who
 	_begin.rpc(crew, difficulty, rounds + 1)
+
+
+## Cada computador grava a própria vitória. A mensagem é confiável: quem travasse no
+## fim poderia nunca ver o resultado, que vai com o estado e pode se perder.
+@rpc("authority", "call_local", "reliable")
+func _save_victory() -> void:
+	ProgressFile.record(_level_id(), arena.stage.difficulty)
+
+
+func _level_id() -> StringName:
+	return LEVEL.get_file().get_basename()
 
 
 func _process(delta: float) -> void:

@@ -43,6 +43,8 @@ var _jump_ticks: int = 0
 
 
 func _ready() -> void:
+	# Um arquivo por instância, nunca o de quem joga.
+	ProgressFile.path = OS.get_temp_dir().path_join("palco_e2e_%d.json" % OS.get_process_id())
 	_main = load("res://game/main.tscn").instantiate()
 	add_child(_main)
 	# Depois de tudo: a medida é feita no que já foi desenhado.
@@ -203,4 +205,7 @@ func _finish() -> void:
 	var frame: int = floori(_frame_usec / 1000.0)
 	var measures: Array = [_worst, _raw_worst, _jumps, rtt, frame]
 	print("E2E done worst=%.3f raw=%.3f jumps=%d rtt_ms=%d frame_ms=%d" % measures)
+	print("E2E saved %d" % ProgressFile.best(&"gray"))
+	for suffix: String in ["", ".bak"]:
+		DirAccess.remove_absolute(ProgressFile.path + suffix)
 	_done = true

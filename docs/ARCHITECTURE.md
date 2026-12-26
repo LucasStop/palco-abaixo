@@ -93,7 +93,7 @@ A conta é criada pelo Lucas. O endereço fica em um único lugar do código, pa
 | Dado | Onde | Observação |
 |---|---|---|
 | Partida em andamento | Memória de quem hospeda | Some ao fim |
-| Progresso | `user://progress.json` | Número de versão; por fase: vencida, melhor dificuldade, pedaços |
+| Progresso | `user://progress.json` | Número de versão; por fase vencida, a melhor dificuldade. Os pedaços entram com a US-09 |
 | Opções | `user://options.cfg` | Valor inválido volta ao padrão |
 | Salas | EOS | Somem quando esvaziam |
 | Mensagens de suporte | Ferramenta do formulário | Fora do jogo |
