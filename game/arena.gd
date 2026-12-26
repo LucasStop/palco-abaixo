@@ -36,6 +36,8 @@ const DECK: float = 0.3
 const HOOK: float = 3.0
 const BEAM: float = 4.8
 const CABIN: Vector2 = Vector2(3, 4)
+## Folga entre a gangorra e o truque, para a ponta descer sem encostar nas rodas.
+const AXLE: float = 0.6
 ## Tremor da peça perto do limite, em metros.
 const TREMBLE: float = 0.04
 
@@ -327,6 +329,8 @@ func _add_block(piece: Piece) -> void:
 		_dress_buoy(block, data.size, top)
 	elif data.kind == SolidData.Kind.LIFT:
 		_dress_lift(block, data, top)
+	elif data.kind == SolidData.Kind.SEESAW:
+		_dress_seesaw(block, data)
 	else:
 		block.add_child(Scenery.block(data.size, _look.paints.get(data.id, _look.paint)))
 
@@ -375,6 +379,22 @@ func _dress_lift(block: Node3D, data: SolidData, top: Vector3) -> void:
 		var tall: float = BEAM + 0.6 + middle.y - stage.level.fall_line
 		var post: MeshInstance3D = Scenery.block(Vector3(0.4, tall, 0.4), "madeira/madeira")
 		_put(post, middle + Vector3.UP * (BEAM + 0.6 - tall / 2.0))
+
+
+## Vagão-prancha com as pontas listradas, que são o que sobe e desce. O eixo e o truque
+## ficam parados embaixo.
+func _dress_seesaw(block: Node3D, data: SolidData) -> void:
+	block.add_child(Scenery.block(data.size, "madeira/madeira"))
+	for side: int in [-1, 1]:
+		var tip: MeshInstance3D = Scenery.block(
+			Vector3(0.5, data.size.y + 0.1, data.size.z + 0.1), "lona/lona"
+		)
+		tip.position.x = side * (data.size.x - 0.45) / 2.0
+		block.add_child(tip)
+	var under: Vector3 = data.top + Vector3.DOWN * data.size.y
+	var axle: MeshInstance3D = Scenery.block(Vector3(0.5, AXLE, data.size.z * 0.8), "lona/lona")
+	_put(axle, under + Vector3.DOWN * AXLE / 2.0)
+	_put(Scenery.still(&"truque"), under + Vector3.DOWN * AXLE)
 
 
 ## O cabo cobre da viga até o gancho, onde quer que o tablado esteja.

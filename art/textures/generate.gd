@@ -19,6 +19,10 @@ func _init() -> void:
 	_paint("chocolate", _chocolate)
 	_paint("telhado", _roof)
 	_paint("enxaimel", _timber)
+	_paint("tijolo", _brick)
+	_paint("ladrilho", _tile)
+	_paint("vagao", _wagon)
+	_paint("parreiral", _vineyard)
 	quit()
 
 
@@ -120,3 +124,34 @@ func _timber(x: int, y: int) -> Color:
 	if x < 3 or y < 3 or absi(x - y) < 2:
 		return Color("#5B3422")
 	return Color("#EBDCBE") if _chance(x, y, 11) > 0.92 else Color("#FFF3DC")
+
+
+## Parede de estação antiga.
+func _brick(x: int, y: int) -> Color:
+	var row: int = y / 4
+	if y % 4 == 3 or (x + row % 2 * 4) % 8 == 7:
+		return Color("#D9B99A")
+	return Color("#A8503C") if _chance(x / 8, row, 12) > 0.6 else Color("#B95F46")
+
+
+## Piso de plataforma, em dois tons.
+func _tile(x: int, y: int) -> Color:
+	if x % 16 == 15 or y % 16 == 15:
+		return Color("#B79A72")
+	return Color("#EAD3A6") if (x / 16 + y / 16) % 2 == 0 else Color("#DDBF8C")
+
+
+## Lateral de vagão: tábuas em pé com friso.
+func _wagon(x: int, y: int) -> Color:
+	if y % 16 == 1:
+		return Color("#F9B233")
+	if x % 8 == 7:
+		return Color("#5E1626")
+	return Color("#9A2C40") if x % 8 == 0 else Color("#842238")
+
+
+## Terra entre as fileiras de uva.
+func _vineyard(x: int, y: int) -> Color:
+	if y % 16 < 5:
+		return Color("#6B3A8C") if _chance(x, y, 13) > 0.92 else _grass(x, y)
+	return Color("#A8714A") if _chance(x / 3, y, 14) > 0.75 else Color("#B98256")

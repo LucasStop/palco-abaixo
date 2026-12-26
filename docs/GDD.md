@@ -160,6 +160,9 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 ### Elevador em Gramado
 O elevador entra na fase de três jeitos: 1,2 m acima do chão, para subir a serra (pisa em cima, ele desce, e a saída fica no alto); na altura do chão, para descer; e com carga de 5 do outro lado, que segura no alto qualquer pessoa sozinha e desce com duas pesadas.
 
+### Gangorra em Bento Gonçalves
+Cada gangorra é um vagão-prancha sobre um truque, com as pontas listradas. Todas têm um saco solto na plataforma ou no vagão de onde se chega, para o pedreiro equilibrar no difícil. A primeira fica na altura do chão; as outras servem de degrau para subir e para descer.
+
 ### Conta da gangorra
 Uma pessoa parada na ponta, a 3 m do centro:
 
