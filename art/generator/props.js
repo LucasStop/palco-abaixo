@@ -143,3 +143,48 @@ await prop('cisne', (g,cs) => { const b=shade(P.creme); cs.push(cube(g,'casco',[
 
 // O cordão de luzes, embolado.
 await prop('luzes', (g,cs) => { const CORES=[P.vermelho,P.amarelo,'#4FB477',P.azul,'#FFE9A8']; for(let i=0;i<9;i++) { const a=i*40, r=i%2?15:10; cs.push(cube(g,'fio'+i,[-9,2+i,-.7],[18,1.4,1.4],()=>P.tinta,[i%3*9-9,a,i%2?14:-14],[0,2+i,0])); const x=Math.cos(a*Math.PI/180)*r, z=Math.sin(a*Math.PI/180)*r; cs.push(cube(g,'lampada'+i,[x-2.4,1.4+i,z-2.4],[4.8,5.4,4.8],(f,u,v,w,h)=>v===0?P.tinta:u===1&&v===2?P.creme:CORES[i%5],[0,a,0])); } });
+
+// Truque de trem sobre um pilar de pedra: segura os vagões e é o eixo da gangorra. O topo
+// fica em y = 0, embaixo do vagão.
+await prop('truque', (g,cs) => { const roda=(f,x,y,w,h)=>{ const r=Math.hypot(x-w/2+.5,y-h/2+.5); return f==='up'||f==='down'?P.metal:r<1.6?P.amarelo:r<3?P.vermelho2:'#4A4452'; }, pedra=(f,x,y,w,h)=>f==='up'?'#8B8594':y%6===5||(x+(y/6|0)*5)%10===0?'#4F4658':'#6E6878';
+  cs.push(cube(g,'pino',[-2.5,-3,-24],[5,3,48],()=>P.amarelo), cube(g,'viga',[-16,-7,-22],[32,4,44],shade('#4A4452')));
+  for(const x of [-10,10]) for(const z of [-26,22]) cs.push(cube(g,'roda_a'+x+z,[x-6,-14,z],[12,8,4],roda), cube(g,'roda_b'+x+z,[x-4,-16,z+.1],[8,12,3.8],roda));
+  cs.push(cube(g,'trilho_n',[-24,-18,-25.5],[48,2,3],()=>P.metal), cube(g,'trilho_s',[-24,-18,22.5],[48,2,3],()=>P.metal));
+  for(const x of [-20,-8,4,16]) cs.push(cube(g,'dormente'+x,[x,-20,-29],[5,2,58],()=>P.madeira2));
+  cs.push(cube(g,'pilar',[-14,-100,-20],[28,80,40],pedra)); });
+
+// Cenário de Bento Gonçalves.
+const UVA='#6B3A8C', UVA2='#4A2566', UVA3='#8E5BB0';
+const cacho=(cs,g,n,x,y,z)=>{ const c=(f,u,v,w,h)=>(u+v)%2?UVA2:u%3===0?UVA3:UVA; cs.push(cube(g,'cacho_a'+n,[x-3,y-5,z-3],[6,5,6],c), cube(g,'cacho_b'+n,[x-2,y-8,z-2],[4,3,4],c)); };
+await prop('parreira', (g,cs) => { const folha=(f,x,y,w,h)=>f==='down'?'#2F6B3A':(x+y*2)%5===0?'#9CCB5C':(x+y)%4===0?'#3F8A48':'#5FA850';
+  for(const x of [-26,0,26]) cs.push(cube(g,'pau'+x,[x-1.4,0,-1.4],[2.8,27,2.8],shade(P.madeira2)));
+  cs.push(cube(g,'copa_a',[-30,22,-9],[60,6,18],folha), cube(g,'copa_b',[-27,27,-6],[26,4,13],folha,[0,4,0],[-14,27,0]), cube(g,'copa_c',[3,27,-7],[24,4,13],folha,[0,-5,0],[14,27,0]));
+  [[-20,8],[-11,10],[-3,9],[8,10],[17,8],[24,10]].forEach(([x,z],i)=>cacho(cs,g,i,x,23,z-1)); });
+
+// Pórtico da cidade: uma pipa de vinho deitada, com a passagem no meio.
+await prop('pipa', (g,cs) => { const aduela=(f,x,y,w,h)=>f==='east'||f==='west'?(x%5===4?mul(P.madeira2,.7):P.madeira2):(y%5===4?mul(P.madeira,.72):P.madeira), aro=()=>P.metal, R=34, Y=38;
+  for(let i=0;i<8;i++) { if(i===4) continue; cs.push(cube(g,'aduela'+i,[-26,Y+R-7,-14.6],[52,7,29.2],aduela,[i*45,0,0],[0,Y,0]));
+    for(const x of [-24,-4,16]) cs.push(cube(g,'aro'+i+x,[x,Y+R-.4,-15],[5,1.6,30],aro,[i*45,0,0],[0,Y,0])); }
+  for(const z of [-32,22]) cs.push(cube(g,'calco'+z,[-22,0,z],[44,12,10],shade('#8B8594')));
+  cs.push(cube(g,'placa',[-20,Y+R+1,-1.5],[40,10,3],(f,x,y,w,h)=>x===0||y===0||x===w-1||y===h-1?P.amarelo:(x*2+y)%9===0?UVA3:P.verde)); cacho(cs,g,'t',0,Y+R+19,0); });
+
+// Maria-fumaça.
+await prop('locomotiva', (g,cs) => { const ferro=shade('#3A3346'), roda=(f,x,y,w,h)=>{ const r=Math.hypot(x-w/2+.5,y-h/2+.5); return f==='up'||f==='down'?P.metal:r<2?P.amarelo:(x===(w>>1)||y===(h>>1))?P.creme:P.vermelho; };
+  cs.push(cube(g,'chassi',[-44,9,-15],[88,6,30],()=>P.vermelho), cube(g,'cabine',[-42,15,-17],[28,30,34],(f,x,y,w,h)=>(f==='north'||f==='south')&&x>6&&x<w-6&&y>5&&y<16?'#FFD98A':f==='down'?P.tinta:shade(P.verde)(f,x,y,w,h)), cube(g,'teto',[-46,45,-20],[36,4,40],()=>P.vermelho2),
+    cube(g,'caldeira_a',[-14,16,-13],[54,20,26],ferro), cube(g,'caldeira_b',[-14,13,-9],[54,26,18],ferro), cube(g,'cara',[40,15,-10],[3,21,20],(f,x,y,w,h)=>f==='east'&&Math.hypot(x-w/2+.5,y-h/2+.5)<5?P.amarelo:P.vermelho));
+  for(const x of [-4,14,32]) cs.push(cube(g,'faixa'+x,[x,12.6,-13.4],[2,27,26.8],()=>P.amarelo));
+  octagon(cs,g,"chamine",4.5,39,12,ferro); octagon(cs,g,"boca",8,51,6,()=>P.vermelho); octagon(cs,g,"domo",5,39,5,()=>P.amarelo);
+  for(const [x,r] of [[-28,9],[-6,9],[16,9],[34,6]]) for(const z of [-18,14]) cs.push(cube(g,'roda_a'+x+z,[x-r,r*.3,z],[r*2,r*1.4,4],roda), cube(g,'roda_b'+x+z,[x-r*.7,0,z+.1],[r*1.4,r*2,3.8],roda));
+  cs.push(cube(g,'limpa',[43,1,-14],[9,11,28],(f,x)=>x%4<2?P.vermelho:P.creme,[0,0,-14],[43,1,0]), cube(g,'farol',[42,37,-4],[5,7,8],(f)=>f==='east'?'#FFE08A':P.tinta)); });
+
+// Sinal de trem com dois braços.
+await prop('sinaleira', (g,cs) => { octagon(cs,g,'pe',4,0,4,shade('#8B8594')); cs.push(cube(g,'haste',[-1.2,4,-1.2],[2.4,50,2.4],(f,x,y)=>(y>>3)%2?P.creme:P.tinta));
+  const braco=(f,x,y,w,h)=>x>w-5&&x<w-2?P.creme:P.vermelho; cs.push(cube(g,'braco_a',[0,44,1.4],[20,5,1.6],braco,[0,0,18],[0,46,1.4]), cube(g,'braco_b',[0,32,1.4],[16,5,1.6],(f,x,y,w)=>x>w-5&&x<w-2?P.tinta:P.amarelo), cube(g,'luz_a',[-6,43,-2],[5,6,5],(f,x,y)=>x>0&&x<4&&y>0&&y<5?'#4FB477':P.tinta), cube(g,'luz_b',[-6,31,-2],[5,6,5],(f,x,y)=>x>0&&x<4&&y>0&&y<5?'#FFE08A':P.tinta)); });
+
+// Tina da pisa da uva.
+await prop('tina', (g,cs) => { const aduela=(f,x,y)=>x%4===3?mul(P.madeira,.72):P.madeira; octagon(cs,g,'balde',18,0,13,aduela); octagon(cs,g,'aro',18.6,3,2,()=>P.metal); octagon(cs,g,'aro2',18.6,9,2,()=>P.metal); octagon(cs,g,'uva',16,12,3,(f,x,y)=>(x*3+y)%4===0?UVA3:(x+y)%2?UVA:UVA2);
+  cs.push(cube(g,'folha',[-4,15,-2],[7,1,6],()=>'#5FA850',[0,30,8],[0,15,0])); });
+
+// As caixas de som, empilhadas.
+await prop('caixas_som', (g,cs) => { const cone=(x,y,cx,cy,r)=>{ const d=Math.hypot(x-cx+.5,y-cy+.5); return d<r*.35?P.amarelo:d<r*.8?'#6E6878':d<r?P.metal:null; }, frente=(f,x,y,w,h)=>f!=='south'?shade('#3A3346')(f,x,y,w,h):x===0||y===0||x===w-1||y===h-1?P.vermelho:cone(x,y,w/2,h*.66,w*.36)||cone(x,y,w/2,h*.22,w*.2)||P.tinta;
+  cs.push(cube(g,'a',[-19,0,-8],[18,26,16],frente,[0,8,0],[-10,0,0]), cube(g,'b',[1,0,-8],[18,26,16],frente,[0,-7,0],[10,0,0]), cube(g,'c',[-9,26,-8],[18,24,15],frente,[0,3,4],[0,26,0])); cacho(cs,g,'s',14,34,2); });
