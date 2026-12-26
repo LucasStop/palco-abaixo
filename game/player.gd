@@ -48,7 +48,7 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	# Cada um prevê só o próprio (ADR 0002): os outros chegam prontos de quem hospeda.
 	sync.enable_input_broadcast = false
 	sync.state_properties = [":state"]
-	sync.input_properties = ["Input:move", "Input:jump", "Input:act"]
+	sync.input_properties = ["Input:move", "Input:jump", "Input:act", "Input:skill"]
 	add_child(sync)
 
 
@@ -102,6 +102,7 @@ func simulate(delta: float) -> void:
 	walker.move = input.move
 	walker.jump = input.jump
 	walker.act = input.act
+	walker.skill = input.skill
 	arena.stage.step_walker(walker, delta)
 
 

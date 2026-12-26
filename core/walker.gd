@@ -18,6 +18,8 @@ var burden: int = 0
 ## Última bandeira do grupo, ou -1. Fica aqui, e não só na fase, para todos os
 ## computadores preverem a mesma volta.
 var flag: int = -1
+## Segundos que faltam para a pancada parar de pesar.
+var slam_for: float = 0.0
 ## Passo da última ordem de quem hospeda que já valeu.
 var obeyed: int = -1
 
@@ -25,11 +27,15 @@ var obeyed: int = -1
 var move: Vector2 = Vector2.ZERO
 var jump: bool = false
 var act: bool = false
+var skill: bool = false
 ## Verdadeiro só no passo em que o botão de agarrar desceu.
 var acted: bool = false
 
 var _jump_was: bool = false
 var _act_was: bool = false
+var _skill_was: bool = false
+## Já gastou o segundo pulo desde que saiu do chão.
+var _leapt: bool = false
 
 
 func _init(in_id: int = 1, in_who: Balance.Who = Balance.Who.SEAMSTRESS) -> void:
@@ -53,6 +59,9 @@ func pack() -> Array:
 		_jump_was,
 		_act_was,
 		flag,
+		slam_for,
+		_skill_was,
+		_leapt,
 	]
 
 
@@ -70,6 +79,9 @@ func unpack(state: Array) -> void:
 	_jump_was = state[10]
 	_act_was = state[11]
 	flag = state[12]
+	slam_for = state[13]
+	_skill_was = state[14]
+	_leapt = state[15]
 
 
 func step(delta: float, stage: Stage) -> void:
@@ -77,6 +89,9 @@ func step(delta: float, stage: Stage) -> void:
 	_jump_was = jump
 	acted = act and not _act_was
 	_act_was = act
+	var slammed: bool = skill and not _skill_was
+	_skill_was = skill
+	slam_for = maxf(0.0, slam_for - delta)
 	if is_out():
 		_wait_outside(delta, stage)
 		return
@@ -89,8 +104,18 @@ func step(delta: float, stage: Stage) -> void:
 	var velocity: Vector2 = wish * stage.balance.speed_with(burden)
 	if not drift.is_zero_approx():
 		velocity = drift
-	if pressed and on != AIR:
-		stage.lift_off(self, stage.balance.rise_for(stage.balance.jump_height))
+	if on != AIR:
+		_leapt = false
+		if pressed:
+			stage.lift_off(self, stage.balance.rise_for(stage.balance.jump_height))
+		elif slammed and who == Balance.Who.MASON and slam_for == 0.0:
+			slam_for = stage.balance.slam_seconds
+	elif who == Balance.Who.ACCORDIONIST and pressed and not _leapt:
+		_leapt = true
+		rise = stage.balance.rise_for(stage.balance.second_jump_height)
+	elif who == Balance.Who.SEAMSTRESS and jump:
+		# Meio passo de gravidade de volta: `_fly` ainda vai somar o dele.
+		rise = maxf(rise, stage.balance.gravity * delta / 2.0 - stage.balance.glide_fall)
 	stage.move_body(self, velocity, delta)
 
 

@@ -107,9 +107,10 @@ func weight_alone(body: Body) -> int:
 	return balance.who_weight[(body as Walker).who]
 
 
-## Peso que a pessoa põe no chão, com o que carrega.
+## Peso que a pessoa põe no chão, com o que carrega e a pancada.
 func weight_of(walker: Walker) -> int:
-	return balance.who_weight[walker.who] + carried_by(walker.id)
+	var slam: int = balance.slam_weight if walker.slam_for > 0.0 else 0
+	return balance.who_weight[walker.who] + carried_by(walker.id) + slam
 
 
 func world_of(body: Body) -> Vector3:
@@ -458,6 +459,7 @@ func landing_of(walker: Walker) -> Vector3:
 	ghost.unpack(walker.pack())
 	ghost.move = walker.move
 	ghost.jump = walker.jump
+	ghost.skill = walker.skill
 	for _tick: int in LOOK_AHEAD:
 		if ghost.on != Body.AIR:
 			return world_of(ghost)

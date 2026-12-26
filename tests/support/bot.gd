@@ -9,6 +9,7 @@ var walker: Walker
 var move: Vector2 = Vector2.ZERO
 var jump: bool = false
 var act: bool = false
+var skill: bool = false
 
 ## Última peça do caminho em que pisou.
 var _reached: int = 0
