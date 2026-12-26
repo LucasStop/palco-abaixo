@@ -6,7 +6,7 @@ extends Node
 ## Com argumentos, só para testes, a fase abre direto e recomeça sozinha.
 ## Na rede local: `-- --host --players=2` em quem hospeda e
 ## `-- --join=ENDEREÇO` nos outros. `--who=0..3`, `--port=N` e, em quem hospeda,
-## `--difficulty=0..2` são opcionais.
+## `--difficulty=0..2` são opcionais. A fase é a cinza, ou a de `--level=NOME`.
 ##
 ## Pela internet, com as chaves da Epic: `-- --online --players=2` cria a sala e
 ## mostra o código na tela, e `-- --code=CÓDIGO` entra nela. `--relay` esconde o IP.
@@ -20,7 +20,6 @@ const END_SECONDS: float = 1.5
 const CLOSE_SECONDS: float = 2.0
 ## Código da sala do menu quando ela é na rede local.
 const ENET_CODE: String = "TESTE"
-const LEVELS: Array[StringName] = [&"gray"]
 ## O que a câmera mira atrás do menu, a partir do começo da fase.
 const MENU_AIM: Vector3 = Vector3(6, 0.5, 0)
 const ROOM_OPTIONS: Array[String] = ["--host", "--join", "--online", "--code"]
@@ -50,8 +49,8 @@ const FAILURES: Dictionary[EosRoom.Failure, String] = {
 var arena: Arena
 var ui: Interface
 var view: PixelView = PixelView.new()
-## Fase escolhida, uma de `LEVELS`.
-var level: StringName = LEVELS[0]
+## Fase escolhida, uma de `LevelData.CITIES`.
+var level: StringName = LevelData.CITIES[0]
 ## Abre a fase direto, sem menu nem tela de fim. Para os testes.
 var direct: bool = false
 var who: Balance.Who = Balance.Who.SEAMSTRESS
@@ -106,10 +105,14 @@ func _ready() -> void:
 		who = clampi(options["--who"].to_int(), 0, 3) as Balance.Who
 	if options.has("--difficulty"):
 		difficulty = clampi(options["--difficulty"].to_int(), 0, 2) as Balance.Difficulty
+	if START_OPTIONS.any(func(option: String) -> bool: return options.has(option)):
+		direct = true
+		level = LevelData.GRAY
+	if options.has("--level"):
+		level = options["--level"]
 	if options.has("--enet"):
 		_enet = options["--enet"] if options["--enet"] != "" else "127.0.0.1"
 		_port = options.get("--port", str(Session.PORT)).to_int()
-	direct = direct or START_OPTIONS.any(func(option: String) -> bool: return options.has(option))
 	if not direct:
 		_show_backdrop()
 	ui = Interface.new(self, not direct)
@@ -332,7 +335,7 @@ func _set_arena(next: Arena) -> void:
 
 
 func _load_level() -> LevelData:
-	return load("res://data/%s.tres" % level)
+	return load(LevelData.path_of(level))
 
 
 ## O nome da arena muda a cada vez, para a rede não confundir a nova com a velha.
@@ -345,7 +348,7 @@ func _begin(
 	crowned: PackedInt32Array = []
 ) -> void:
 	# O nome vira caminho de arquivo: só os que existem.
-	if not which in LEVELS:
+	if not which in LevelData.CITIES and which != LevelData.GRAY:
 		push_error("fase desconhecida")
 		return
 	_say("")
@@ -376,7 +379,7 @@ func _follow() -> void:
 	if multiplayer.is_server():
 		return
 	difficulty = lobby.difficulty
-	if lobby.level in LEVELS:
+	if lobby.level in LevelData.CITIES:
 		level = lobby.level
 	var to: StringName = lobby.place
 	if to == &"level" and not me.playing:

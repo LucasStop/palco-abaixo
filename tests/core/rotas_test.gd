@@ -3,7 +3,6 @@ extends GdUnitTestSuite
 ## US-07 e seção 3 do GDD, "Nenhum caminho sem saída": toda passagem obrigatória
 ## aceita os 15 grupos de personagens, nas 3 dificuldades.
 
-const LEVELS: Array[String] = ["res://data/gray.tres"]
 const MAX_GAP: float = 3.0
 const MAX_STEP: float = 1.2
 
@@ -11,8 +10,8 @@ var balance: Balance = load("res://data/balance.tres")
 
 
 func test_every_passage_fits_every_group() -> void:
-	for path: String in LEVELS:
-		var level: LevelData = load(path)
+	for path: StringName in _levels():
+		var level: LevelData = load(LevelData.path_of(path))
 		for passage: PassageData in level.passages:
 			for group: Array in _groups():
 				var where: String = "%s %s %s" % [path, passage.piece, group]
@@ -32,8 +31,8 @@ func test_every_passage_fits_every_group() -> void:
 
 ## O peso declarado é mesmo o que a trava pede, e o peso solto está na fase.
 func test_declared_weights_match_the_level() -> void:
-	for path: String in LEVELS:
-		var level: LevelData = load(path)
+	for path: StringName in _levels():
+		var level: LevelData = load(LevelData.path_of(path))
 		for passage: PassageData in level.passages:
 			var data: SolidData = level.solid(passage.piece)
 			assert_object(data).is_not_null()
@@ -43,14 +42,17 @@ func test_declared_weights_match_the_level() -> void:
 
 
 func test_gaps_and_steps_of_the_path() -> void:
-	for path: String in LEVELS:
-		var level: LevelData = load(path)
+	for path: StringName in _levels():
+		var level: LevelData = load(LevelData.path_of(path))
 		for index: int in level.path.size() - 1:
 			var from: SolidData = level.solid(level.path[index])
 			var to: SolidData = level.solid(level.path[index + 1])
 			var where: String = "%s: %s até %s" % [path, from.id, to.id]
 			var gap: float = (to.top.x - to.size.x / 2.0) - (from.top.x + from.size.x / 2.0)
 			assert_float(gap).override_failure_message(where).is_less_equal(MAX_GAP)
+			# De lado não há vão: basta andar reto para alcançar a próxima peça.
+			var aside: float = absf(to.top.z - from.top.z) - (to.size.z + from.size.z) / 2.0
+			assert_float(aside).override_failure_message(where).is_less(-1.0)
 			for weight: int in balance.who_weight:
 				var step: float = to.top.y - (from.top.y - _sink(from, weight))
 				(
@@ -64,8 +66,8 @@ func test_gaps_and_steps_of_the_path() -> void:
 
 ## Quem escorregaria na ponta tem contrapeso solto do lado de onde chega.
 func test_seesaw_has_a_counterweight() -> void:
-	for path: String in LEVELS:
-		var level: LevelData = load(path)
+	for path: StringName in _levels():
+		var level: LevelData = load(LevelData.path_of(path))
 		for passage: PassageData in level.passages:
 			var data: SolidData = level.solid(passage.piece)
 			if data.kind != SolidData.Kind.SEESAW:
@@ -74,6 +76,10 @@ func test_seesaw_has_a_counterweight() -> void:
 				for weight: int in balance.who_weight:
 					var pull: float = (weight - passage.loose) * data.size.x / 2.0
 					assert_float(stiffness * pull).is_less_equal(balance.slip_angle)
+
+
+func _levels() -> Array[StringName]:
+	return LevelData.CITIES + [LevelData.GRAY] as Array[StringName]
 
 
 ## Quanto a saída da peça desce com a pessoa em cima.
