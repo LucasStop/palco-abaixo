@@ -43,6 +43,7 @@ Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-
 | Arquivo | Autor / fonte | Licença | IA | Alterações |
 |---|---|---|---|---|
 | `design/brand/logo-*`, `design/brand/icone*` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `design/store/*.png` | capturas do jogo 1.0.0 com o robô de `tests/support/shots.gd`; capa montada pelo Claude (IA) com o logo da marca | reservada, ver `LICENSE-ASSETS.md` | sim | capa: recorte de captura com o logo em chapa creme |
 | `design/brand/fonte/BowlbyOne-Regular.ttf` | Bowlby One, Google Fonts | SIL OFL 1.1 | não | nenhuma |
 | `assets/fonts/BowlbyOne-Regular.ttf` | Bowlby One, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-BowlbyOne.txt` | não | cópia da fonte da marca |
 | `assets/ui/logo-pt.png` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | cópia do logo da marca |
