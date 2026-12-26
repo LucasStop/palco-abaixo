@@ -20,7 +20,7 @@ const LOOK_AHEAD: int = 90
 
 var balance: Balance
 var level: LevelData
-var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
+var difficulty: Balance.Difficulty
 var pieces: Array[Piece] = []
 var walkers: Array[Walker] = []
 var props: Array[Prop] = []
@@ -47,11 +47,17 @@ var _flag: int = -1
 var _burdens: Dictionary[int, int] = {}
 
 
-func _init(in_level: LevelData, in_balance: Balance) -> void:
+func _init(
+	in_level: LevelData,
+	in_balance: Balance,
+	in_difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
+) -> void:
 	level = in_level
 	balance = in_balance
+	difficulty = in_difficulty
 	for data: SolidData in level.solids:
-		pieces.append(Piece.new(data))
+		if data.since <= difficulty:
+			pieces.append(Piece.new(data))
 	for piece: Piece in pieces:
 		_links.append(piece_named(piece.data.link) if piece.data.link != &"" else null)
 	for thing: Vector4 in level.things:

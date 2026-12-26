@@ -5,7 +5,8 @@ extends Node
 ## personagem e F1 a F3 a dificuldade, recomeçando a fase.
 ##
 ## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
-## `-- --join=ENDEREÇO` nos outros. `--who=0..3` e `--port=N` são opcionais.
+## `-- --join=ENDEREÇO` nos outros. `--who=0..3`, `--port=N` e, em quem hospeda,
+## `--difficulty=0..2` são opcionais.
 
 ## Quanto o resultado fica na tela antes de recomeçar.
 const END_SECONDS: float = 1.5
@@ -37,6 +38,8 @@ func _ready() -> void:
 		options[key] = argument.substr(key.length() + 1)
 	if options.has("--who"):
 		who = clampi(options["--who"].to_int(), 0, 3) as Balance.Who
+	if options.has("--difficulty"):
+		difficulty = clampi(options["--difficulty"].to_int(), 0, 2) as Balance.Difficulty
 	if options.has("--host") or options.has("--join"):
 		_open_room(options)
 	else:
