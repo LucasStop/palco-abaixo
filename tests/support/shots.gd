@@ -15,6 +15,7 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	_main = load("res://game/main.tscn").instantiate()
 	_main.who = (args[1].to_int() if args.size() > 1 else 3) as Balance.Who
+	_main.direct = true
 	add_child(_main)
 	var player: Player = _main.arena.players[0]
 	NetworkTime.before_tick_loop.disconnect(player.input.gather)

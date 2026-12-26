@@ -23,6 +23,8 @@ const CATCH_UP: float = 0.2
 
 var stage: Stage
 var players: Array[Player] = []
+## Parada: nada anda. Só com uma pessoa, porque em grupo a fase é de todos.
+var halted: bool = false
 
 ## Estado das peças, enviado pela rede num valor só.
 var pieces: PackedFloat32Array:
@@ -146,7 +148,7 @@ func remove_player(id: int) -> void:
 
 
 func _on_tick(delta: float, _tick: int) -> void:
-	if is_multiplayer_authority():
+	if is_multiplayer_authority() and not halted:
 		stage.order_wait = ORDER_WAIT
 		stage.step_world(delta)
 

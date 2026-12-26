@@ -68,9 +68,10 @@ func test_who_just_came_back_is_safe() -> void:
 func test_the_crown_is_worn_in_the_next_level() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
 	var main: Main = auto_free(load(path).instantiate())
+	main.direct = true
 	add_child(main)
 	NetworkTime.stop()
-	main._begin({1: Balance.Who.MASON, 2: Balance.Who.VENDOR}, Balance.Difficulty.EASY, 2)
+	main._begin({1: Balance.Who.MASON, 2: Balance.Who.VENDOR}, &"gray", Balance.Difficulty.EASY, 2)
 	assert_array(_crowns(main)).is_equal([false, false])
 	main.arena.stage.taken = [2, 0, 2, 1, 0]
 	_end(main, Stage.Result.WON)

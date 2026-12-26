@@ -154,6 +154,16 @@ func world_of(body: Body) -> Vector3:
 	return at + Vector3.UP * lift
 
 
+## Peso em cima de uma peça. Só quem hospeda guarda a conta na peça.
+func load_on(index: int) -> int:
+	var total: int = 0
+	for walker: Walker in walkers:
+		total += weight_of(walker) if walker.on == index else 0
+	for prop: Prop in props:
+		total += weight_alone(prop) if prop.on == index else 0
+	return total
+
+
 func is_home(walker: Walker) -> bool:
 	return walker.on != Body.AIR and world_of(walker).distance_to(level.goal) <= level.goal_radius
 

@@ -20,7 +20,9 @@ func test_no_epic_addon_or_credential() -> void:
 ## US-06: sem vidas, a fase recomeça com as vidas cheias.
 func test_level_starts_over_with_full_lives() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
-	var runner: GdUnitSceneRunner = scene_runner(path)
+	var scene: Main = auto_free(load(path).instantiate())
+	scene.direct = true
+	var runner: GdUnitSceneRunner = scene_runner(scene)
 	await runner.simulate_frames(5)
 	var main: Main = runner.scene() as Main
 	var first: Arena = main.arena

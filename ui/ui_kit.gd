@@ -5,6 +5,7 @@ extends RefCounted
 ## não guarda (larguras e tamanhos) está aqui.
 
 const DIALOG_WIDTH: float = 900.0
+const PAUSE_WIDTH: float = 760.0
 ## Margem de segurança dos dois lados da tela.
 const MARGINS: float = 96.0
 const SLIDER_WIDTH: float = 420.0
@@ -21,11 +22,14 @@ static func button(key: String, action: Callable, variation: StringName = &"") -
 	var made: Button = Button.new()
 	made.text = key
 	made.theme_type_variation = variation
-	var sound: StringName = &"back" if key in BACK_KEYS else &"confirm"
+	on_press(made, action, &"back" if key in BACK_KEYS else &"confirm")
+	return made
+
+
+static func on_press(made: Button, action: Callable, sound: StringName = &"confirm") -> void:
 	# Antes da ação, que pode fechar a tela.
 	made.pressed.connect(UiSound.ring.bind(sound))
 	made.pressed.connect(action)
-	return made
 
 
 ## Campo de texto que escreve assim que ganha o foco e não o prende: a Godot só
@@ -75,9 +79,24 @@ static func row() -> HFlowContainer:
 	return made
 
 
-## Painel com toldo, centrado na área segura, dentro de `parent`. Nunca passa da
-## largura da tela. Devolve a coluna de dentro.
-static func panel(parent: Control, width: float, variation: StringName = &"") -> VBoxContainer:
+## Texto que não quebra de linha.
+static func one_line(key: String, args: Array = [], variation: StringName = &"") -> UiLabel:
+	var made: UiLabel = UiLabel.new(key, args, variation)
+	made.autowrap_mode = TextServer.AUTOWRAP_OFF
+	return made
+
+
+## Os pedaços da festa: cheios os achados, vazios os que faltam.
+static func pieces(found: int, total: int) -> HBoxContainer:
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 4)
+	for index: int in total:
+		line.add_child(PixelIcon.new("pedaco" if index < found else "vazio"))
+	return line
+
+
+## Área segura da tela, com o que se puser nela centrado.
+static func safe_area(parent: Control) -> CenterContainer:
 	var margin: MarginContainer = MarginContainer.new()
 	margin.theme_type_variation = &"ScreenMargin"
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -86,13 +105,26 @@ static func panel(parent: Control, width: float, variation: StringName = &"") ->
 	var center: CenterContainer = CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(center)
-	var box: PanelContainer = PanelContainer.new()
-	box.theme_type_variation = variation
+	return center
+
+
+## Painel com toldo, centrado na área segura, dentro de `parent`. Nunca passa da
+## largura da tela. Devolve a coluna de dentro.
+static func panel(parent: Control, width: float, variation: StringName = &"") -> VBoxContainer:
+	var inside: VBoxContainer = poster(safe_area(parent), variation)
+	var box: PanelContainer = inside.get_parent()
 	var fit: Callable = func() -> void:
 		box.custom_minimum_size.x = minf(width, parent.size.x - MARGINS)
 	parent.resized.connect(fit)
 	fit.call()
-	center.add_child(box)
+	return inside
+
+
+## Só o painel com toldo, para quem cuida do lugar. Devolve a coluna de dentro.
+static func poster(parent: Control, variation: StringName = &"") -> VBoxContainer:
+	var box: PanelContainer = PanelContainer.new()
+	box.theme_type_variation = variation
+	parent.add_child(box)
 	var inside: VBoxContainer = column()
 	box.add_child(inside)
 	box.add_child(Awning.new())

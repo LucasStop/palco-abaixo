@@ -22,6 +22,7 @@ class FakeRoom:
 func _main_in_room() -> Main:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
 	var main: Main = auto_free(load(path).instantiate())
+	main.direct = true
 	add_child(main)
 	NetworkTime.stop()
 	main.session = Session.new()
@@ -53,16 +54,14 @@ func test_every_failure_of_the_room_is_explained() -> void:
 func test_the_notice_leaves_when_the_player_starts_over() -> void:
 	var main: Main = _main_in_room()
 	main._on_ended(Session.Reason.HOST_LEFT)
-	var key: InputEventKey = InputEventKey.new()
-	key.keycode = KEY_2
-	key.pressed = true
-	main._unhandled_key_input(key)
-	assert_str(main._describe()).starts_with("Vidas")
+	main.play()
+	assert_str(main._notes.text).is_empty()
 
 
 ## Fechar direto deixava a sala aberta na Epic, sem ninguém dentro.
 func test_quitting_waits_for_the_room_to_close() -> void:
 	var main: QuietMain = auto_free(QuietMain.new())
+	main.direct = true
 	add_child(main)
 	NetworkTime.stop()
 	var session: Session = Session.new()
@@ -81,6 +80,7 @@ func test_quitting_waits_for_the_room_to_close() -> void:
 
 func test_quitting_without_a_room_is_immediate() -> void:
 	var main: QuietMain = auto_free(QuietMain.new())
+	main.direct = true
 	add_child(main)
 	NetworkTime.stop()
 	main.quit()

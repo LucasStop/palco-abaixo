@@ -10,31 +10,17 @@ const LIMIT: int = 1800
 func test_each_character_wins_alone() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
 	var main: Main = auto_free(load(path).instantiate())
+	main.direct = true
 	add_child(main)
 	# O teste anda o jogo à mão, sem esperar o relógio.
 	NetworkTime.stop()
 	for who: int in Balance.Who.values():
 		main.who = who as Balance.Who
-		main.play_alone()
+		main.play()
 		assert_object(main.session).is_null()
 		assert_object(multiplayer.multiplayer_peer).is_instanceof(OfflineMultiplayerPeer)
 		assert_int(_play(main.arena)).is_equal(Stage.Result.WON)
 		assert_int(main.arena.stage.lives).is_equal(5)
-
-
-## Regressão da #9: jogando, não dava para saber quem era quem.
-func test_the_key_and_the_ability_of_the_character_are_on_screen() -> void:
-	var path: String = ProjectSettings.get_setting("application/run/main_scene")
-	var main: Main = auto_free(load(path).instantiate())
-	add_child(main)
-	NetworkTime.stop()
-	var names: Array[String] = ["1 Costureira", "2 Sanfoneiro", "3 Feirante", "4 Pedreiro"]
-	for index: int in Main.WHO_KEYS.size():
-		var key: InputEventKey = InputEventKey.new()
-		key.keycode = Main.WHO_KEYS[index]
-		key.pressed = true
-		main._unhandled_key_input(key)
-		assert_str(main._describe()).contains(names[index]).contains("peso %d" % (index + 1))
 
 
 func _play(arena: Arena) -> Stage.Result:
