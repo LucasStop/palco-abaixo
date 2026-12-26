@@ -120,6 +120,9 @@ def play(rounds, *extra):
             thrown = len(values(process, rf"E2E (soltou {kind})"))
             if thrown < least:
                 failures.append(f"{role}: soltou {kind} {thrown} vezes, esperado {least}")
+        pushed = len(values(process, r"E2E (empurrou)"))
+        if pushed < rounds:
+            failures.append(f"{role}: viu {pushed} empurrões, esperado {rounds}")
         worst = values(process, r"done worst=([\d.]+)")
         raw = values(process, r"raw=([\d.]+)")
         rtt = values(process, r"rtt_ms=(\d+)")

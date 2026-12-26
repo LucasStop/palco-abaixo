@@ -48,6 +48,19 @@ enum Thing { SACK, BOX, BARREL }
 @export var throw_height: float
 @export var thing_back_after: float
 
+@export_group("Empurrão")
+@export var push_distance: float
+## Quanto dura o tranco: a distância sai em velocidade constante.
+@export var push_seconds: float
+@export var push_reach: float
+## Intervalo entre dois empurrões da mesma pessoa.
+@export var push_every: float
+## Quanto quem voltou de uma queda fica sem poder ser empurrado.
+@export var push_grace: float
+
+@export_group("Pedaços")
+@export var shard_reach: float
+
 @export_group("Boia")
 @export var buoy_sink: float
 @export var buoy_max: float

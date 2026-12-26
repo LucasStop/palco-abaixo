@@ -14,6 +14,8 @@ const ORDER_DELAY: int = 4
 var walker: Walker
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
+## De brincadeira: quem pegou mais pedaços na fase anterior.
+var crown: MeshInstance3D
 
 ## Estado enviado pela rede, num valor só: o netfox manda apenas o que mudou e sem
 ## garantia de entrega, então lugar e apoio separados poderiam se desencontrar.
@@ -43,12 +45,14 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	input.set_multiplayer_authority(walker.id)
 	add_child(input)
 	_add_body()
+	crown.visible = false
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	# Cada um prevê só o próprio (ADR 0002): os outros chegam prontos de quem hospeda.
 	sync.enable_input_broadcast = false
 	sync.state_properties = [":state"]
-	sync.input_properties = ["Input:move", "Input:jump", "Input:act", "Input:skill"]
+	for command: String in ["move", "jump", "act", "skill", "push"]:
+		sync.input_properties.append("Input:" + command)
 	add_child(sync)
 
 
@@ -96,6 +100,8 @@ func _obey_at(tick: int, what: Array) -> void:
 func note_act() -> void:
 	if walker.acted and not arena.stage.acts.has(walker.id):
 		arena.stage.acts.append(walker.id)
+	if walker.pushed and not arena.stage.pushes.has(walker.id):
+		arena.stage.pushes.append(walker.id)
 
 
 func simulate(delta: float) -> void:
@@ -103,6 +109,7 @@ func simulate(delta: float) -> void:
 	walker.jump = input.jump
 	walker.act = input.act
 	walker.skill = input.skill
+	walker.push = input.push
 	arena.stage.step_walker(walker, delta)
 
 
@@ -154,6 +161,13 @@ func _add_body() -> void:
 	var nose: BoxMesh = BoxMesh.new()
 	nose.size = Vector3(0.25, 0.15, 0.3)
 	_add_mesh(nose, Color.BLACK).position = Vector3(Stage.RADIUS, 1.1, 0)
+	var band: CylinderMesh = CylinderMesh.new()
+	band.top_radius = Stage.RADIUS
+	band.bottom_radius = Stage.RADIUS * 0.7
+	band.height = 0.25
+	band.radial_segments = 5
+	crown = _add_mesh(band, Color.WHITE)
+	crown.position.y = Stage.HEIGHT + 0.1
 	var disc: CylinderMesh = CylinderMesh.new()
 	disc.top_radius = Stage.RADIUS
 	disc.bottom_radius = Stage.RADIUS

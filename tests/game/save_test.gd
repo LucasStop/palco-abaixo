@@ -48,6 +48,16 @@ func test_keeps_the_best_difficulty_of_each_level() -> void:
 	assert_bool(FileAccess.file_exists(_path + ".tmp")).is_false()
 
 
+## Quem repete a fase soma os pedaços que faltavam, mesmo num nível mais fácil.
+func test_shards_add_up_over_victories() -> void:
+	ProgressFile.record(&"gray", HARD, [0, 3])
+	assert_bool(ProgressFile.record(&"gray", EASY, [3, 4])).is_true()
+	assert_array(ProgressFile.shards(&"gray")).is_equal([0, 3, 4])
+	assert_int(ProgressFile.best(&"gray")).is_equal(HARD)
+	ProgressFile.record(&"other", EASY)
+	assert_array(ProgressFile.shards(&"gray")).is_equal([0, 3, 4])
+
+
 ## O jogo fechou no meio da gravação: sobra o temporário pela metade.
 func test_an_interrupted_write_keeps_the_previous_progress() -> void:
 	ProgressFile.record(&"gray", MEDIUM)
@@ -94,6 +104,8 @@ func test_bad_content_starts_from_nothing() -> void:
 		'{"version": 1, "levels": {"gray": {"difficulty": 1e999}}}',
 		'{"version": "1", "levels": {"gray": {"difficulty": 1}}}',
 		'{"version": -1, "levels": {"gray": {"difficulty": 1}}}',
+		'{"version": 1, "levels": {"gray": {"difficulty": 1, "shards": 3}}}',
+		'{"version": 1, "levels": {"gray": {"difficulty": 1, "shards": ["a"]}}}',
 		'{"won": "gray"}',
 		'{"won": [1]}',
 	]

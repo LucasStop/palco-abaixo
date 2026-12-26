@@ -148,6 +148,8 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 | Escorregar | 1 m/s ao passar de 20 graus, mais 0,5 m/s por grau, até 8 m/s |
 | Passagem da trava | desce a 2 m/s |
 | Alcance de agarrar | 1,6 m |
+| Empurrão | o tranco dura 0,4 s; alcança quem está a até 1,6 m, 60 graus para cada lado; quem voltou de uma queda fica 2 s protegido |
+| Pedaços | pega quem chega a 1 m; coroa só em grupo e só para quem pegou ao menos um |
 | Obstáculos da fase cinza | muretas de 0,8 m que se pulam: 1 no fácil, 2 no médio, 4 no difícil |
 | Pancada do pedreiro | soma 4 de peso por 1 s, só com o pé no chão; pode repetir em seguida |
 | Alcance da bandeira | 1,5 m, com o pé no chão |

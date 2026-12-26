@@ -5,8 +5,9 @@ extends RefCounted
 ## ser repetido pela rede; `step_world` roda uma vez por passo e só em quem hospeda.
 
 ## Ordens de quem hospeda a uma pessoa: [HOLD, quem carrega], [LAUNCH, quem
-## carregava, velocidade], [BURDEN, peso carregado] e [FLAG, bandeira do grupo].
-enum Order { HOLD, LAUNCH, BURDEN, FLAG }
+## carregava, velocidade], [BURDEN, peso carregado], [FLAG, bandeira do grupo] e
+## [PUSH, velocidade no plano].
+enum Order { HOLD, LAUNCH, BURDEN, FLAG, PUSH }
 enum Result { NONE, WON, LOST }
 
 ## Metade da largura do corpo, e quanto dela ainda apoia na beirada.
@@ -29,6 +30,10 @@ var lives: int = 0
 var result: Result = Result.NONE
 ## Quem apertou agarrar desde o último passo. Só vale em quem hospeda.
 var acts: Array[int] = []
+## O mesmo para empurrar.
+var pushes: Array[int] = []
+## Quem pegou cada pedaço da fase, ou 0.
+var taken: PackedInt32Array = []
 ## Como uma ordem chega a uma pessoa. Sozinho ela vale na hora; na rede, `Arena`
 ## marca um passo adiante para todos aplicarem no mesmo.
 var send_order: Callable = obey
@@ -40,6 +45,9 @@ var order_wait: int = 0
 var _links: Array[Piece] = []
 ## Passos que faltam para cada pessoa ficar livre da última ordem.
 var _busy: Dictionary[int, int] = {}
+## Segundos até cada pessoa poder empurrar de novo, e até poder ser empurrada.
+var _tired: Dictionary[int, float] = {}
+var _safe: Dictionary[int, float] = {}
 ## Quem já teve a queda de agora descontada.
 var _fallen: Array[int] = []
 var _flag: int = -1
@@ -55,6 +63,7 @@ func _init(
 	level = in_level
 	balance = in_balance
 	difficulty = in_difficulty
+	taken.resize(level.shards.size())
 	for data: SolidData in level.solids:
 		if data.since <= difficulty:
 			pieces.append(Piece.new(data))
@@ -156,11 +165,13 @@ func step_world(delta: float) -> void:
 	for id: int in acts:
 		_act(walker_with(id))
 	acts.clear()
+	_step_pushes(delta)
 	for prop: Prop in props:
 		_step_prop(prop, delta)
 	_tell_burdens()
 	_step_pieces(delta)
 	_raise_flag()
+	_take_shards()
 	_count_falls()
 	if result == Result.NONE and not walkers.is_empty() and walkers.all(is_home):
 		result = Result.WON
@@ -181,6 +192,79 @@ func _raise_flag() -> void:
 		_flag = index
 		for walker: Walker in walkers:
 			send_order.call(walker, [Order.FLAG, index])
+
+
+## Fica com quem estiver mais perto.
+func _take_shards() -> void:
+	for index: int in taken.size():
+		if taken[index] != 0:
+			continue
+		var distance: float = balance.shard_reach
+		for walker: Walker in walkers:
+			var away: float = world_of(walker).distance_to(level.shards[index])
+			if not walker.is_out() and away <= distance:
+				taken[index] = walker.id
+				distance = away
+
+
+## Índices dos pedaços que o grupo pegou.
+func found_shards() -> PackedInt32Array:
+	var found: PackedInt32Array = []
+	for index: int in taken.size():
+		if taken[index] != 0:
+			found.append(index)
+	return found
+
+
+## Quem pegou mais pedaços, com todos os empatados. Sozinho não há disputa.
+func crowned() -> PackedInt32Array:
+	var best: PackedInt32Array = []
+	var most: int = 1
+	for walker: Walker in walkers:
+		var count: int = taken.count(walker.id)
+		if count > most:
+			best.clear()
+			most = count
+		if count == most:
+			best.append(walker.id)
+	return best if walkers.size() > 1 else PackedInt32Array()
+
+
+func _step_pushes(delta: float) -> void:
+	for timers: Dictionary[int, float] in [_tired, _safe]:
+		for id: int in timers.keys():
+			timers[id] -= delta
+			if timers[id] <= 0.001:
+				timers.erase(id)
+	for walker: Walker in walkers:
+		if walker.is_out():
+			_safe[walker.id] = balance.push_grace
+	for id: int in pushes:
+		var walker: Walker = walker_with(id)
+		if walker == null or walker.is_out() or walker.held_by != 0 or _tired.has(id):
+			continue
+		var target: Walker = _in_front_of(walker)
+		if target != null:
+			_tired[id] = balance.push_every
+			var velocity: Vector2 = walker.facing * balance.push_distance / balance.push_seconds
+			send_order.call(target, [Order.PUSH, velocity])
+	pushes.clear()
+
+
+## A pessoa mais perto que dá para empurrar, até 60 graus para cada lado.
+func _in_front_of(walker: Walker) -> Walker:
+	var best: Walker = null
+	var distance: float = balance.push_reach
+	for other: Walker in walkers:
+		if other == walker or other.held_by != 0 or other.is_out() or _safe.has(other.id):
+			continue
+		var off: Vector3 = world_of(other) - world_of(walker)
+		var flat: Vector2 = Vector2(off.x, off.z)
+		var is_ahead: bool = flat.dot(walker.facing) >= flat.length() * 0.5
+		if is_ahead and absf(off.y) < HEIGHT and flat.length() <= distance:
+			best = other
+			distance = flat.length()
+	return best
 
 
 func _count_falls() -> void:
@@ -240,6 +324,10 @@ func obey(walker: Walker, order: Array) -> void:
 			walker.burden = order[1]
 		Order.FLAG:
 			walker.flag = maxi(walker.flag, order[1])
+		Order.PUSH:
+			if walker.held_by == 0 and not walker.is_out():
+				walker.shove = order[1]
+				walker.shove_for = balance.push_seconds
 
 
 ## Solta no ar com uma velocidade, de onde o corpo estiver.
@@ -466,6 +554,7 @@ func landing_of(walker: Walker) -> Vector3:
 	ghost.move = walker.move
 	ghost.jump = walker.jump
 	ghost.skill = walker.skill
+	ghost.push = walker.push
 	for _tick: int in LOOK_AHEAD:
 		if ghost.on != Body.AIR:
 			return world_of(ghost)

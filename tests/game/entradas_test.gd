@@ -57,6 +57,19 @@ func test_grab_on_keyboard_and_gamepad() -> void:
 	assert_bool(input.act).is_false()
 
 
+func test_push_on_keyboard_and_gamepad() -> void:
+	_key(KEY_F, true)
+	input.gather()
+	assert_bool(input.push).is_true()
+	_key(KEY_F, false)
+	_button(JOY_BUTTON_Y, true)
+	input.gather()
+	assert_bool(input.push).is_true()
+	_button(JOY_BUTTON_Y, false)
+	input.gather()
+	assert_bool(input.push).is_false()
+
+
 func test_skill_on_keyboard_and_gamepad() -> void:
 	_key(KEY_CTRL, true)
 	input.gather()

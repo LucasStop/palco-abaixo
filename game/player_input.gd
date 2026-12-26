@@ -11,6 +11,7 @@ var jump: bool = false
 var act: bool = false
 ## Pancada do pedreiro. As outras habilidades usam o pulo.
 var skill: bool = false
+var push: bool = false
 
 var _tapped: Dictionary[StringName, bool] = {}
 
@@ -24,7 +25,7 @@ func _ready() -> void:
 
 ## Guarda o toque até o próximo passo da rede, que é mais lento que a tela.
 func _process(_delta: float) -> void:
-	for action: StringName in [&"jump", &"act", &"skill"]:
+	for action: StringName in [&"jump", &"act", &"skill", &"push"]:
 		if Input.is_action_just_pressed(action):
 			_tapped[action] = true
 
@@ -34,6 +35,7 @@ func gather() -> void:
 	jump = _is_down(&"jump")
 	act = _is_down(&"act")
 	skill = _is_down(&"skill")
+	push = _is_down(&"push")
 	_tapped.clear()
 
 

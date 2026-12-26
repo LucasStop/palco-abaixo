@@ -24,6 +24,8 @@ var rounds: int = 0
 var _camera: Camera3D = Camera3D.new()
 var _players: int = 2
 var _ended_for: float = 0.0
+## Quem está de coroa. Só quem hospeda decide.
+var _crowned: PackedInt32Array = []
 ## Texto de depuração do protótipo, não é o HUD do jogo.
 var _notes: Label = Label.new()
 
@@ -65,19 +67,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func play_alone() -> void:
+	_crowned = []
 	_begin({1: who}, difficulty, rounds + 1)
 
 
 ## O nome da arena muda a cada vez, para a rede não confundir a nova com a velha.
 @rpc("authority", "call_local", "reliable")
-func _begin(crew: Dictionary[int, int], how_hard: Balance.Difficulty, number: int) -> void:
+func _begin(
+	crew: Dictionary[int, int],
+	how_hard: Balance.Difficulty,
+	number: int,
+	crowned: PackedInt32Array = []
+) -> void:
 	if arena != null:
 		# Não usar `queue_free`: o netfox registra por chamada adiada e acusaria nó
 		# fora da árvore.
 		arena.free()
 	rounds = number
 	_ended_for = 0.0
-	arena = Arena.new(load(LEVEL), how_hard, crew)
+	arena = Arena.new(load(LEVEL), how_hard, crew, crowned)
 	arena.name = "Arena%d" % number
 	add_child(arena)
 
@@ -137,21 +145,22 @@ func _watch_end(delta: float) -> void:
 	if arena.stage.result == Stage.Result.NONE or not multiplayer.is_server():
 		return
 	if _ended_for == 0.0 and arena.stage.result == Stage.Result.WON:
-		_save_victory.rpc()
+		_crowned = arena.stage.crowned()
+		_save_victory.rpc(arena.stage.found_shards())
 	_ended_for += delta
 	if _ended_for < END_SECONDS:
 		return
 	var crew: Dictionary[int, int] = {}
 	for player: Player in arena.players:
 		crew[player.walker.id] = player.walker.who
-	_begin.rpc(crew, difficulty, rounds + 1)
+	_begin.rpc(crew, difficulty, rounds + 1, _crowned)
 
 
 ## Cada computador grava a própria vitória. A mensagem é confiável: quem travasse no
 ## fim poderia nunca ver o resultado, que vai com o estado e pode se perder.
 @rpc("authority", "call_local", "reliable")
-func _save_victory() -> void:
-	ProgressFile.record(_level_id(), arena.stage.difficulty)
+func _save_victory(shards: PackedInt32Array) -> void:
+	ProgressFile.record(_level_id(), arena.stage.difficulty, shards)
 
 
 func _level_id() -> StringName:
@@ -176,7 +185,9 @@ func _describe() -> String:
 			return "Acabaram as vidas"
 	var mine: Player = arena.player_with(multiplayer.get_unique_id())
 	var flag: int = 0 if mine == null else mine.walker.flag + 1
-	return "Vidas %d   Bandeira %d de %d" % [stage.lives, flag, stage.level.flags.size()]
+	var numbers: Array[int] = [stage.lives, flag, stage.level.flags.size()]
+	numbers.append_array([stage.found_shards().size(), stage.taken.size()])
+	return "Vidas %d   Bandeira %d de %d   Pedaços %d de %d" % numbers
 
 
 ## Um pouco à frente de quem joga, para ver onde vai pousar.
