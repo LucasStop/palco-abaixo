@@ -74,7 +74,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-15 | Mapa com caminho | `tests/ui/mapa_test.gd` | componente |
 | US-16 | História em cenas curtas | `tests/ui/cenas_test.gd` | componente |
 | US-17 | Três dificuldades | `tests/core/dificuldade_test.gd` | unitário |
-| US-18 | Progresso guardado | `tests/game/save_test.gd` | integração e migração |
+| US-18 | Progresso guardado | `tests/game/save_test.gd`, `tests/e2e/two_players.sh` (gravado nos dois) | integração, migração e E2E |
 | US-19 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd` | integração e componente |
 | US-20 | Falar com a gente | `tests/ui/suporte_test.gd` e roteiro manual | componente e manual |
 | US-21 | Baixar e abrir | roteiro manual | manual |
