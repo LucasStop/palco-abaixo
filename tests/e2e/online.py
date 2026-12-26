@@ -57,7 +57,7 @@ class Remote:
         self.reader.start()
 
     def _read(self):
-        started = False
+        started, absent = False, 0
         while True:
             running = "palco-abaixo.exe" in ssh('tasklist /FI "IMAGENAME eq palco-abaixo.exe"')
             text = ssh(f"type {FOLDER}\\log.txt 2>nul").splitlines()
@@ -65,7 +65,9 @@ class Remote:
             for line in text[len(self.log) :]:
                 self.log.append(line.rstrip())
                 self.lines.put(line.strip())
-            if started and not running:
+            # O jogo pode nascer entre as duas consultas: só duas ausências seguidas valem.
+            absent = 0 if running else absent + 1
+            if started and absent > 1:
                 self.code = 0 if any(line.startswith("E2E saved") for line in self.log) else 1
                 return
             time.sleep(0.5)

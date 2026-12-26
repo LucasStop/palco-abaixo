@@ -43,3 +43,6 @@ Copiados do Templo Torto, onde foram lidos antes de instalar.
 - **Uso:** só `net/eos.gd` o conhece, e o carrega na hora de abrir uma sala.
 - **Distribuição:** o acordo da Epic pede licença de usuário final e os avisos de terceiros do SDK dentro do pacote. Isso entra na issue #34; até lá, nenhum pacote com o SDK é distribuído, e por isso o CI não publica mais os builds como artefato.
 - **Windows por SSH:** a Epic não consegue guardar o identificador do aparelho num login por SSH (`UnexpectedError`, visto em 2026-12-26). Os testes no Windows rodam na sessão aberta.
+- **Chaves do Mac:** a Epic guarda o identificador nas Chaves do sistema, que pedem permissão quando a assinatura do jogo muda. Sem resposta, criar a sala fica parado. Os pacotes de teste usam o certificado de desenvolvimento, para pedir uma vez só.
+- **Busca de sala:** a Epic demora um pouco a achar sala recém-criada. Quem entra procura até quatro vezes, com 1 s entre elas, antes de dizer que o código não existe.
+- **Fechar o jogo:** com sala aberta, o jogo espera até 2 s para a Epic apagá-la. Fechar direto deixava a sala aberta e vazia.

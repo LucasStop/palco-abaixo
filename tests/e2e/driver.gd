@@ -76,7 +76,8 @@ func _ready() -> void:
 func _on_ended(reason: Session.Reason) -> void:
 	print("E2E ended ", Session.Reason.keys()[reason])
 	print("E2E notice ", _main.notice)
-	if not _done:
+	# Quem sai por conta própria já está fechando pelo `Main.quit`.
+	if not _done and reason != Session.Reason.LEFT:
 		get_tree().quit(1)
 
 
@@ -108,11 +109,22 @@ func _process(delta: float) -> void:
 		# Quem hospeda sai por último: quem ficasse sem a sala falharia.
 		_alone_for += delta if multiplayer.get_peers().is_empty() else 0.0
 		if not multiplayer.is_server() or _alone_for > 1.0:
-			get_tree().quit()
+			_main.quit()
 		return
 	if _age > SECONDS_PER_ROUND * _rounds + 20.0:
+		if _arena != null:
+			for walker: Walker in _arena.stage.walkers:
+				var facts: Array = [
+					walker.id, _arena.stage.world_of(walker), walker.on, walker.held_by
+				]
+				print("E2E preso: pessoa %d em %s, peça %d, no colo de %d" % facts)
+			for prop: Prop in _arena.stage.props:
+				print(
+					"E2E preso: objeto em %s, peça %d, com %d" % [prop.pos, prop.on, prop.held_by]
+				)
 		print("E2E FAIL tempo estourado na travessia %d" % _main.rounds)
-		get_tree().quit(1)
+		_age = -INF
+		_main.quit(1)
 		return
 	if _main.arena == null:
 		return

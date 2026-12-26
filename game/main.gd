@@ -13,6 +13,8 @@ extends Node
 
 ## Quanto o resultado fica na tela antes de recomeçar.
 const END_SECONDS: float = 1.5
+## Quanto o jogo espera a Epic apagar a sala antes de fechar assim mesmo.
+const CLOSE_SECONDS: float = 2.0
 const LEVEL: String = "res://data/gray.tres"
 const ROOM_OPTIONS: Array[String] = ["--host", "--join", "--online", "--code"]
 const WHO_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
@@ -54,6 +56,7 @@ var notice: String = ""
 ## Quantas vezes a fase começou.
 var rounds: int = 0
 
+var _quitting: bool = false
 var _camera: Camera3D = Camera3D.new()
 var _players: int = 2
 var _ended_for: float = 0.0
@@ -84,6 +87,31 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	NetworkTime.stop()
+
+
+func _notification(what: int) -> void:
+	# Sem sala, a Godot fecha sozinha: `auto_accept_quit` só muda quando ela abre.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and room != null:
+		quit()
+
+
+## Fecha o jogo. Sair direto deixaria na Epic uma sala sem ninguém, que o código
+## ainda acha: o login sai da árvore antes de a sala conseguir se apagar.
+func quit(code: int = 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	var finish: Callable = _finish_quit.bind(code)
+	if room == null or (room.code == "" and not room.is_busy()):
+		finish.call()
+		return
+	room.closed.connect(finish, CONNECT_ONE_SHOT)
+	get_tree().create_timer(CLOSE_SECONDS).timeout.connect(finish)
+	room.leave()
+
+
+func _finish_quit(code: int) -> void:
+	get_tree().quit(code)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -133,6 +161,7 @@ func _open_room(options: Dictionary[String, String]) -> void:
 		# Antes dos sinais abaixo: a sala precisa saber do fim enquanto a sessão existe.
 		room = EosRoom.new(session)
 		add_child(room)
+		get_tree().auto_accept_quit = false
 	session.ended.connect(_on_ended)
 	session.peer_left.connect(_on_left)
 	var port: int = options.get("--port", str(Session.PORT)).to_int()
