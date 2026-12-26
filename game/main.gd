@@ -57,7 +57,9 @@ var notice: String = ""
 var rounds: int = 0
 
 var _quitting: bool = false
-var _camera: Camera3D = Camera3D.new()
+var _view: PixelView = PixelView.new()
+## Ponto da fase no meio da tela, que segue quem joga com atraso.
+var _aim: Vector3 = Vector3.INF
 var _players: int = 2
 var _ended_for: float = 0.0
 ## Quem está de coroa. Só quem hospeda decide.
@@ -151,7 +153,7 @@ func _begin(
 	_ended_for = 0.0
 	arena = Arena.new(load(LEVEL), how_hard, crew, crowned)
 	arena.name = "Arena%d" % number
-	add_child(arena)
+	_view.world.add_child(arena)
 
 
 func _open_room(options: Dictionary[String, String]) -> void:
@@ -269,7 +271,8 @@ func _process(delta: float) -> void:
 	_watch_end(delta)
 	_notes.text = _describe()
 	var target: Vector3 = _focus()
-	_camera.position = _camera.position.lerp(target, 1.0 - exp(-8.0 * delta))
+	_aim = _aim.lerp(target, 1.0 - exp(-8.0 * delta)) if _aim.is_finite() else target
+	_view.look_at_point(_aim)
 
 
 func _describe() -> String:
@@ -298,29 +301,14 @@ func _state() -> String:
 func _focus() -> Vector3:
 	var mine: Player = arena.player_with(multiplayer.get_unique_id())
 	if mine == null:
-		return _camera.position
-	var at: Vector3 = mine.position + Vector3(2, 0.5, 0)
-	return at + _camera.basis.z * 30.0
+		return _aim if _aim.is_finite() else arena.stage.level.start
+	return mine.position + Vector3(2, 0.5, 0)
 
 
 func _add_view() -> void:
-	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_camera.size = 11.0
-	_camera.rotation_degrees = Vector3(-35, -20, 0)
-	add_child(_camera)
+	add_child(_view)
 	_notes.position = Vector2(16, 12)
 	add_child(_notes)
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-60, -50, 0)
-	add_child(sun)
-	var world: WorldEnvironment = WorldEnvironment.new()
-	world.environment = Environment.new()
-	world.environment.background_mode = Environment.BG_COLOR
-	world.environment.background_color = Color(0.08, 0.08, 0.1)
-	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = Color.WHITE
-	world.environment.ambient_light_energy = 0.4
-	add_child(world)
 
 
 func _setting(key: String) -> String:

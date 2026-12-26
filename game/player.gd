@@ -43,6 +43,7 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	name = str(walker.id)
 	input.name = "Input"
 	input.set_multiplayer_authority(walker.id)
+	input.is_loaded = func() -> bool: return walker.burden > 0
 	add_child(input)
 	_add_body()
 	crown.visible = false
