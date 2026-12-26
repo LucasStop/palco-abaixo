@@ -22,6 +22,17 @@ func test_correction_never_jumps_and_ends_in_place() -> void:
 	assert_vector(at).is_equal_approx(to, Vector3.ONE * 0.01)
 
 
+## Dois estados atrasados chegaram juntos e a caixa caindo ficou 1,2 m para trás. O
+## medidor junta dois passos, então o que passa do possível neles é o salto visto.
+func test_late_states_show_less_than_half_a_meter_in_two_steps() -> void:
+	var reach: Vector2 = Arena.THING_SPEED / 30.0
+	var at: Vector3 = Vector3.ZERO
+	for step: int in 2:
+		var to: Vector3 = Vector3.DOWN * (1.2 + reach.y * (step + 1))
+		at = Arena.ease_to(at, to, reach)
+	assert_float(absf(at.y) - reach.y * 2.0).is_less(JumpMeter.TOLERANCE)
+
+
 func test_new_arena_is_drawn_in_place_at_once() -> void:
 	var arena: Arena = _arena()
 	for index: int in arena.stage.props.size():

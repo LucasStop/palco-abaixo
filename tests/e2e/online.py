@@ -115,8 +115,8 @@ def drops(relay):
             two_players.STARTED.append(guest)
             seen, dead = (host, guest) if role == "convidado" else (guest, host)
             expect(seen, "E2E crew 2", 60.0)
-            dead.kill()
             start = time.monotonic()
+            dead.kill()
             expect(seen, sign, 30.0)
             took = time.monotonic() - start
             print(f"{attempt}: {role} caiu, o outro soube em {took:.1f} s")
