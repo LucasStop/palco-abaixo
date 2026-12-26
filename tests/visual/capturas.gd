@@ -88,6 +88,7 @@ func _states() -> Dictionary[String, Callable]:
 			_level(Balance.Who.VENDOR)
 			_hud()._flash(&"flag", 9.0, "HUD_FLAG"),
 		"t05-esperando-chegada": _waiting,
+		"t05-coroa": _crowned,
 		"t05-chefe":
 		func() -> void:
 			_level(Balance.Who.VENDOR)
@@ -256,9 +257,9 @@ func _power(who: Balance.Who, kind: Balance.Thing, seconds: float) -> void:
 	var power: Prop = Prop.new(kind, Vector3.ZERO)
 	power.held_by = 1
 	power.left = seconds
-	stage.props = stage.props.filter(func(prop: Prop) -> bool: return prop.kind != kind)
-	# O lugar do desenho é por índice: troca o poder no mesmo lugar da lista.
-	stage.props.append(power)
+	# O desenho é por índice: o poder entra no lugar de um que a fase já tem.
+	var same: Callable = func(prop: Prop) -> bool: return prop.kind == kind
+	stage.props[maxi(0, stage.props.find_custom(same))] = power
 
 
 func _plate(who: Balance.Who) -> void:
@@ -276,6 +277,14 @@ func _waiting() -> void:
 	_main.arena.halted = true
 	_main.arena.stage.place(_main.arena.stage.walkers[0], _main.arena.stage.level.goal)
 	_main.arena.players[0].snap()
+
+
+## A coroa fica acima da cabeça dos quatro, sem cobrir o peso.
+func _crowned() -> void:
+	_main._begin(
+		{1: 0, 2: 1, 3: 2, 4: 3}, _main.level, _main.difficulty, _main.rounds + 1, [1, 2, 3, 4]
+	)
+	_main.arena.halted = true
 
 
 func _won(crew: Array, taken: Array) -> void:
