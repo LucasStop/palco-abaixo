@@ -11,7 +11,7 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Personagens, objetos e peças | Blockbench | `art/models/*.bbmodel` | `assets/models/*.glb` |
 | Paleta e peças da interface | Pixelorama | `art/ui/*.pxo` | `assets/ui/*.png` |
 | Montagem das fases | Editor da Godot | `game/levels/*.tscn` | o mesmo arquivo |
-| Efeitos sonoros | A decidir na issue de áudio; o Templo Torto usa Earshot | `art/audio/` | `assets/audio/sfx/` |
+| Efeitos sonoros | Earshot 1.0.0 | `art/audio/generate.py` | `assets/audio/sfx/*.wav` |
 | Música | A decidir na issue de áudio; o Templo Torto usa ACE-Step | pedido em texto, anotado aqui | `assets/audio/music/` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
 
@@ -48,5 +48,13 @@ Status: aprovado em 2026-12-25 (Lucas).
 | `art/models/`, `assets/models/` | Claude (IA), por `art/generator/` no Blockbench | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `assets/audio/sfx/*.wav`, `art/audio/generate.py` | Projeto, gerado com o [Earshot](https://github.com/Leonxlnx/earshot) 1.0.0 (código MIT) | reservada, ver `LICENSE-ASSETS.md`; o que o Earshot gera é de quem gerou, e as gravações de origem são CC0 | sim: pedidos e receitas escritos pelo Claude; nenhum modelo gera áudio | corte, volume e emenda pelo script |
 | `addons/netfox`, `addons/netfox.internals` | Gálffy Tamás e colaboradores | MIT, no `LICENSE` de cada pasta | não | nenhuma |
 | `addons/gdUnit4` | Mike Schulze | MIT, no `LICENSE` da pasta; fora dos builds | não | nenhuma |
+
+### Efeitos sonoros
+Quarenta e três arquivos WAV, 48 kHz, mono, 16 bits. `python3 art/audio/generate.py [nome ...]` gera de novo; pedido, semente e volume ficam no script. Os passos vão do personagem mais leve ao mais pesado, mais graves e mais fortes.
+
+As gravações por trás de cada som estão nos `CREDITS.md` instalados com o Earshot (`earshot/data/`), todas CC0. O que não aparece lá é sintetizado pelo programa.
+
+Ninguém ouviu nem aprovou ainda, e o jogo ainda não toca nenhum: só o volume, o pico e a duração foram medidos.
