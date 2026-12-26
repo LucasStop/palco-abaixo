@@ -8,6 +8,9 @@ const COLORS: Array[Color] = [
 	Color(0.85, 0.85, 0.85), Color(0.68, 0.68, 0.68), Color(0.5, 0.5, 0.5), Color(0.32, 0.32, 0.32)
 ]
 
+## Passos de folga de uma ordem: 130 ms, mais que o atraso de ida do teste de rede.
+const ORDER_DELAY: int = 4
+
 var walker: Walker
 var input: PlayerInput = PlayerInput.new()
 var arena: Arena
@@ -20,6 +23,8 @@ var state: Array:
 	set(value):
 		walker.unpack(value)
 
+## Ordens de quem hospeda, pelo passo em que valem.
+var _orders: Dictionary[int, Array] = {}
 ## Lugar no mundo no passo anterior e neste, só para desenhar.
 var _before: Vector3
 var _now: Vector3
@@ -40,7 +45,7 @@ func _init(in_arena: Arena, in_walker: Walker) -> void:
 	var sync: RollbackSynchronizer = RollbackSynchronizer.new()
 	sync.root = self
 	sync.state_properties = [":state"]
-	sync.input_properties = ["Input:move", "Input:jump"]
+	sync.input_properties = ["Input:move", "Input:jump", "Input:act"]
 	add_child(sync)
 
 
@@ -48,13 +53,52 @@ func _ready() -> void:
 	snap()
 
 
-func _rollback_tick(delta: float, _tick: int, _is_fresh: bool) -> void:
+func _rollback_tick(delta: float, tick: int, is_fresh: bool) -> void:
+	_obey_until(tick)
 	simulate(delta)
+	if is_fresh and is_multiplayer_authority():
+		note_act()
+
+
+## Também as de passos pulados: se os comandos de um convidado se perdem, o passo
+## da ordem pode nunca ser simulado. `obeyed` volta junto com o estado.
+func _obey_until(tick: int) -> void:
+	var due: Array[int] = _orders.keys().filter(
+		func(at: int) -> bool: return at > walker.obeyed and at <= tick
+	)
+	due.sort()
+	for at: int in due:
+		for what: Array in _orders[at]:
+			arena.stage.obey(walker, what)
+		walker.obeyed = at
+
+
+## Quem hospeda mexe em outra pessoa por aqui. O passo marcado ainda não chegou em
+## nenhum computador, então todos aplicam no mesmo e a rede pode repeti-lo.
+func order(what: Array) -> void:
+	_obey_at.rpc(NetworkTime.tick + ORDER_DELAY, what)
+
+
+@rpc("authority", "call_local", "reliable")
+func _obey_at(tick: int, what: Array) -> void:
+	for old: int in _orders.keys():
+		if old < tick - NetworkRollback.history_limit:
+			_orders.erase(old)
+	if not _orders.has(tick):
+		_orders[tick] = []
+	_orders[tick].append(what)
+
+
+## Fora de `simulate` porque a rede repete passos e cada toque vale uma vez.
+func note_act() -> void:
+	if walker.acted and not arena.stage.acts.has(walker.id):
+		arena.stage.acts.append(walker.id)
 
 
 func simulate(delta: float) -> void:
 	walker.move = input.move
 	walker.jump = input.jump
+	walker.act = input.act
 	arena.stage.step_walker(walker, delta)
 
 
@@ -108,13 +152,19 @@ func _add_body() -> void:
 	ring.inner_radius = Stage.RADIUS
 	ring.outer_radius = Stage.RADIUS + 0.12
 	_mark = _add_mesh(ring, Color.WHITE)
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.no_depth_test = true
-	_label.font_size = 96
-	_label.outline_size = 24
-	_label.position.y = Stage.HEIGHT + 0.4
+	_label = weight_label(Stage.HEIGHT + 0.4, 0)
 	add_child(_label)
+
+
+static func weight_label(height: float, weight: int) -> Label3D:
+	var label: Label3D = Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.font_size = 96
+	label.outline_size = 24
+	label.position.y = height
+	label.text = str(weight)
+	return label
 
 
 func _add_mesh(mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:

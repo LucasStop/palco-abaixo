@@ -44,6 +44,19 @@ func test_stick_at_rest_does_not_walk() -> void:
 	assert_vector(input.move).is_equal(Vector2.ZERO)
 
 
+func test_grab_on_keyboard_and_gamepad() -> void:
+	_key(KEY_E, true)
+	input.gather()
+	assert_bool(input.act).is_true()
+	_key(KEY_E, false)
+	_button(JOY_BUTTON_X, true)
+	input.gather()
+	assert_bool(input.act).is_true()
+	_button(JOY_BUTTON_X, false)
+	input.gather()
+	assert_bool(input.act).is_false()
+
+
 ## A tela é mais rápida que a rede: um toque curto não pode sumir entre dois passos.
 func test_short_tap_is_not_lost() -> void:
 	_key(KEY_SPACE, true)

@@ -8,9 +8,11 @@ var stage: Stage
 var walker: Walker
 var move: Vector2 = Vector2.ZERO
 var jump: bool = false
+var act: bool = false
 
 ## Última peça do caminho em que pisou.
 var _reached: int = 0
+var _tapped: bool = false
 
 
 func _init(in_stage: Stage, in_walker: Walker) -> void:
@@ -20,6 +22,7 @@ func _init(in_stage: Stage, in_walker: Walker) -> void:
 
 func think() -> void:
 	jump = false
+	act = false
 	move = Vector2.ZERO
 	if walker.is_out():
 		return
@@ -32,7 +35,16 @@ func think() -> void:
 		_reached = here
 	var gate: Piece = _closed_gate(at)
 	if gate != null:
-		move = _toward(at, stage.level.solid(gate.data.link).top)
+		var latch: SolidData = stage.level.solid(gate.data.link)
+		var missing: int = latch.need - stage.weight_of(walker)
+		var thing: Prop = _loose_near(latch.top) if missing > 0 else null
+		if thing == null:
+			move = _toward(at, latch.top)
+		else:
+			move = _toward(at, thing.pos)
+			# Um passo sim, outro não: o que vale é o toque.
+			_tapped = not _tapped and at.distance_to(thing.pos) < 1.0
+			act = _tapped
 		return
 	if _reached == stage.level.path.size() - 1:
 		if not stage.is_home(walker):
@@ -40,6 +52,15 @@ func think() -> void:
 		return
 	move = _toward(at, _next_top())
 	jump = at.x > _edge() - 0.35
+
+
+func _loose_near(at: Vector3) -> Prop:
+	var best: Prop = null
+	for prop: Prop in stage.props:
+		if prop.held_by == 0 and prop.pos.x < at.x + 3.0 and prop.on != Body.AIR:
+			if best == null or prop.pos.distance_to(at) < best.pos.distance_to(at):
+				best = prop
+	return best
 
 
 func _next_top() -> Vector3:

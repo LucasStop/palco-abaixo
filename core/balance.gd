@@ -25,6 +25,14 @@ enum Thing { SACK, BOX, BARREL }
 ## Desnível que se sobe andando.
 @export var step_up: float
 
+@export_group("Agarrar e arremessar")
+@export var grab_reach: float
+## Por personagem, na ordem de `Who`, medido no chão de quem arremessa.
+@export var throw_distance: PackedFloat32Array
+## Quanto o arremesso sobe acima da mão.
+@export var throw_height: float
+@export var thing_back_after: float
+
 @export_group("Boia")
 @export var buoy_sink: float
 @export var buoy_max: float

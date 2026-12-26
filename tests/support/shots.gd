@@ -26,6 +26,7 @@ func _play(_delta: float, _tick: int) -> void:
 	_bot.think()
 	_main.arena.players[0].input.move = _bot.move
 	_main.arena.players[0].input.jump = _bot.jump
+	_main.arena.players[0].input.act = _bot.act
 
 
 func _process(delta: float) -> void:
