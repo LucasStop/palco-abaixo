@@ -12,15 +12,15 @@ Regra: só entra em repositório público o que permite redistribuição do arqu
 | Paleta e peças da interface | Pixelorama | `art/ui/*.pxo` | `assets/ui/*.png` |
 | Montagem das fases | Editor da Godot | `game/levels/*.tscn` | o mesmo arquivo |
 | Efeitos sonoros | Earshot 1.0.0 | `art/audio/generate.py` | `assets/audio/sfx/*.wav` |
-| Música | A decidir na issue de áudio; o Templo Torto usa ACE-Step | pedido em texto, anotado aqui | `assets/audio/music/` |
+| Música | ACE-Step 1.5 | pedido em texto, anotado aqui | `assets/audio/music/` |
 | Logo e ícone | SVG gerado por script | `design/brand/` | `assets/ui/` |
 
 ## Lista de produção
-Status: aprovado em 2026-12-25 (Lucas).
+Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-12-26, pelas capturas de `design/screenshots/teste-de-arte/`.
 
 | ID | Nome | Tipo | Marco | Estado |
 |---|---|---|---|---|
-| A01 | Costureira | personagem | fatia | em revisão |
+| A01 | Costureira | personagem | fatia | aprovado em 2026-12-26 |
 | A02 | Feirante | personagem | fatia | a fazer |
 | A03 | Sanfoneiro | personagem | fatia | a fazer |
 | A04 | Pedreiro | personagem | fatia | a fazer |
