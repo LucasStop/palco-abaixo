@@ -1,3 +1,93 @@
 keys,pt_BR
 COMMON_BACK,Voltar
 COMMON_CANCEL,Cancelar
+COMMON_CONTINUE,Continuar
+COMMON_WEIGHT,Peso {0}
+LICENSE_TITLE,Antes da festa
+LICENSE_USE,"Palco Abaixo é um jogo da Draft Take. Você pode instalar e jogar de graça, mas não pode vender o jogo nem publicar os arquivos em outro lugar."
+LICENSE_ONLINE,"O jogo online usa os serviços da Epic. Para achar a sala, a Epic recebe um identificador anônimo deste computador e dados técnicos da conexão. Não pedimos nome, e-mail nem conta."
+LICENSE_AS_IS,"O jogo vem como está, sem garantia. O texto completo fica em Opções, Sobre."
+LICENSE_ACCEPT,Aceitar e jogar
+MENU_ALONE,Jogar sozinho
+MENU_QUIT,Sair do jogo
+MENU_VERSION,Versão {0}
+CITY_GRAY,Fase de teste
+CITY_GRAY_WON,Fase vencida!
+WHO_SEAMSTRESS,Costureira
+WHO_ACCORDIONIST,Sanfoneiro
+WHO_VENDOR,Feirante
+WHO_MASON,Pedreiro
+WHO_SEAMSTRESS_SKILL,Segure o pulo para planar.
+WHO_ACCORDIONIST_SKILL,O fole dá um segundo pulo.
+WHO_VENDOR_SKILL,Arremessa mais longe.
+WHO_MASON_SKILL,Dá uma pancada que afunda o chão.
+PICK_CHOSEN,Escolhido
+PICK_DIFFICULTY,Dificuldade
+PICK_LIVES_ALONE,{0} vidas para você
+PICK_START,Começar a fase
+LEVEL_EASY,Fácil
+LEVEL_MEDIUM,Médio
+LEVEL_HARD,Difícil
+LEVEL_EASY_TEXT,Poucos obstáculos e chão mais firme.
+LEVEL_MEDIUM_TEXT,Obstáculos e chão no ponto.
+LEVEL_HARD_TEXT,Mais obstáculos e chão mais bambo.
+HUD_LIVES,vidas
+HUD_LIFE,vida
+HUD_LOAD,Carregando: mais {0}
+HUD_BALLOON,Balão: peso {0} · {1} s
+HUD_CORN,Milho: mais {0} · {1} s
+HUD_LAST_LIFE,Última vida! Mais uma queda e a fase recomeça.
+HUD_FELL,Você caiu. Volta na bandeira em {0} s.
+HUD_ARRIVED,Você chegou! Faltam {0} pessoas. Dá para voltar e ajudar.
+HUD_ARRIVED_ONE,Você chegou! Falta {0} pessoa. Dá para voltar e ajudar.
+HUD_FLAG,Bandeira! Quem cair volta daqui.
+HUD_RESUME,Voltar ao jogo
+HUD_STAY,Continuar jogando
+TIP_JUMP,pula.
+TIP_JUMP_SEAMSTRESS,pula. Segure no ar para planar.
+TIP_JUMP_ACCORDIONIST,pula. Aperte de novo no ar para o segundo pulo.
+TIP_SLAM,dá a pancada que afunda o chão.
+TIP_GRAB,agarra. Aperte de novo para arremessar.
+SIGN_COUNT,{0} de {1}
+SIGN_OPEN,Abriu
+SIGN_MISSING,Falta {0}
+BOSS_NAME,Churrasqueira
+BOSS_GATHER,Juntem peso num lado da grelha.
+BOSS_HOLD,Segurem o peso: a grelha está virando!
+PAUSE_TITLE_ALONE,Pausa
+PAUSE_BODY_ALONE,O jogo está parado.
+PAUSE_TITLE_ONLINE,Menu
+PAUSE_BODY_ONLINE,A fase continua enquanto você está aqui.
+PAUSE_LEAVE,Sair da fase
+LEAVE_TITLE,Sair da fase?
+LEAVE_ALONE,Os pedaços desta tentativa se perdem. As cidades vencidas continuam guardadas.
+LEAVE_GUEST,A turma continua sem você. O que você carrega cai no lugar.
+LEAVE_HOST,Você criou a sala: a fase acaba para todo mundo. As cidades vencidas continuam guardadas.
+RESULT_PIECES,{0} de {1} pedaços da festa
+RESULT_MISSING,Pedaço que faltou não trava a história. Dá para voltar e procurar.
+RESULT_AGAIN,Jogar de novo
+RESULT_COUNT,{0} pedaços
+RESULT_COUNT_ONE,{0} pedaço
+RESULT_CROWN,Coroa
+RESULT_ONE_CROWN,{0} usa a coroa na próxima fase.
+RESULT_TIE,Empate: todos os empatados usam a coroa na próxima fase.
+RESULT_NO_CROWN,"Ninguém pegou pedaço, então ninguém leva a coroa."
+RESULT_LOST,O palco pediu demissão
+RESULT_LOST_TEXT,As vidas acabaram. A fase recomeça com as vidas cheias.
+RESULT_RETRY,Tentar de novo
+RESULT_CHANGE,Trocar personagem
+RESULT_HARD,Está difícil? Dá para trocar a dificuldade junto com o personagem.
+INPUT_SPACE,Espaço
+INPUT_MIDDLE,Botão do meio
+INPUT_ARROW_UP,Seta para cima
+INPUT_ARROW_DOWN,Seta para baixo
+INPUT_ARROW_LEFT,Seta para a esquerda
+INPUT_ARROW_RIGHT,Seta para a direita
+INPUT_META,Tecla do sistema
+INPUT_CAPS_LOCK,Fixa maiúsculas
+INPUT_PAGE_UP,Página acima
+INPUT_PAGE_DOWN,Página abaixo
+INPUT_MOUSE_LEFT,Botão esquerdo
+INPUT_MOUSE_RIGHT,Botão direito
+INPUT_MOUSE_BACK,Botão lateral 1
+INPUT_MOUSE_FORWARD,Botão lateral 2

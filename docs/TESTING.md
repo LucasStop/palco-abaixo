@@ -20,7 +20,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 | Rede e salas (`net/`) | Dessincronia, queda, sala que não abre | integração, E2E | duas instâncias da Godot, 100 ms simulados (`tests/e2e/two_players.sh`); quatro entram na issue #9 | PR (local simulado), manual entre redes | Serviço real nunca roda no PR |
 | Progresso e opções (`game/save/`) | Perda do arquivo, versão antiga | integração, migração | gdUnit4 com arquivo temporário e saves antigos de `tests/fixtures/` | local, PR | |
 | Entradas (`game/controls.gd`) | Ação que só responde em um aparelho, botão preso, controle que some | integração, manual | gdUnit4 com eventos simulados de teclado, mouse e controle (`tests/game/entradas_test.gd`, `controls_test.gd` e `input_device_test.gd`); aparelho real com o roteiro da seção 3 | PR, manual no fim de cada marco | O CI não tem controle ligado; a sensação fica com o playtest |
-| Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
+| Interface (`ui/`) | Divergência do protótipo, controle inacessível | componente, visual, acessibilidade | gdUnit4 scene runner; `tests/ui/telas_test.gd` vai da licença ao fim de fase só com o teclado e só com o controle; `tests/visual/capturas.sh` gera a imagem de cada tela, comparada à mão com o aprovado; checagem manual de contraste, teclas e movimento | PR, passada manual antes do lançamento | |
 | Suporte | Dado pessoal no endereço, formulário fora do ar | componente, manual | gdUnit4 confere o endereço montado; envio real em janela anônima | PR, manual antes do lançamento | O serviço externo não entra no PR |
 | Arte e áudio | Licença ausente, arquivo quebrado | estático, visual | carga de todos os arquivos; `tests/visual/capturas.sh` gera os momentos principais, comparados à mão | PR, manual | Gosto fica com gente |
 | Desempenho | Queda de quadros | desempenho | monitores da Godot em máquina real | manual | CI não tem placa de vídeo |
@@ -60,10 +60,10 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-01 | Peso muda o caminho | `tests/core/pecas_test.gd` | unitário |
 | US-02 | Andar e pular em 3D | `tests/core/movimento_test.gd`, `tests/game/personagem_test.gd` | unitário e integração |
 | US-03 | Agarrar e arremessar | `tests/game/agarrar_test.gd`, `tests/e2e/two_players.sh` | integração e E2E |
-| US-04 | Quatro personagens | `tests/game/habilidades_test.gd` | integração |
+| US-04 | Quatro personagens | `tests/game/habilidades_test.gd`, `tests/ui/telas_test.gd` | integração e componente |
 | US-05 | Poderes que mudam o peso | `tests/core/poderes_test.gd` | unitário |
 | US-06 | Vidas da equipe | `tests/core/vidas_test.gd` | unitário |
-| US-07 | Jogar sozinho sem internet | `tests/core/rotas_test.gd`, `tests/game/solo_test.gd`, `tests/offline.sh` | unitário e integração |
+| US-07 | Jogar sozinho sem internet | `tests/core/rotas_test.gd`, `tests/game/solo_test.gd`, `tests/ui/telas_test.gd`, `tests/offline.sh` | unitário, integração e componente |
 | US-08 | Jogar com amigos pela internet | `tests/e2e/two_players.sh` e roteiro manual | E2E e manual |
 | US-09 | Empurrão, pedaços e coroa | `tests/core/coroa_test.gd`, `tests/game/empurrao_test.gd` | unitário e integração |
 | US-10 | Fase Torres | `tests/core/rotas_test.gd`, `tests/game/torres_test.gd` | unitário e integração |
@@ -96,8 +96,8 @@ tests/online_build.sh       # pacotes de teste para Mac e Windows, com as chaves
 python3 tests/e2e/online.py USUARIO@WINDOWS cross   # cinco travessias pela Epic; `swap` inverte quem hospeda, `drops` prova as quedas
 tests/offline.sh            # sozinho com a rede negada pelo sistema (só no Mac)
 tests/notices.sh            # avisos de terceiros em build/AVISOS-DE-TERCEIROS.txt; falha se faltar algum componente
-tests/linux_window.sh       # pacote de Linux numa janela virtual: anda e pula pelo teclado (roda no CI)
-tests/visual/capturas.sh    # capturas em janela real, a criar na issue arte
+tests/linux_window.sh       # pacote de Linux numa janela virtual: passa pelo menu, anda e pula pelo teclado (roda no CI)
+tests/visual/capturas.sh PASTA [NOME]   # cada tela em três janelas, texto a 100% e 150% (cerca de 40 s); falha se algo sair da tela ou cortar
 gdlint core net game ui tests && gdformat --check core net game ui tests    # estático
 ```
 

@@ -47,6 +47,7 @@ Status: aprovado em 2026-12-25 (Lucas). Estilo da arte aprovado por ele em 2026-
 | `assets/fonts/BowlbyOne-Regular.ttf` | Bowlby One, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-BowlbyOne.txt` | não | cópia da fonte da marca |
 | `assets/ui/logo-pt.png` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | cópia do logo da marca |
 | `assets/ui/icons/*.png` | Claude (IA), desenhados em `design/prototypes/icones.js` | reservada, ver `LICENSE-ASSETS.md` | sim | exportados em PNG |
+| `assets/ui/icons/key_*`, `xbox_*`, `ps_*`, `switch_*`, `pad_*`, `mouse_middle.png` | Claude (IA), copiados do Templo Torto, do mesmo autor | reservada, ver `LICENSE-ASSETS.md` | sim | contorno na cor `outline` deste jogo |
 | `assets/fonts/Nunito.ttf` | Nunito, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Nunito.txt` | não | nenhuma |
 | `art/models/`, `assets/models/` | Claude (IA), por `art/generator/` no Blockbench | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |

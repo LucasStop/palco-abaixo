@@ -9,7 +9,7 @@ var on_back: Callable
 var title: UiLabel
 var body: UiLabel
 
-var _actions: HFlowContainer
+var _actions: Container
 
 
 func _init(
@@ -20,6 +20,12 @@ func _init(
 	scrim.theme_type_variation = &"Scrim"
 	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(scrim)
+	_build(title_key, body_key, args, kind)
+	if kind == Notice.Kind.ERROR:
+		ready.connect(UiSound.ring.bind(&"error"))
+
+
+func _build(title_key: String, body_key: String, args: Array, kind: Notice.Kind) -> void:
 	var inside: VBoxContainer = UiKit.panel(self, UiKit.DIALOG_WIDTH, &"DialogPanel")
 	var head: HBoxContainer = HBoxContainer.new()
 	inside.add_child(head)
@@ -33,8 +39,6 @@ func _init(
 	inside.add_child(body)
 	_actions = HFlowContainer.new()
 	inside.add_child(_actions)
-	if kind == Notice.Kind.ERROR:
-		ready.connect(UiSound.ring.bind(&"error"))
 
 
 ## O botão fecha o diálogo e depois faz `action`.

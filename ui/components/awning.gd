@@ -20,11 +20,13 @@ func _draw() -> void:
 	var area: Rect2 = Rect2(corner, Vector2((get_parent() as Control).size.x, HEIGHT))
 	var red: Color = get_theme_color(&"red", &"Tokens")
 	var pale: Color = get_theme_color(&"background", &"Tokens")
-	var stripes: int = ceili(area.size.x / STRIPE)
+	# Uma sobra mais fina que o canto redondo entra na última faixa inteira.
+	var stripes: int = maxi(1, ceili((area.size.x - CORNER) / STRIPE))
 	for index: int in stripes:
 		var from: float = index * STRIPE
 		var piece: Rect2 = Rect2(
-			area.position + Vector2(from, 0), Vector2(minf(STRIPE, area.size.x - from), HEIGHT)
+			area.position + Vector2(from, 0),
+			Vector2(area.size.x - from if index == stripes - 1 else STRIPE, HEIGHT)
 		)
 		var fill: StyleBoxFlat = StyleBoxFlat.new()
 		fill.bg_color = red if index % 2 == 0 else pale

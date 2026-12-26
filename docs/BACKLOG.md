@@ -193,7 +193,7 @@ depende: us-04, us-06
 
 Como jogador, quero jogar sozinho, para não depender de ninguém.
 
-No protótipo, a fase abre direto, sem menu.
+No protótipo, a fase abria direto; hoje abre pelo menu.
 
 Aceite: Dado um computador sem internet, sem addon da Epic e sem credencial, quando começo uma fase, então ela abre e pode ser vencida com qualquer um dos quatro personagens.
 

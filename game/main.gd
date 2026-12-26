@@ -1,10 +1,10 @@
 class_name Main
 extends Node
 
-## Cena principal. No protótipo a fase abre direto, sem menu: 1 a 4 trocam o
-## personagem e F1 a F3 a dificuldade, recomeçando a fase.
+## Cena principal: junta a fase, a sala e a interface. Sem argumentos abre o menu.
 ##
-## Na rede local, para testar: `-- --host --players=2` em quem hospeda e
+## Com argumentos, só para testes, a fase abre direto e recomeça sozinha.
+## Na rede local: `-- --host --players=2` em quem hospeda e
 ## `-- --join=ENDEREÇO` nos outros. `--who=0..3`, `--port=N` e, em quem hospeda,
 ## `--difficulty=0..2` são opcionais.
 ##
@@ -15,15 +15,13 @@ extends Node
 const END_SECONDS: float = 1.5
 ## Quanto o jogo espera a Epic apagar a sala antes de fechar assim mesmo.
 const CLOSE_SECONDS: float = 2.0
-const LEVEL: String = "res://data/gray.tres"
+const LEVELS: Array[StringName] = [&"gray"]
+## O que a câmera mira atrás do menu, a partir do começo da fase.
+const MENU_AIM: Vector3 = Vector3(6, 0.5, 0)
 const ROOM_OPTIONS: Array[String] = ["--host", "--join", "--online", "--code"]
-const WHO_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
-## Texto de depuração, na ordem de `Balance.Who` e das teclas 1 a 4.
-const WHO_NOTES: Array[String] = [
-	"1 Costureira: segure pular no ar para planar",
-	"2 Sanfoneiro: pule de novo no ar",
-	"3 Feirante: arremessa mais longe",
-	"4 Pedreiro: Ctrl ou B no chão dá a pancada que afunda",
+## Os argumentos que abrem a fase direto.
+const START_OPTIONS: Array[String] = [
+	"--host", "--join", "--online", "--code", "--who", "--difficulty"
 ]
 const ENDINGS: Dictionary[Session.Reason, String] = {
 	Session.Reason.HOST_LEFT: "Quem hospedava saiu. Você segue sozinho.",
@@ -42,36 +40,42 @@ const FAILURES: Dictionary[EosRoom.Failure, String] = {
 	EosRoom.Failure.CANCELED: "cancelado",
 	EosRoom.Failure.SERVICE: "a Epic não respondeu como esperado",
 }
-const DIFFICULTY_KEYS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3]
 
 var arena: Arena
+var ui: Interface
+var view: PixelView = PixelView.new()
+## Fase escolhida, uma de `LEVELS`.
+var level: StringName = LEVELS[0]
+## Abre a fase direto, sem menu nem tela de fim. Para os testes.
+var direct: bool = false
 var who: Balance.Who = Balance.Who.SEAMSTRESS
 var difficulty: Balance.Difficulty = Balance.Difficulty.MEDIUM
 var session: Session
 ## Sala pela Epic, ou nulo na rede local. Vive até o jogo fechar: depois do fim da
 ## sessão ela ainda espera a Epic responder.
 var room: EosRoom
-## Aviso sobre a sala. Fica na tela até a pessoa trocar de personagem ou dificuldade.
+## Aviso sobre a sala. Fica na tela até a fase seguinte.
 var notice: String = ""
 ## Quantas vezes a fase começou.
 var rounds: int = 0
 
 var _quitting: bool = false
-var _view: PixelView = PixelView.new()
 ## Ponto da fase no meio da tela, que segue quem joga com atraso.
 var _aim: Vector3 = Vector3.INF
 var _players: int = 2
 var _ended_for: float = 0.0
 ## Quem está de coroa. Só quem hospeda decide.
 var _crowned: PackedInt32Array = []
-## Texto de depuração do protótipo, não é o HUD do jogo.
+## Aviso sobre a sala, de quando a fase abre por argumento.
 var _notes: Label = Label.new()
 
 
 func _ready() -> void:
 	print("%s %s" % [_setting("name"), _setting("version")])
-	_add_view()
+	add_child(view)
+	add_child(_notes)
 	ClockGuard.install()
+	Options.current.load_file()
 	var options: Dictionary[String, String] = {}
 	for argument: String in OS.get_cmdline_user_args():
 		var key: String = argument.get_slice("=", 0)
@@ -80,11 +84,17 @@ func _ready() -> void:
 		who = clampi(options["--who"].to_int(), 0, 3) as Balance.Who
 	if options.has("--difficulty"):
 		difficulty = clampi(options["--difficulty"].to_int(), 0, 2) as Balance.Difficulty
+	direct = direct or START_OPTIONS.any(func(option: String) -> bool: return options.has(option))
+	if not direct:
+		_show_backdrop()
+	ui = Interface.new(self, not direct)
+	add_child(ui)
 	if ROOM_OPTIONS.any(func(option: String) -> bool: return options.has(option)):
 		_open_room(options)
-	else:
-		NetworkTime.start()
-		play_alone()
+		return
+	NetworkTime.start()
+	if direct:
+		play()
 
 
 func _exit_tree() -> void:
@@ -116,44 +126,77 @@ func _finish_quit(code: int) -> void:
 	get_tree().quit(code)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if session != null or key == null or not key.pressed or key.echo:
-		return
-	if key.keycode in WHO_KEYS:
-		who = WHO_KEYS.find(key.keycode) as Balance.Who
-	elif key.keycode in DIFFICULTY_KEYS:
-		difficulty = DIFFICULTY_KEYS.find(key.keycode) as Balance.Difficulty
-	else:
-		return
-	notice = ""
-	play_alone()
-
-
-func play_alone() -> void:
+## Começa a fase escolhida, sozinho.
+func play() -> void:
 	_crowned = []
-	_begin({1: who}, difficulty, rounds + 1)
+	_begin({1: who}, level, difficulty, rounds + 1)
+
+
+## A mesma fase com as mesmas pessoas, do começo e com as vidas cheias.
+func retry() -> void:
+	var crew: Dictionary[int, int] = {}
+	for player: Player in arena.players:
+		crew[player.walker.id] = player.walker.who
+	_begin.rpc(crew, level, difficulty, rounds + 1, _crowned)
+
+
+## Da fase para a escolha.
+func leave_level() -> void:
+	_show_backdrop()
+	ui.go(&"pick")
+
+
+## Com menu por cima, sozinho, a fase para.
+func hold(on: bool) -> void:
+	if arena != null:
+		arena.halted = on and session == null
+
+
+## Chave do nome da fase; com `_WON`, a frase de quando ela é vencida.
+func level_key() -> String:
+	return "CITY_" + level.to_upper()
+
+
+## A fase sem ninguém, atrás do menu.
+func _show_backdrop() -> void:
+	_set_arena(Arena.new(_load_level(), Balance.Difficulty.EASY, {}))
+	_aim = arena.stage.level.start + MENU_AIM
+
+
+func _set_arena(next: Arena) -> void:
+	if arena != null:
+		# Não usar `queue_free`: o netfox registra por chamada adiada e acusaria nó
+		# fora da árvore.
+		arena.free()
+	arena = next
+	arena.name = "Arena%d" % rounds
+	view.world.add_child(arena)
+
+
+func _load_level() -> LevelData:
+	return load("res://data/%s.tres" % level)
 
 
 ## O nome da arena muda a cada vez, para a rede não confundir a nova com a velha.
 @rpc("authority", "call_local", "reliable")
 func _begin(
 	crew: Dictionary[int, int],
+	which: StringName,
 	how_hard: Balance.Difficulty,
 	number: int,
 	crowned: PackedInt32Array = []
 ) -> void:
-	if arena != null:
-		# Não usar `queue_free`: o netfox registra por chamada adiada e acusaria nó
-		# fora da árvore.
-		arena.free()
-	if session != null:
-		notice = ""
+	# O nome vira caminho de arquivo: só os que existem.
+	if not which in LEVELS:
+		push_error("fase desconhecida")
+		return
+	_say("")
+	level = which
 	rounds = number
 	_ended_for = 0.0
-	arena = Arena.new(load(LEVEL), how_hard, crew, crowned)
-	arena.name = "Arena%d" % number
-	_view.world.add_child(arena)
+	_set_arena(Arena.new(_load_level(), how_hard, crew, crowned))
+	_aim = Vector3.INF
+	ui.go(&"hud")
 
 
 func _open_room(options: Dictionary[String, String]) -> void:
@@ -211,7 +254,7 @@ func _gather() -> void:
 	var crew: Dictionary[int, int] = {1: who}
 	for guest: int in guests:
 		crew[guest] = free.pop_front()
-	_begin.rpc(crew, difficulty, 1)
+	_begin.rpc(crew, level, difficulty, 1)
 
 
 func _on_left(id: int) -> void:
@@ -228,73 +271,48 @@ func _on_ended(reason: Session.Reason) -> void:
 
 
 func _go_alone(why: String) -> void:
-	_say(why)
 	session.queue_free()
 	session = null
 	# O netfox só notaria o fim da sala no quadro seguinte, e pararia o relógio
 	# ligado aqui.
 	NetworkEvents._process(0.0)
 	NetworkTime.start()
-	play_alone()
+	play()
+	_say(why)
 
 
-## Venceu ou acabaram as vidas: a fase recomeça, com as vidas cheias.
+## Venceu ou acabaram as vidas: a tela de fim ou, sem menu, a fase de novo.
 func _watch_end(delta: float) -> void:
-	if arena.stage.result == Stage.Result.NONE or not multiplayer.is_server():
+	if arena.stage.result == Stage.Result.NONE:
 		return
-	if _ended_for == 0.0 and arena.stage.result == Stage.Result.WON:
+	var hosting: bool = multiplayer.is_server()
+	if hosting and _ended_for == 0.0 and arena.stage.result == Stage.Result.WON:
 		_crowned = arena.stage.crowned()
 		_save_victory.rpc(arena.stage.found_shards())
 	_ended_for += delta
 	if _ended_for < END_SECONDS:
 		return
-	var crew: Dictionary[int, int] = {}
-	for player: Player in arena.players:
-		crew[player.walker.id] = player.walker.who
-	_begin.rpc(crew, difficulty, rounds + 1, _crowned)
+	if direct:
+		if hosting:
+			retry()
+	elif ui.screen_id == &"hud":
+		ui.go(&"result")
 
 
 ## Cada computador grava a própria vitória. A mensagem é confiável: quem travasse no
 ## fim poderia nunca ver o resultado, que vai com o estado e pode se perder.
 @rpc("authority", "call_local", "reliable")
 func _save_victory(shards: PackedInt32Array) -> void:
-	ProgressFile.record(_level_id(), arena.stage.difficulty, shards)
-
-
-func _level_id() -> StringName:
-	return LEVEL.get_file().get_basename()
+	ProgressFile.record(level, arena.stage.difficulty, shards)
 
 
 func _process(delta: float) -> void:
 	if arena == null:
 		return
 	_watch_end(delta)
-	_notes.text = _describe()
 	var target: Vector3 = _focus()
 	_aim = _aim.lerp(target, 1.0 - exp(-8.0 * delta)) if _aim.is_finite() else target
-	_view.look_at_point(_aim)
-
-
-func _describe() -> String:
-	return _state() if notice == "" else "%s\n%s" % [notice, _state()]
-
-
-func _state() -> String:
-	var stage: Stage = arena.stage
-	match stage.result:
-		Stage.Result.WON:
-			return "Todos na chegada"
-		Stage.Result.LOST:
-			return "Acabaram as vidas"
-	var mine: Player = arena.player_with(multiplayer.get_unique_id())
-	var flag: int = 0 if mine == null else mine.walker.flag + 1
-	var numbers: Array[int] = [stage.lives, flag, stage.level.flags.size()]
-	numbers.append_array([stage.found_shards().size(), stage.taken.size()])
-	var text: String = "Vidas %d   Bandeira %d de %d   Pedaços %d de %d" % numbers
-	if mine == null:
-		return text
-	var kind: int = mine.walker.who
-	return "%s\n%s (peso %d)" % [text, WHO_NOTES[kind], stage.balance.who_weight[kind]]
+	view.look_at_point(_aim)
 
 
 ## Um pouco à frente de quem joga, para ver onde vai pousar.
@@ -303,12 +321,6 @@ func _focus() -> Vector3:
 	if mine == null:
 		return _aim if _aim.is_finite() else arena.stage.level.start
 	return mine.position + Vector3(2, 0.5, 0)
-
-
-func _add_view() -> void:
-	add_child(_view)
-	_notes.position = Vector2(16, 12)
-	add_child(_notes)
 
 
 func _setting(key: String) -> String:

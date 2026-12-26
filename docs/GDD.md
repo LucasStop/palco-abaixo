@@ -184,8 +184,6 @@ No difícil o pedreiro escorrega se parar na ponta, e um saco do outro lado reso
 
 Toda tecla pode ser trocada. Não há voz no jogo.
 
-No protótipo cinza, 1 a 4 trocam o personagem (Costureira, Sanfoneiro, Feirante e Pedreiro, do mais leve ao mais pesado) e F1 a F3 a dificuldade. O texto no alto da tela diz quem está em jogo e a habilidade. As duas trocas recomeçam a fase e saem quando houver menu.
-
 ## 6. Personagens
 Uma turma de pessoas estilizadas. Peso e habilidade mudam; velocidade e pulo são iguais para todos (proposta).
 

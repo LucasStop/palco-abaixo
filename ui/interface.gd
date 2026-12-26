@@ -11,7 +11,15 @@ const DESIGN_HEIGHT: float = 1080.0
 ## Largura mínima que o desenho precisa: janela estreita encolhe tudo.
 const DESIGN_WIDTH: float = 1440.0
 ## Uma linha por tela.
-const SCREENS: Dictionary[StringName, String] = {}
+const SCREENS: Dictionary[StringName, String] = {
+	&"license": "res://ui/screens/license_screen.gd",
+	&"menu": "res://ui/screens/menu_screen.gd",
+	&"pick": "res://ui/screens/pick_screen.gd",
+	&"hud": "res://ui/screens/hud_screen.gd",
+	&"result": "res://ui/screens/result_screen.gd",
+}
+## Teto do texto dos cartões, que não têm para onde crescer.
+const CARD_TEXT_MAX: float = 1.1
 const ENTER_SECONDS: float = 0.2
 const ENTER_OFFSET: float = 24.0
 
@@ -46,7 +54,7 @@ func _ready() -> void:
 	get_window().size_changed.connect(_fit)
 	_fit()
 	if _menu:
-		go(&"menu")
+		go(&"menu" if _options.license == LicenseScreen.VERSION else &"license")
 
 
 func _exit_tree() -> void:
@@ -68,7 +76,8 @@ static func theme_for(text_scale: float) -> Theme:
 	for type: String in THEME.get_font_size_type_list():
 		for item: String in THEME.get_font_size_list(type):
 			var size: int = THEME.get_font_size(item, type)
-			scaled.set_font_size(item, type, roundi(size * text_scale))
+			var by: float = minf(text_scale, CARD_TEXT_MAX) if type == "CardLabel" else text_scale
+			scaled.set_font_size(item, type, roundi(size * by))
 	return scaled
 
 
@@ -125,9 +134,10 @@ func close_dialog() -> void:
 		_focus_main()
 
 
-## Com tela ou diálogo por cima, o personagem para.
+## Com tela ou diálogo por cima, o personagem para. Sozinho, a fase para junto.
 func _hold_game() -> void:
 	PlayerInput.blocked = dialog != null or (screen != null and screen_id != &"hud")
+	main.call(&"hold", PlayerInput.blocked)
 
 
 ## Esc ou B. Falso quando não há o que voltar, e o evento segue para o jogo.

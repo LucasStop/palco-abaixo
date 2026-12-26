@@ -63,6 +63,8 @@ func _ready() -> void:
 
 func _rollback_tick(delta: float, tick: int, is_fresh: bool) -> void:
 	_obey_until(tick)
+	if arena.halted:
+		return
 	simulate(delta)
 	if is_fresh and is_multiplayer_authority():
 		note_act()

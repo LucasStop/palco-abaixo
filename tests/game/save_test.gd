@@ -153,15 +153,17 @@ func test_a_newer_file_is_never_overwritten() -> void:
 
 func test_only_a_victory_is_saved_with_its_difficulty() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
-	var runner: GdUnitSceneRunner = scene_runner(path)
+	var scene: Main = auto_free(load(path).instantiate())
+	scene.direct = true
+	var runner: GdUnitSceneRunner = scene_runner(scene)
 	await runner.simulate_frames(5)
 	var main: Main = runner.scene() as Main
 	main.difficulty = HARD
-	main.play_alone()
+	main.play()
 	main.arena.stage.result = Stage.Result.LOST
 	main._process(0.01)
 	assert_int(ProgressFile.best(&"gray")).is_equal(-1)
-	main.play_alone()
+	main.play()
 	main.arena.stage.result = Stage.Result.WON
 	main._process(0.01)
 	assert_int(ProgressFile.best(&"gray")).is_equal(HARD)
