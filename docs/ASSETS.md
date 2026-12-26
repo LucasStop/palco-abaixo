@@ -20,7 +20,7 @@ Status: aprovado em 2026-12-25 (Lucas).
 
 | ID | Nome | Tipo | Marco | Estado |
 |---|---|---|---|---|
-| A01 | Costureira | personagem | fatia | a fazer |
+| A01 | Costureira | personagem | fatia | em revisão |
 | A02 | Feirante | personagem | fatia | a fazer |
 | A03 | Sanfoneiro | personagem | fatia | a fazer |
 | A04 | Pedreiro | personagem | fatia | a fazer |
@@ -44,5 +44,9 @@ Status: aprovado em 2026-12-25 (Lucas).
 |---|---|---|---|---|
 | `design/brand/logo-*`, `design/brand/icone*` | Claude (IA), escolha de Lucas Stopinski | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `design/brand/fonte/BowlbyOne-Regular.ttf` | Bowlby One, Google Fonts | SIL OFL 1.1 | não | nenhuma |
+| `assets/fonts/Nunito.ttf` | Nunito, Google Fonts | SIL OFL 1.1, em `assets/fonts/OFL-Nunito.txt` | não | nenhuma |
+| `art/models/`, `assets/models/` | Claude (IA), por `art/generator/` no Blockbench | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `assets/textures/` | Claude (IA), por `art/textures/generate.gd` | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
+| `design/prototypes/icones.js` | Claude (IA) | reservada, ver `LICENSE-ASSETS.md` | sim | nenhuma |
 | `addons/netfox`, `addons/netfox.internals` | Gálffy Tamás e colaboradores | MIT, no `LICENSE` de cada pasta | não | nenhuma |
 | `addons/gdUnit4` | Mike Schulze | MIT, no `LICENSE` da pasta; fora dos builds | não | nenhuma |
