@@ -40,3 +40,4 @@ net/eos_credentials.gd*
 reports/
 export_credentials.cfg
 *.tmp
+__pycache__/
