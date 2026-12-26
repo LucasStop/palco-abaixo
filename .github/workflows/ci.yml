@@ -24,6 +24,9 @@ jobs:
       - name: Segredos
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
 
+      - name: Sem credencial nem plugin da Epic no project.godot
+        run: "! grep -qE '^credentials/|epic-online-services-godot/plugin' project.godot"
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
@@ -47,9 +50,27 @@ jobs:
         timeout-minutes: 5
         run: tests/e2e/two_players.sh report
 
+      # Só agora: a suíte acima prova que o jogo funciona sem a biblioteca.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .export/eosg-*
+          key: eosg-${{ hashFiles('addons/epic-online-services-godot/download.sh') }}
+
+      - name: Baixar o EOSG
+        run: addons/epic-online-services-godot/download.sh
+
       # No mesmo job porque só ele é obrigatório: num job à parte, o auto-merge não esperaria.
       - name: Exportar para os três sistemas
         run: for s in macOS Windows Linux; do tests/export.sh "$s"; done
+
+      - name: SDK da Epic em cada pacote
+        run: |
+          test -s build/windows/EOSSDK-Win64-Shipping.dll
+          test -s build/windows/libeosg.windows.template_release.x86_64.dll
+          test -s build/linux/libEOSSDK-Linux-Shipping.so
+          test -s build/linux/libeosg.linux.template_release.x86_64.so
+          unzip -l build/palco-abaixo-macos.zip | grep libEOSSDK-Mac-Shipping.dylib
+          unzip -l build/palco-abaixo-macos.zip | grep libeosg.macos.template_release
 
       - name: Build de Linux abre
         run: |
@@ -57,9 +78,3 @@ jobs:
           timeout 120 build/linux/palco-abaixo.x86_64 --headless --quit-after 300 </dev/null 2>&1 | tee linux.log
           grep -q 'Palco Abaixo' linux.log
           ! grep -qE "SCRIPT ERROR|ERROR:|Can't open" linux.log
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: palco-abaixo
-          path: build/
-          retention-days: 7

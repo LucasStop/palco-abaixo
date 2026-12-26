@@ -90,6 +90,11 @@ def play(rounds, *extra):
     host = game("--host", "--players=2", "--who=3", f"--port={host_port}", count, *extra)
     expect(host, "E2E up")
     guest = game("--join=127.0.0.1", f"--port={proxy_port}", count)
+    return judge(host, guest, rounds, 2 * DELAY_MS)
+
+
+def judge(host, guest, rounds, least_rtt):
+    """Espera os dois terminarem e confere o que cada um contou."""
     failures, jumps = [], []
     end = time.monotonic() + 60.0 * rounds + 40.0
     for role, process in (("host", host), ("convidado", guest)):
@@ -128,8 +133,8 @@ def play(rounds, *extra):
         rtt = values(process, r"rtt_ms=(\d+)")
         frame = values(process, r"frame_ms=(\d+)")
         print(f"{role}: pior salto {worst} m na tela e {raw} m antes de suavizar, ida e volta {rtt} ms, maior quadro {frame} ms")
-        if role == "convidado" and (not rtt or int(rtt[0]) < 2 * DELAY_MS):
-            failures.append(f"latência medida {rtt} ms, configurada {2 * DELAY_MS} ms")
+        if role == "convidado" and (not rtt or int(rtt[0]) < least_rtt):
+            failures.append(f"latência medida {rtt} ms, configurada {least_rtt} ms")
     return failures, jumps
 
 
