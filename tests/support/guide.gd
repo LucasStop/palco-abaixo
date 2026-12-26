@@ -8,6 +8,26 @@ const DELTA: float = 1.0 / 30.0
 const LIMIT: int = 900
 
 
+## Cada personagem, sozinho, busca cada pedaço nas 3 dificuldades. Devolve o que deu
+## errado; vazio se todos foram e voltaram. `heavy` são os que pedem levar um objeto.
+static func failures(
+	level: LevelData, routes: Array[PackedVector2Array], heavy: Array[int] = []
+) -> PackedStringArray:
+	var wrong: PackedStringArray = []
+	for difficulty: int in Balance.Difficulty.values():
+		for who: int in Balance.Who.values():
+			for shard: int in routes.size():
+				var stage: Stage = Stage.new(level, load("res://data/balance.tres"), difficulty)
+				var walker: Walker = Walker.new(1, who as Balance.Who)
+				stage.add_walker(walker)
+				var is_back: bool = walk(stage, walker, routes[shard], shard in heavy)
+				var has_it: bool = stage.found_shards().has(shard)
+				if not is_back or not has_it:
+					var where: String = "pedaço %d, personagem %d, dificuldade %d, parou em %s"
+					wrong.append(where % [shard, who, difficulty, stage.world_of(walker)])
+	return wrong
+
+
 ## `route` são pontos no plano (x, z), a partir do primeiro; `grab` agarra o que
 ## estiver perto no fim do primeiro trecho. Falso se caiu ou não chegou.
 static func walk(stage: Stage, walker: Walker, route: PackedVector2Array, grab: bool) -> bool:

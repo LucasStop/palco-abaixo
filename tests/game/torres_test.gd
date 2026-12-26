@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 ## US-10: Torres apresenta a boia e tem 5 pedaços da festa que qualquer personagem pega
-## sozinho, nas 3 dificuldades. A vitória dos 15 grupos está em `percurso_test.gd`.
+## sozinho, nas 3 dificuldades.
 
 const LEVEL: LevelData = preload("res://data/torres.tres")
 const BALANCE: Balance = preload("res://data/balance.tres")
@@ -17,22 +17,13 @@ const ROUTES: Array[PackedVector2Array] = [
 const HEAVY: Array[int] = [1]
 
 
+func test_every_group_wins() -> void:
+	assert_array(Matches.lost(LEVEL)).is_empty()
+
+
 func test_each_character_takes_every_piece_alone() -> void:
-	assert_int(LEVEL.shards.size()).is_equal(5)
-	for difficulty: int in Balance.Difficulty.values():
-		for who: int in Balance.Who.values():
-			for shard: int in ROUTES.size():
-				var stage: Stage = Stage.new(LEVEL, BALANCE, difficulty)
-				var walker: Walker = Walker.new(1, who as Balance.Who)
-				stage.add_walker(walker)
-				var where: String = (
-					"pedaço %d, personagem %d, dificuldade %d" % [shard, who, difficulty]
-				)
-				var is_back: bool = Guide.walk(stage, walker, ROUTES[shard], shard in HEAVY)
-				where += ", parou em %s" % stage.world_of(walker)
-				assert_bool(is_back).override_failure_message(where).is_true()
-				var has_it: bool = stage.found_shards().has(shard)
-				assert_bool(has_it).override_failure_message(where + ": não pegou").is_true()
+	assert_int(LEVEL.shards.size()).is_equal(ROUTES.size()).is_equal(5)
+	assert_array(Guide.failures(LEVEL, ROUTES, HEAVY)).is_empty()
 
 
 ## A peça nova aparece antes de qualquer trava, e só há boia, trava e passagem.

@@ -14,6 +14,11 @@ func _init() -> void:
 	_paint("grama", _grass)
 	_paint("madeira", _wood)
 	_paint("lona", _awning)
+	_paint("calcada", _cobble)
+	_paint("barranco", _bank)
+	_paint("chocolate", _chocolate)
+	_paint("telhado", _roof)
+	_paint("enxaimel", _timber)
 	quit()
 
 
@@ -71,3 +76,47 @@ func _awning(x: int, y: int) -> Color:
 	if y % 16 == 15:
 		return Color("#A81C30") if red else Color("#E4D0AE")
 	return Color("#D7263D") if red else Color("#FFF3DC")
+
+
+## Paralelepípedo de rua da serra.
+func _cobble(x: int, y: int) -> Color:
+	var row: int = y / 4
+	if y % 4 == 3 or (x + row % 2 * 4) % 8 == 7:
+		return Color("#8A7F8C")
+	var stone: int = (x + row % 2 * 4) / 8
+	return [Color("#B9AEB4"), Color("#C9BFC2"), Color("#ADA2AC")][int(
+		_chance(stone % 4, row, 8) * 3.0
+	)]
+
+
+## Barranco: terra vermelha em camadas, com raiz e pedra.
+func _bank(x: int, y: int) -> Color:
+	if _chance(x / 3, y / 2, 9) > 0.93:
+		return Color("#B98A78")
+	if (y + int(2.0 * sin(x * TAU / SIDE))) % 8 == 0:
+		return Color("#6E3A30")
+	return Color("#96543E") if _chance(x / 4, y, 10) > 0.7 else Color("#85483A")
+
+
+## Barra de chocolate: um quadradinho a cada meio metro.
+func _chocolate(x: int, y: int) -> Color:
+	var at: Vector2i = Vector2i(x % 8, y % 8)
+	if at.x == 7 or at.y == 7:
+		return Color("#3E2016")
+	if at.x == 0 or at.y == 0:
+		return Color("#9A6040")
+	return Color("#744129") if at.x == 6 or at.y == 6 else Color("#83492F")
+
+
+func _roof(x: int, y: int) -> Color:
+	var row: int = y / 4
+	if y % 4 == 3 or (x + row % 2 * 2) % 4 == 3:
+		return Color("#8A3524")
+	return Color("#D26A48") if y % 4 == 0 else Color("#C2563A")
+
+
+## Parede branca com vigas de madeira à mostra.
+func _timber(x: int, y: int) -> Color:
+	if x < 3 or y < 3 or absi(x - y) < 2:
+		return Color("#5B3422")
+	return Color("#EBDCBE") if _chance(x, y, 11) > 0.92 else Color("#FFF3DC")

@@ -13,7 +13,7 @@ const FLAGS_PER_METER: float = 1.6
 
 func _init(look: CityLook) -> void:
 	if is_finite(look.sea):
-		add_child(_sea(look.sea))
+		add_child(_sea(look.sea, look.sea_colors))
 	for paint: String in look.hills:
 		var spots: PackedVector3Array = look.hills[paint]
 		for index: int in range(0, spots.size(), 2):
@@ -111,12 +111,14 @@ static func _add_flag(tool: SurfaceTool, at: Vector3, side: Vector3) -> void:
 		tool.add_vertex(at + points[index])
 
 
-static func _sea(height: float) -> MeshInstance3D:
+static func _sea(height: float, colors: PackedColorArray) -> MeshInstance3D:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(600, 300)
 	var water: ShaderMaterial = ShaderMaterial.new()
 	water.shader = preload("res://game/shaders/sea.gdshader")
 	water.set_shader_parameter("still", Options.current.reduce_motion)
+	for index: int in colors.size():
+		water.set_shader_parameter(["deep", "shallow", "foam"][index], colors[index])
 	var node: MeshInstance3D = MeshInstance3D.new()
 	node.mesh = plane
 	node.material_override = water

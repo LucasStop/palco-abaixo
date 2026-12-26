@@ -31,6 +31,11 @@ const CORN_AT: Vector3 = Vector3(-0.75, -0.8, 0)
 const FLAG_RISE: float = 1.45
 const FLAG_SPEED: float = 3.0
 const DECK: float = 0.3
+## Elevador: altura do gancho das cordas e da viga, a partir do tablado em repouso, e o
+## tamanho do tablado para o qual a moldura foi desenhada.
+const HOOK: float = 3.0
+const BEAM: float = 4.8
+const CABIN: Vector2 = Vector2(3, 4)
 ## Tremor da peça perto do limite, em metros.
 const TREMBLE: float = 0.04
 
@@ -84,6 +89,8 @@ var standing: Array:
 		stage.taken = values[2]
 
 var _blocks: Array[Node3D] = []
+## Cabo de cada elevador, pelo índice da peça.
+var _cables: Dictionary[int, MeshInstance3D] = {}
 var _before: Array[Transform3D] = []
 var _now: Array[Transform3D] = []
 var _things: Array[Node3D] = []
@@ -160,6 +167,7 @@ func _process(delta: float) -> void:
 		var data: SolidData = stage.pieces[index].data
 		var is_gate: bool = data.kind == SolidData.Kind.GATE
 		_blocks[index].visible = not is_gate or stage.pieces[index].value < data.size.y
+	_stretch_cables()
 	for index: int in _things.size():
 		_things[index].position = _things_before[index].lerp(_things_now[index], fraction)
 		_things[index].visible = not _things_out[index]
@@ -317,6 +325,8 @@ func _add_block(piece: Piece) -> void:
 		block.add_child(plate)
 	elif data.kind == SolidData.Kind.BUOY:
 		_dress_buoy(block, data.size, top)
+	elif data.kind == SolidData.Kind.LIFT:
+		_dress_lift(block, data, top)
 	else:
 		block.add_child(Scenery.block(data.size, _look.paints.get(data.id, _look.paint)))
 
@@ -335,6 +345,47 @@ func _dress_buoy(block: Node3D, size: Vector3, top: Vector3) -> void:
 		ring.position = top + Vector3(corner.x * out.x, -0.04, corner.y * out.y)
 		ring.scale = Vector3.ONE * 0.9
 		block.add_child(ring)
+
+
+## Tablado pendurado. O cabo passa por uma viga e desce até o outro lado: quem vê um
+## subir enquanto o outro desce entende a peça.
+func _dress_lift(block: Node3D, data: SolidData, top: Vector3) -> void:
+	var deck: MeshInstance3D = Scenery.block(data.size, "madeira/madeira")
+	block.add_child(deck)
+	var cabin: MeshInstance3D = Scenery.still(&"cabine")
+	cabin.scale = Vector3(data.size.x / CABIN.x, 1, data.size.z / CABIN.y)
+	cabin.position = top
+	block.add_child(cabin)
+	var cable: MeshInstance3D = Scenery.block(Vector3(0.1, 1, 0.1), "madeira/madeira")
+	cable.material_override = Models.flat_paint(Color("#2B1A2F"))
+	block.add_child(cable)
+	_cables[_blocks.size() - 1] = cable
+	var wheel: MeshInstance3D = Scenery.still(&"roldana")
+	_put(wheel, data.top + Vector3.UP * BEAM)
+	var other: Vector3 = stage.level.solid(data.link).top
+	# Um dos dois lados põe a viga, com um pé no meio.
+	if data.id < data.link:
+		var along: Vector3 = other - data.top
+		var beam: MeshInstance3D = Scenery.block(
+			Vector3(0.3, 0.3, along.length() + 1.0), "madeira/madeira"
+		)
+		var middle: Vector3 = (data.top + other) / 2.0
+		beam.basis = Basis.looking_at(along)
+		_put(beam, middle + Vector3.UP * (BEAM + 0.6))
+		var tall: float = BEAM + 0.6 + middle.y - stage.level.fall_line
+		var post: MeshInstance3D = Scenery.block(Vector3(0.4, tall, 0.4), "madeira/madeira")
+		_put(post, middle + Vector3.UP * (BEAM + 0.6 - tall / 2.0))
+
+
+## O cabo cobre da viga até o gancho, onde quer que o tablado esteja.
+func _stretch_cables() -> void:
+	for index: int in _cables:
+		var data: SolidData = stage.pieces[index].data
+		var hook: float = data.size.y / 2.0 + HOOK
+		var rise: float = _blocks[index].position.y + data.size.y / 2.0 - data.top.y
+		var long: float = BEAM - HOOK - rise
+		_cables[index].scale.y = long
+		_cables[index].position.y = hook + long / 2.0
 
 
 func _add_thing(prop: Prop) -> void:

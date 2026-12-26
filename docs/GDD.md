@@ -157,6 +157,9 @@ Números que faltavam e foram escolhidos ao programar o protótipo. **(a confirm
 | Resultado na tela antes de recomeçar | 1,5 s |
 | Arremesso | sobe 1 m acima da mão; a distância conta do chão de quem arremessa |
 
+### Elevador em Gramado
+O elevador entra na fase de três jeitos: 1,2 m acima do chão, para subir a serra (pisa em cima, ele desce, e a saída fica no alto); na altura do chão, para descer; e com carga de 5 do outro lado, que segura no alto qualquer pessoa sozinha e desce com duas pesadas.
+
 ### Conta da gangorra
 Uma pessoa parada na ponta, a 3 m do centro:
 

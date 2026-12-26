@@ -67,7 +67,7 @@ func test_the_map_starts_at_the_next_city() -> void:
 	assert_str(_main.level).is_equal("torres")
 	ProgressFile.record(&"torres", Balance.Difficulty.EASY, [0, 2])
 	_main.open_map()
-	assert_str(_main.level).is_equal(Journey.next(Journey.saved()))
+	assert_str(_main.level).is_equal("gramado")
 	var map: MapScreen = _main.ui.screen as MapScreen
 	assert_str(map.map.stops[&"torres"].state).is_equal("won")
 	map.map.stops[&"torres"].grab_focus()

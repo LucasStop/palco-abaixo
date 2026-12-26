@@ -72,3 +72,23 @@ func test_who_leaves_the_room_drops_what_they_carried() -> void:
 	assert_int(arena.stage.props[0].held_by).is_equal(0)
 	assert_int(arena.players.size()).is_equal(1)
 	assert_object(arena.player_with(2)).is_null()
+
+
+## Chão de enfeite não segura ninguém, então fica longe do que segura: mais que um pulo.
+func test_painted_ground_is_out_of_reach() -> void:
+	for city: StringName in LevelData.CITIES:
+		var level: LevelData = load(LevelData.path_of(city))
+		var hills: Dictionary[String, PackedVector3Array] = CityLook.of(level).hills
+		for spots: PackedVector3Array in hills.values():
+			for index: int in range(0, spots.size(), 2):
+				for data: SolidData in level.solids:
+					var gap: Vector3 = (data.top - spots[index]).abs()
+					gap -= (data.size + spots[index + 1]) / 2.0
+					var away: float = Vector2(maxf(gap.x, 0), maxf(gap.z, 0)).length()
+					var where: String = (
+						"%s: enfeite em %s perto de %s" % [city, spots[index], data.id]
+					)
+					if level.path.has(data.id):
+						assert_float(away).override_failure_message(where).is_greater_equal(4.5)
+					else:
+						assert_float(away).override_failure_message(where).is_greater(0.2)

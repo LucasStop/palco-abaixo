@@ -6,6 +6,8 @@ extends Node
 
 ## Até a entrada do painel terminar e as peças assentarem.
 const SETTLE_SECONDS: float = 0.5
+## Um por processo: os tamanhos são fotografados ao mesmo tempo.
+const SAVE: String = "user://captura_%d.json"
 const GUEST: int = 7
 
 var _main: Main
@@ -94,6 +96,7 @@ func _states() -> Dictionary[String, Callable]:
 		"t02-convidado":
 		func() -> void:
 			_fill_room(GUEST, [1, GUEST], &"map")
+			_main.lobby.won = {&"torres": Vector2i(1, 3)}
 			_main.ui.go(&"map"),
 		"t06-grupo": _story_group.bind(false),
 		"t06-esperando": _story_group.bind(true),
@@ -163,6 +166,7 @@ func _ready() -> void:
 		if args["only"] == "" or id.contains(args["only"]):
 			await _shoot(id, states[id], args["out"], wanted)
 	_forget()
+	_leave_room()
 	# Uma função deste arquivo guardada em `static` derruba a Godot na saída.
 	SupportScreen.opener = OS.shell_open
 	# A thread de áudio solta o último som só depois de a cena sair.
@@ -200,7 +204,7 @@ func _add_stories(states: Dictionary[String, Callable]) -> void:
 func _forget() -> void:
 	ProgressFile.path = ""
 	for suffix: String in ["", ".bak"]:
-		DirAccess.remove_absolute("user://captura.json" + suffix)
+		DirAccess.remove_absolute(SAVE % OS.get_process_id() + suffix)
 
 
 ## Texto e botão inteiros dentro da janela, e nenhuma palavra maior que o seu lugar.
@@ -262,7 +266,7 @@ func _clash() -> void:
 
 ## O mapa com as primeiras `count` cidades vencidas.
 func _map(count: int) -> void:
-	ProgressFile.path = "user://captura.json"
+	ProgressFile.path = SAVE % OS.get_process_id()
 	for index: int in count:
 		ProgressFile.record(Journey.STATE[index], Balance.Difficulty.MEDIUM, [0, 1, 3])
 	_main.open_map()
