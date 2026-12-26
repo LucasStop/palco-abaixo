@@ -88,7 +88,7 @@ tests/run.sh                # unitário + componente + integração, em quatro p
 tests/run.sh res://tests/core   # só uma pasta ou um arquivo, com a saída inteira
 tests/hook_secret.sh        # o hook de commit barra segredo (local, precisa de lefthook e gitleaks)
 # janela real com o robô jogando: uma imagem por segundo, personagem de 0 a 3
-godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3
+godot --path . res://tests/support/shots.tscn -- /tmp/capturas 3 --level=torres  # também mede os quadros
 tests/e2e/two_players.sh         # cinco travessias com dois jogadores a 100 ms: salto acima de 0,5 m reprova
 tests/e2e/two_players.sh jump    # salto proposital de 3 m: confere que o medidor pega
 tests/e2e/two_players.sh report  # o do CI: uma travessia, salto só é relatado

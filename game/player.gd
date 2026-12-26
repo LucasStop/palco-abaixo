@@ -4,10 +4,15 @@ extends Node3D
 ## Uma pessoa na cena: junta as regras de `Walker`, os comandos e o netfox. O
 ## estado só muda em `simulate`; o resto é desenho.
 
+## O que a pessoa acabou de fazer, uma vez em cada computador: nome do som.
+signal did(what: StringName)
+
 ## Quem está no colo aparece um pouco acima, para não atravessar o chapéu.
 const OVERHEAD: float = 0.45
 ## Altura da coroa sobre cada cabeça, na ordem de `Balance.Who`: cada chapéu é um.
 const CROWN_ABOVE: Array[float] = [0.42, 0.45, 0.3, 0.38]
+## Metros entre um som de passo e o outro.
+const STRIDE: float = 1.3
 ## Descida mais rápida que esta termina em joelho dobrado.
 const HARD_LANDING: float = -5.0
 
@@ -41,6 +46,7 @@ var _label: Label3D
 var _figure: Figure
 ## Como a pessoa estava no passo anterior, para notar o que mudou.
 var _was: Dictionary[StringName, Variant] = {}
+var _walked: float = 0.0
 
 
 func _init(in_arena: Arena, in_walker: Walker) -> void:
@@ -129,6 +135,8 @@ func simulate(delta: float) -> void:
 ## Guarda onde desenhar depois de cada volta do relógio. Quem voltou de uma queda
 ## aparece no lugar novo, sem deslizar até lá.
 func note_place(seconds: float) -> void:
+	if walker.is_out() and not _is_out:
+		did.emit(&"fall")
 	_is_out = walker.is_out()
 	if walker.returns != _returns:
 		snap()
@@ -158,10 +166,15 @@ func _animate(seconds: float) -> void:
 	}
 	if not _was.is_empty():
 		_gesture(now)
+		_tell(now)
 		var step: float = 0.0
 		if now[&"on"] == _was[&"on"]:
 			step = Vector2(now[&"pos"].x - _was[&"pos"].x, now[&"pos"].z - _was[&"pos"].z).length()
 		var speed: float = step / maxf(seconds, 0.001)
+		_walked += step
+		if _walked >= STRIDE and walker.on != Body.AIR and not _is_out:
+			_walked = 0.0
+			did.emit(&"step")
 		_figure.pose(_pose(now, speed), _pace(now, speed))
 	_was = now
 
@@ -171,14 +184,27 @@ func _gesture(now: Dictionary[StringName, Variant]) -> void:
 		return
 	if now[&"slam"] > _was[&"slam"]:
 		_figure.gesture(&"slam", arena.stage.balance.slam_seconds)
+		did.emit(&"slam")
 	elif now[&"leapt"] and not _was[&"leapt"]:
 		_figure.gesture(&"leap", 0.4)
+		did.emit(&"double_jump")
 	elif now[&"loaded"] != _was[&"loaded"]:
 		_figure.gesture(&"pick" if now[&"loaded"] else &"throw", 0.35)
+		did.emit(&"grab" if now[&"loaded"] else &"throw")
 	elif now[&"pushing"] and not _was[&"pushing"]:
 		_figure.gesture(&"push", 0.3)
+		did.emit(&"push")
 	elif now[&"on"] != Body.AIR and _was[&"on"] == Body.AIR and _was[&"rise"] < HARD_LANDING:
 		_figure.gesture(&"crouch", 0.12)
+
+
+func _tell(now: Dictionary[StringName, Variant]) -> void:
+	if walker.held_by != 0 or walker.is_out():
+		return
+	if now[&"on"] == Body.AIR and _was[&"on"] != Body.AIR and now[&"rise"] > 0.0:
+		did.emit(&"jump")
+	elif now[&"on"] != Body.AIR and _was[&"on"] == Body.AIR and _was[&"rise"] < 0.0:
+		did.emit(&"land")
 
 
 func _pose(now: Dictionary[StringName, Variant], speed: float) -> StringName:

@@ -24,13 +24,15 @@ const THINGS: Array[PackedScene] = [
 ]
 ## Onde o objeto aparece em quem o tem, para a frente e para cima do lugar de
 ## verdade: peso nos braços, balão no alto, milho nas costas.
-const IN_ARMS: Vector3 = Vector3(0.65, -1.0, 0)
+const IN_ARMS: Vector3 = Vector3(0.95, -0.8, 0)
 const BALLOON_AT: Vector3 = Vector3(-0.35, 0.3, 0)
 const CORN_AT: Vector3 = Vector3(-0.75, -0.8, 0)
 ## Quanto o pano da bandeira sobe no mastro, e a que velocidade.
 const FLAG_RISE: float = 1.45
 const FLAG_SPEED: float = 3.0
 const DECK: float = 0.3
+## Tremor da peça perto do limite, em metros.
+const TREMBLE: float = 0.04
 
 ## Passos até uma ordem valer também para o convidado mais atrasado: 0,4 s.
 const ORDER_WAIT: int = 12
@@ -44,6 +46,9 @@ var stage: Stage
 var players: Array[Player] = []
 ## Parada: nada anda. Só com uma pessoa, porque em grupo a fase é de todos.
 var halted: bool = false
+
+## Som e poeira. Nulo atrás do menu.
+var effects: LevelEffects
 
 ## Estado das peças, enviado pela rede num valor só.
 var pieces: PackedFloat32Array:
@@ -120,9 +125,11 @@ func _init(
 		player.crown.visible = crowned.has(id)
 		players.append(player)
 		add_child(player)
-	# Atrás do menu não há o que mandar.
+	# Atrás do menu não há o que mandar nem ouvir.
 	if crew.is_empty():
 		return
+	effects = LevelEffects.new(self)
+	add_child(effects)
 	var sync: StateSynchronizer = StateSynchronizer.new()
 	sync.root = self
 	sync.properties = [":pieces", ":things", ":standing"]
@@ -147,6 +154,8 @@ func _process(delta: float) -> void:
 		var rest: Vector3 = stage.pieces[index].data.top
 		rest.y -= stage.pieces[index].data.size.y / 2.0
 		_blocks[index].transform = block * Transform3D(Basis.IDENTITY, rest)
+		if stage.pieces[index].is_strained(stage.balance) and not Options.current.reduce_motion:
+			_blocks[index].position.x += sin(Time.get_ticks_msec() * 0.05) * TREMBLE
 		# Passagem toda aberta está dentro do chão e brigaria com ele na tela.
 		var data: SolidData = stage.pieces[index].data
 		var is_gate: bool = data.kind == SolidData.Kind.GATE
@@ -181,14 +190,23 @@ func _show_marks(delta: float) -> void:
 		_shards[index].visible = stage.taken[index] == 0
 		if not Options.current.reduce_motion:
 			_shards[index].rotation.y += delta * 1.5
-	# A bandeira do grupo vem no estado das pessoas; a de `Stage` só existe em quem hospeda.
-	var reached: int = -1
-	for walker: Walker in stage.walkers:
-		reached = maxi(reached, walker.flag)
+	var reached: int = reached_flag()
 	for index: int in _cloths.size():
 		var goal: float = FLAG_RISE if index <= reached else 0.0
 		var cloth: Node3D = _cloths[index]
 		cloth.position.y = move_toward(cloth.position.y, goal, FLAG_SPEED * delta)
+
+
+## Vem no estado das pessoas; a de `Stage` só existe em quem hospeda.
+func reached_flag() -> int:
+	var reached: int = -1
+	for walker: Walker in stage.walkers:
+		reached = maxi(reached, walker.flag)
+	return reached
+
+
+func has_sea() -> bool:
+	return _look != null and is_finite(_look.sea)
 
 
 func player_with(id: int) -> Player:

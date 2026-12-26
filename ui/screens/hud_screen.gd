@@ -62,6 +62,8 @@ func build() -> void:
 		_flag = mine.walker.flag
 		_build_me(mine)
 	ui.main.pings.pinged.connect(_on_pinged)
+	if ui.main.arena.effects != null:
+		ui.main.arena.effects.noted.connect(show_caption)
 	_build_boss()
 	caption = _box(&"CaptionPanel", Control.PRESET_BOTTOM_RIGHT)
 	caption_text = UiKit.one_line("", [""])

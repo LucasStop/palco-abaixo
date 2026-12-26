@@ -61,6 +61,7 @@ var session: Session
 var room: EosRoom
 var lobby: GameLobby = GameLobby.new()
 var pings: Pings = Pings.new(self)
+var music: Music = Music.new()
 ## Aviso sobre a sala. Fica na tela até a fase seguinte.
 var notice: String = ""
 ## Quantas vezes a fase começou.
@@ -94,6 +95,7 @@ func _ready() -> void:
 	add_child(_notes)
 	add_child(lobby)
 	add_child(pings)
+	add_child(music)
 	lobby.changed.connect(_follow)
 	ClockGuard.install()
 	Options.current.load_file()
@@ -319,6 +321,7 @@ func level_key() -> String:
 func _show_backdrop() -> void:
 	_set_arena(Arena.new(_load_level(), Balance.Difficulty.EASY, {}))
 	_aim = arena.stage.level.start + MENU_AIM
+	music.change(&"menu")
 
 
 func _set_arena(next: Arena) -> void:
@@ -357,6 +360,7 @@ func _begin(
 	_ended_for = 0.0
 	_set_arena(Arena.new(_load_level(), how_hard, crew, crowned))
 	_aim = Vector3.INF
+	music.change(level)
 	ui.go(&"hud")
 
 

@@ -29,6 +29,8 @@ Não existem: servidor próprio, API, banco de dados, contas e tarefas agendadas
 - `Arena` desenha as peças e os objetos; `Player` desenha a pessoa com um `Figure` (modelo e animação).
 - A animação sai do **estado mostrado** (`Player._animate`), nunca de dentro de `simulate`: a rede repete passos, e o convidado só tem o estado de quem outro computador simula.
 - A aparência de cada cidade é um dado, `data/looks/<cidade>.tres` (`CityLook`): pintura do chão, mar, enfeites e bandeirinhas. `Scenery` monta; nada ali segura ninguém. Sem esse arquivo, como na fase cinza, as peças ficam cinza.
+- O som segue a mesma regra: `Player.did` diz o que a pessoa fez e `LevelEffects` compara o estado da fase com o do quadro anterior. Cada computador toca uma vez, também o convidado. Todo som importante tem poeira, papel picado, aviso ou legenda junto. Perto do limite (`Balance.strain`) a peça range e treme, sem mudar regra.
+- `Music` toca a faixa do menu ou da cidade e não recomeça ao trocar de tela.
 - Enfeite de muitos cubos vira uma malha só (`Models.still`).
 
 ### O que vem do Templo Torto
