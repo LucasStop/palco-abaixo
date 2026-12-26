@@ -195,6 +195,11 @@ func test_the_lock_shows_the_missing_weight() -> void:
 	assert_array(_hud().signs.keys()).contains_exactly([index])
 	var line: Node = _hud().signs[index].get_child(0)
 	assert_str((line.get_child(1) as UiLabel).text).is_equal("1 de 3")
+	# Com peso de sobra e a trava ainda sem abrir, a placa dizia "Falta -1".
+	stage.walkers[0].who = Balance.Who.MASON
+	_hud()._process(0.0)
+	assert_str((line.get_child(1) as UiLabel).text).is_equal("4 de 3")
+	assert_str((line.get_child(2) as UiLabel).text).is_equal("Abriu")
 	stage.walkers[0].on = -1
 	_hud()._process(0.0)
 	assert_dict(_hud().signs).is_empty()

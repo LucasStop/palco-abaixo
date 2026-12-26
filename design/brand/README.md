@@ -26,6 +26,7 @@ Em português: **Palco Abaixo**. Em inglês: **Stage Down**. Estúdio: **Draft T
 - **Tamanho mínimo:** logo completo com 240 px de largura; abaixo disso, usar o ícone.
 - **Fundos:** creme, amarelo claro, branco ou céu claro. Não usar sobre vermelho, amarelo da marca ou tinta: toldo, tablado ou contorno somem. Sobre cena do jogo ou fundo escuro, pôr uma chapa clara atrás.
 - **Ícone em inglês:** a letra P vem do nome em português e não serve para Stage Down. O ícone em inglês é desenhado junto com a versão em inglês.
+- **Abertura:** `assets/ui/logo-pt.png` sobre creme, no lugar do logo da Godot (`boot_splash` em `project.godot`).
 - **Dentro do jogo:** usar o PNG. A Godot pode não desenhar os filtros e recortes do SVG.
 - **Origem:** gerado por `draft-take/ferramentas/`, fora deste repositório. O SVG daqui é o mestre.
 

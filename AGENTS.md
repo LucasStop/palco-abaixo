@@ -29,6 +29,7 @@ Perfil: jogo · Stack: Godot 4.7.2 (GDScript tipado) (ver `.projeto.yml`)
 - Dev: `godot --path .`
 - Build: `tests/export.sh macOS` (ou `Windows`, `Linux`), em `build/`
 - Testes: `tests/run.sh` (ou `tests/run.sh res://tests/core`) · E2E: `tests/e2e/two_players.sh` (cinco travessias com dois jogadores a 100 ms; `jump` prova o medidor)
+- Lançamento: `tests/release_build.sh` monta os três pacotes com chaves, licença e avisos em `build/release/`; não publica
 - Online entre dois computadores: `tests/epic_keys.sh` (só o Lucas, porque lê o `.env`), `tests/online_build.sh` e `tests/e2e/online.py`
 - Lint/typecheck: `gdlint core net game ui tests && gdformat --check core net game ui tests`
 

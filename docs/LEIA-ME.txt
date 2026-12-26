@@ -1,0 +1,50 @@
+PALCO ABAIXO 1.0.0
+
+Jogo de plataforma 3D para 1 a 4 pessoas, sozinho ou pela internet. O peso de cada um
+muda o caminho: a boia afunda, a gangorra vira, a tábua quebra. Atravessem o Rio Grande
+do Sul e recolham os pedaços da festa.
+Para jogar junto, combine uma chamada de voz. Todos precisam ter a mesma versão do jogo.
+
+PARA ABRIR NO WINDOWS (64 bits)
+1. Extraia o zip inteiro para uma pasta. Não abra de dentro do zip.
+2. Abra "palco-abaixo.exe".
+3. O Windows pode avisar, porque o jogo não tem assinatura paga:
+   - "Aviso de Segurança": clique em "Executar".
+   - "O Windows protegeu o computador": clique em "Mais informações" e em
+     "Executar assim mesmo".
+4. Se o Firewall perguntar, permita o acesso em redes privadas.
+
+PARA ABRIR NO MAC (macOS 11 ou mais novo)
+1. Abra o zip e depois o "Palco Abaixo". O Mac vai recusar, porque o jogo não tem
+   assinatura paga. Clique em "OK" ou "Concluído", sem mover para o Lixo.
+2. Vá em Ajustes do Sistema, Privacidade e Segurança, e clique em "Abrir Mesmo
+   Assim". O Mac pode pedir a sua senha. É só na primeira vez.
+3. Se o Mac pedir acesso à rede local, permita.
+
+PARA ABRIR NO LINUX (64 bits)
+1. Extraia o zip inteiro para uma pasta.
+2. Abra "palco-abaixo.x86_64". Se não abrir, marque o arquivo como executável:
+   chmod +x palco-abaixo.x86_64
+
+PARA JOGAR JUNTO
+- Uma pessoa cria a sala e manda o código de 5 letras e números para as outras.
+- As outras escolhem "Entrar" e digitam o código.
+- Quem chegar no meio de uma fase entra na fase seguinte.
+- Na sala aparece o personagem de cada pessoa, e não o nome dela.
+
+COMANDOS (dá para trocar em Opções)
+                      Teclado             Controle (Xbox / PlayStation)
+Andar                 W A S D             Analógico esquerdo
+Pular                 Espaço              A / Cruz
+Agarrar e arremessar  E                   X / Quadrado
+Habilidade            Ctrl                B / Círculo
+Empurrar              F                   Y / Triângulo
+Apontar um lugar      Botão do meio       Direcional para cima
+Pausar                Esc                 Start / Options
+
+SE ALGO DER ERRADO
+- Controle não responde: feche o navegador e outros jogos, que podem estar
+  usando o controle, e abra o jogo de novo.
+- O Mac pede a senha para usar um item das Chaves (com.epicgames.sdk): pode
+  acontecer ao trocar de versão. O item guarda a entrada anônima na Epic.
+- "Quem criou a sala saiu": quem criou a sala fechou o jogo ou caiu. Criem outra.

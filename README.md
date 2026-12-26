@@ -2,7 +2,7 @@
 
 Jogo de plataforma 3D para 1 a 4 pessoas, sozinho ou online, em que o peso de cada uma muda a fase. Em inglês, Stage Down. Do estúdio Draft Take.
 
-Estado: protótipo cinza jogável, sozinho ou online. Torres já se joga em blocos, com menu e sala. Faltam arte, som e as outras fases.
+Estado: versão 1.0.0, com as cinco fases do Rio Grande do Sul e o chefe, sozinho ou online. Ainda não publicada.
 
 ## Documentação
 | Documento | Para quê |
@@ -31,7 +31,7 @@ godot --path .
 
 ## Testes
 ```bash
-godot --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -a res://tests
+tests/run.sh
 gdlint core net game ui tests && gdformat --check core net game ui tests
 ```
 Detalhes em [docs/TESTING.md](docs/TESTING.md).
