@@ -41,6 +41,7 @@ Tipos possíveis: estático, unitário, componente, integração, API, contrato,
 - Exploratório: sessão de 30 a 60 minutos no Mac e no Nitro, feita pelo agente no fim de cada marco, com as perguntas da seção 13 do [GDD](GDD.md).
 - Não funcionais: desempenho (monitores da Godot em máquina real; meta de 60 quadros por segundo no Mac M4 Pro e no Nitro), segurança (gitleaks + versão fixa e leitura de todo addon), acessibilidade (checagem manual: contraste, remapear teclas, reduzir movimento), compatibilidade (macOS Apple Silicon, Windows 11 e Linux x86_64).
 
+- Baixar e abrir (US-21), antes de cada lançamento: abrir o pacote seguindo só a página, num usuário novo do Mac e do Windows e num Ubuntu recém-instalado com tela virtual, e juntar os três na mesma sala digitando o código. O pacote precisa ter a marca de arquivo baixado da internet, senão o sistema não mostra o aviso que a página explica. O Linux precisa de x86_64 de verdade: sob emulação num Mac ARM, o desenho por Vulkan cai.
 - Salto na rede: o limite de 0,5 m vale no que aparece na tela e só reprova no Mac, porque depende da carga da máquina. No CI, a travessia precisa terminar e o salto é relatado. Rodar o modo rígido antes de mergear mudança em `core/`, `net/`, `game/arena.gd` ou `game/player.gd`.
 
 ## 4. Regras
@@ -78,7 +79,7 @@ Critério completo no [PRD](PRD.md). Arquivo que ainda não existe em `tests/` e
 | US-18 | Progresso guardado | `tests/game/save_test.gd`, `tests/e2e/two_players.sh` (gravado nos dois) | integração, migração e E2E |
 | US-19 | Opções e acessibilidade | `tests/game/options_test.gd`, `tests/game/entradas_test.gd`, `tests/ui/options_test.gd` | integração e componente |
 | US-20 | Falar com a gente | `tests/ui/suporte_test.gd` e roteiro manual | componente e manual |
-| US-21 | Baixar e abrir | roteiro manual | manual |
+| US-21 | Baixar e abrir | `tests/linux_window.sh` e roteiro manual da seção 3 | E2E e manual |
 | US-22 | Versão em inglês | `tests/ui/texts_test.gd` | componente |
 
 ## 6. Comandos

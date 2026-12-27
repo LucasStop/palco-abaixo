@@ -1,6 +1,6 @@
 # Página do itch.io: Palco Abaixo
 
-Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Lucas. **Nada foi publicado.** Antes de colar, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
+Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Lucas. **Nada foi publicado.** A página está salva em rascunho, aprovada pelo Lucas em 2026-12-26. Antes de colar, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
 
 ## Configuração
 
