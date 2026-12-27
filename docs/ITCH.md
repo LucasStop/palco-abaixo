@@ -19,7 +19,7 @@ Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a
 | Entradas | Keyboard, Gamepad (any), Xbox controller, Playstation controller |
 | Acessibilidade | Subtitles, Configurable controls |
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
-| Capa | `design/store/cover.png`, 630 × 500 |
+| Capa | `design/store/cover.gif` (animada, 630 × 500, no ar); estática em `cover.png` |
 | Capturas | `design/store/1-torres.png` a `5-porto_alegre.png`, 1920 × 1080, nesta ordem |
 | Trailer | https://www.youtube.com/watch?v=jcmCl914Jyw (canal https://www.youtube.com/@drafttake) |
 | Banner | `design/store/banner.png`, 960 × 300 |
