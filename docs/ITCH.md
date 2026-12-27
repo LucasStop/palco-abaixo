@@ -1,6 +1,6 @@
 # Página do itch.io: Palco Abaixo
 
-Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Lucas. **Nada foi publicado.** A página está salva em rascunho, aprovada pelo Lucas em 2026-12-26. Antes de colar, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
+Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a pedido do Lucas: https://drafttake.itch.io/stage-down. Os três pacotes baixados da página pública são idênticos aos jogados nos testes. Antes de mudar um texto, conferir cada frase com o jogo pronto: o que não entrou sai do texto.
 
 ## Configuração
 
@@ -68,9 +68,11 @@ Textos prontos para colar, escritos para a versão 1.0.0. Quem publica é o Luca
 
 **Short description:** The country's biggest stage fell. For 1 to 4 people: everyone's weight changes the way. Brazilian Portuguese only.
 
-## Antes de publicar
+## Antes de publicar uma versão nova
+A 1.0.0 saiu com os itens 1 e 3 sem registro de que foram feitos; continuam valendo.
+
 1. Ler a licença (`ui/legal/license_pt.txt`), escrita sem advogado.
 2. Conferir a declaração de IA com `docs/ASSETS.md`.
 3. Pesquisar "Palco Abaixo" e "Stage Down" nas classes 9 e 41, na [base do INPI](https://busca.inpi.gov.br/pePI/) e no [TMview](https://www.tmdn.org/tmview/). Ninguém fez essa busca ainda.
 4. Rodar `tests/release_build.sh` na `main` e enviar os três pacotes de `build/release/`. A licença, os avisos que a Epic exige e as instruções já vão dentro de cada um.
-5. Trocar a visibilidade de Draft para Public.
+5. Marcar o sistema de cada pacote, salvar, baixar os três como visitante e comparar com `shasum -a 256`.

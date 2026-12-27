@@ -2,7 +2,7 @@
 
 Jogo de plataforma 3D para 1 a 4 pessoas, sozinho ou online, em que o peso de cada uma muda a fase. Em inglês, Stage Down. Do estúdio Draft Take.
 
-Estado: versão 1.0.0, com as cinco fases do Rio Grande do Sul e o chefe, sozinho ou online. Ainda não publicada.
+Estado: versão 1.0.0, com as cinco fases do Rio Grande do Sul e o chefe, sozinho ou online. Para baixar: https://drafttake.itch.io/stage-down.
 
 ## Documentação
 | Documento | Para quê |
