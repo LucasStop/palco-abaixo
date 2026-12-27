@@ -13,7 +13,7 @@ Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a
 | Estado | Released |
 | Preço | No payments (grátis) |
 | Gênero | Platformer |
-| Tags | `co-op`, `multiplayer`, `3d-platformer`, `physics`, `funny`, `singleplayer`, `brazil` |
+| Tags | `co-op`, `3d-platformer`, `physics`, `funny`, `brazil`, `voxel`, `casual` |
 | Línguas | Portuguese (Brazil) |
 | Jogadores | 1 a 4, Online multiplayer (networked) |
 | Entradas | Keyboard, Gamepad (any), Xbox controller, Playstation controller |
@@ -21,6 +21,10 @@ Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a
 | Uso de IA generativa | Sim: Graphics, Sound, Text & Dialog, Code |
 | Capa | `design/store/cover.png`, 630 × 500 |
 | Capturas | `design/store/1-torres.png` a `5-porto_alegre.png`, 1920 × 1080, nesta ordem |
+| Trailer | https://www.youtube.com/watch?v=jcmCl914Jyw (canal https://www.youtube.com/@drafttake) |
+| Banner | `design/store/banner.png`, 960 × 300 |
+| Tema | BG `#1b8a9e`, BG2 `#fff3dc`, texto `#2e1f33`, link `#c4202f` |
+| GIFs da descrição | `design/store/gifs/`, 640 × 360 |
 
 | Arquivo | Marcar como |
 |---|---|
@@ -67,6 +71,12 @@ Textos da página, escritos para a versão 1.0.0. **Publicada em 2026-12-27**, a
 ## English
 
 **Short description:** The country's biggest stage fell. For 1 to 4 people: everyone's weight changes the way. Brazilian Portuguese only.
+
+## Blocos acrescentados em 2026-12-27
+
+- Topo: **In English:** Brazil's biggest party stage collapsed. Cross Rio Grande do Sul with 1 to 4 players: everyone's weight changes the way. Buoys sink, seesaws tip, planks break. **The game is in Brazilian Portuguese only.** Em seguida o GIF 1; os GIFs 2 e 3 vêm depois de "O chão sente quem pisa".
+- Antes de "Privacidade": "Comandos" (tabela de `docs/LEIA-ME.txt`) e como jogar junto.
+- No fim: "Créditos e contato": Um jogo do estúdio Draft Take. Achou um problema ou quer contar como foi a partida? Use o botão "Fale com a gente" dentro do jogo ou comente aqui na página.
 
 ## Antes de publicar uma versão nova
 A 1.0.0 saiu com os itens 1 e 3 sem registro de que foram feitos; continuam valendo.
