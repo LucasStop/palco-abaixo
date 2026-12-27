@@ -337,7 +337,7 @@ depende: us-05, us-08, us-09, us-14, us-15, us-16, us-17, us-19, us-20, audio, l
 
 Como jogador de Mac, Windows ou Linux, quero baixar e abrir sem ajuda, para jogar com qualquer amigo.
 
-Aceite: Dado um computador limpo de cada sistema, quando sigo as instruções da página, então o jogo abre e entra na mesma sala que os outros dois.
+Aceite: Dado um usuário novo no Mac e no Windows e um Linux recém-instalado, todos sem dados do jogo, quando sigo as instruções da página, então o jogo abre e entra na mesma sala que os outros dois.
 
 ## US-22: versão em inglês
 id: us-22
